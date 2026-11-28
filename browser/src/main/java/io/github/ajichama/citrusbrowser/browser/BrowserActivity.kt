@@ -1796,14 +1796,19 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     }
 
     override suspend fun requestLocationPermission(): Boolean {
+        // Android 12 以降の公式の求め方どおり、FINE と COARSE を一緒に求める（利用者が「正確」か「おおよそ」を選べる）。
         return handleLocationPermissionResult(
-            asyncPermissions.request(Manifest.permission.ACCESS_FINE_LOCATION)
+            asyncPermissions.request(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
         )
     }
 
     private suspend fun handleLocationPermissionResult(result: PermissionResult): Boolean {
+        // 利用者が「おおよその位置」を選んだ（COARSE だけ許可）場合も、許可として扱う。
+        if (checkLocationPermission()) return true
         return when (result) {
-            is PermissionResult.Granted -> true
             is PermissionResult.ShouldShowRationale -> {
                 return handleLocationPermissionResult(result.proceed())
             }

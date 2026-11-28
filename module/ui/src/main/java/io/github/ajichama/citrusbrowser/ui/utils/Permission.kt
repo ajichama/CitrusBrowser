@@ -78,8 +78,7 @@ suspend fun AppCompatActivity.requestBrowserPermissions(asyncPermissions: AsyncP
     handleResult(
         asyncPermissions,
         asyncPermissions.request(*requests),
-        storage = true,
-        location = true
+        storage = true
     )
 }
 
@@ -103,8 +102,10 @@ suspend fun AppCompatActivity.requestStoragePermission(asyncPermissions: AsyncPe
     )
 }
 
+/** 正確な位置か、おおよその位置のどちらかが許可されていれば true（Android 12 以降は利用者がどちらかを選べる）。 */
 fun Context.checkLocationPermission(): Boolean {
-    return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 }
 
 fun Context.openRequestPermissionSettings(text: CharSequence) {
