@@ -29,6 +29,7 @@ import io.github.ajichama.citrusbrowser.core.utility.extensions.getNoCacheRespon
 import io.github.ajichama.citrusbrowser.core.utility.utils.IOUtils
 import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeType
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
@@ -37,9 +38,54 @@ import kotlinx.coroutines.coroutineScope
 import java.io.ByteArrayInputStream
 
 class AdBlockController(private val context: Context, private val abpDao: AbpDao) {
-    private companion object {
-        const val SCRIPTLET_WAIT_MS = 200L
+    companion object {
+        private const val SCRIPTLET_WAIT_MS = 200L
+
+        @Volatile private var preloaded: Deferred<LoadedFilters>? = null
+
+        /**
+         * ブラウザの画面を組み立てる前に、フィルタを読み始める（#55）。
+         * 起動の直後は、ページの通信がフィルタの読み込みを待つため、早く始めるほど表示が早くなる。
+         * 結果は、最初に作られる [AdBlockController] が1回だけ受け取る。
+         */
+        fun preload(context: Context, abpDao: AbpDao) {
+            if (preloaded != null) return
+            val app = context.applicationContext
+            preloaded = GlobalScope.async(Dispatchers.IO) { loadFilters(app, abpDao, AdBlockManager(app)) }
+        }
+
+        @Synchronized private fun takePreloaded(): Deferred<LoadedFilters>? = preloaded?.also { preloaded = null }
+
+        private suspend fun loadFilters(context: Context, abpDao: AbpDao, manager: AdBlockManager): LoadedFilters =
+            AbpLoader(context.getFilterDir(), abpDao.getAll()).use { abpLoader ->
+                // 子の読込処理がすべて完了・取消されてから ZIP のファイル記述子を閉じる。
+                coroutineScope {
+                    val network = async { abpLoader.loadNetworkRules() }
+                    val allowPage = async {
+                        FilterContainer().also {
+                            manager.getCachedMatcherList(AdBlockManager.ALLOW_PAGE_TABLE_NAME).forEach(it::plusAssign)
+                        }
+                    }
+                    val cosmetic = if (AppPrefs.isAbpUseElementHide.get()) {
+                        // scriptlet は別の入れ物に分け、フレームごとの照合で汎用 CSS 規則をたどらない。
+                        val elementFilter = async {
+                            val css = ElementContainer()
+                            val scriptlets = ElementContainer()
+                            abpLoader.loadAllElementFilter().forEach {
+                                if (Scriptlets.isStored(it.selector)) scriptlets += it else css += it
+                            }
+                            css to scriptlets
+                        }
+                        val (css, scriptlets) = elementFilter.await()
+                        CosmeticFiltering(network.await().cosmetic, css, scriptlets)
+                    } else null
+                    val rules = network.await()
+                    LoadedFilters(Blocker(allowPage.await(), rules.allow, rules.deny, rules.important, rules.redirectRules, rules.navigation), cosmetic)
+                }
+            }
     }
+
+    private class LoadedFilters(val blocker: Blocker, val cosmetic: CosmeticFiltering?)
 
     private val dummyImage: ByteArray = IOUtils.readByte(context.resources.assets.open("blank.png"))
     private val silentAudio: ByteArray by lazy { IOUtils.readByte(context.resources.assets.open("adblock/noop-0.1s.mp3")) }
@@ -56,37 +102,15 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
 
     fun update() {
         val ticket = loadGate.begin()
+        val pending = takePreloaded()
         GlobalScope.launch(Dispatchers.IO) {
             try {
-                val loaded = AbpLoader(context.getFilterDir(), abpDao.getAll()).use { abpLoader ->
-                    // 子の読込処理がすべて完了・取消されてから ZIP のファイル記述子を閉じる。
-                    coroutineScope {
-                        val network = async { abpLoader.loadNetworkRules() }
-                        val allowPage = async {
-                            FilterContainer().also {
-                                manager.getCachedMatcherList(AdBlockManager.ALLOW_PAGE_TABLE_NAME).forEach(it::plusAssign)
-                            }
-                        }
-                        val cosmetic = if (AppPrefs.isAbpUseElementHide.get()) {
-                            // scriptlet は別の入れ物に分け、フレームごとの照合で汎用 CSS 規則をたどらない。
-                            val elementFilter = async {
-                                val css = ElementContainer()
-                                val scriptlets = ElementContainer()
-                                abpLoader.loadAllElementFilter().forEach {
-                                    if (Scriptlets.isStored(it.selector)) scriptlets += it else css += it
-                                }
-                                css to scriptlets
-                            }
-                            val (css, scriptlets) = elementFilter.await()
-                            CosmeticFiltering(network.await().cosmetic, css, scriptlets)
-                        } else null
-                        val rules = network.await()
-                        Pair(Blocker(allowPage.await(), rules.allow, rules.deny, rules.important, rules.redirectRules, rules.navigation), cosmetic)
-                    }
-                }
+                // 起動時に読み始めた分があれば使う。失敗していたら、ここで読み直す。
+                val loaded = pending?.let { runCatching { it.await() }.getOrNull() }
+                    ?: loadFilters(context, abpDao, manager)
                 loadGate.publish(ticket) {
-                    adBlocker = loaded.first
-                    elementBlocker = loaded.second
+                    adBlocker = loaded.blocker
+                    elementBlocker = loaded.cosmetic
                 }
             } finally {
                 loadGate.finish(ticket)

@@ -13,20 +13,43 @@ import java.util.Locale
 
 /** 通常通信専用。URL 内でも完全な token になると証明できる部分だけ索引化する。 */
 internal object NetworkFilterTag {
-    private val words = Regex("[a-z0-9%]{3,}")
     private val ignored = setOf("http", "https", "html", "jpg", "png")
+    private val startBoundTypes = setOf(FILTER_TYPE_HOST, FILTER_TYPE_START, FILTER_TYPE_START_END)
+    private val endBoundTypes = setOf(FILTER_TYPE_HOST, FILTER_TYPE_END, FILTER_TYPE_START_END)
 
+    private fun isWordChar(c: Char) = c in 'a'..'z' || c in '0'..'9' || c == '%'
+
+    /**
+     * 英数字と % が3文字以上続く語のうち、URL の中でも語の切れ目になると言えるものから、最も長い語を返す。
+     * 同じ長さなら先に現れた語。起動のたびに全フィルタで呼ぶため、正規表現を使わずに1回の走査で求める。
+     */
     fun best(filter: ContentFilter): String {
         if (filter.isRegex) return ""
         val pattern = filter.pattern.lowercase(Locale.ROOT)
-        val startBound = filter.filterType in setOf(FILTER_TYPE_HOST, FILTER_TYPE_START, FILTER_TYPE_START_END)
-        val endBound = filter.filterType in setOf(FILTER_TYPE_HOST, FILTER_TYPE_END, FILTER_TYPE_START_END)
-        return words.findAll(pattern).filter { word ->
-            val start = word.range.first
-            val end = word.range.last + 1
-            word.value !in ignored &&
+        val startBound = filter.filterType in startBoundTypes
+        val endBound = filter.filterType in endBoundTypes
+        var bestStart = 0
+        var bestLength = 0
+        var i = 0
+        val length = pattern.length
+        while (i < length) {
+            if (!isWordChar(pattern[i])) {
+                i++
+                continue
+            }
+            val start = i
+            while (i < length && isWordChar(pattern[i])) i++
+            val end = i
+            val wordLength = end - start
+            if (wordLength >= 3 && wordLength > bestLength &&
                 (if (start == 0) startBound else pattern[start - 1] != '*') &&
-                (if (end == pattern.length) endBound else pattern[end] != '*')
-        }.maxByOrNull { it.value.length }?.value.orEmpty()
+                (if (end == length) endBound else pattern[end] != '*') &&
+                pattern.substring(start, end) !in ignored
+            ) {
+                bestStart = start
+                bestLength = wordLength
+            }
+        }
+        return if (bestLength == 0) "" else pattern.substring(bestStart, bestStart + bestLength)
     }
 }
