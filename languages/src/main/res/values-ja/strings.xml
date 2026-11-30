@@ -404,4 +404,7 @@
     <string name="qc_gesture_band_middle">中央</string>
     <string name="qc_gesture_band_bottom">下寄り</string>
     <string name="search_actions_hint">操作を検索</string>
+    <string name="install_unknown_apps_title">アプリのインストールの許可</string>
+    <string name="install_unknown_apps_message">この APK をインストールするには、Android の設定で CitrusBrowser に「不明なアプリのインストール」を許可してから、もう一度ファイルを開いてください。</string>
+    <string name="install_unknown_apps_open_settings">設定を開く</string>
 </resources>

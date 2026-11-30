@@ -23,6 +23,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.appcompat.app.AlertDialog
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_UNKNOWN
 import io.github.ajichama.citrusbrowser.core.utility.storage.toDocumentFile
@@ -54,6 +56,29 @@ fun createFileOpenIntent(context: Context, uri: Uri, mimeType: String, name: Str
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         setDataAndType(target, resolvedMineType)
     }
+}
+
+private const val MIME_TYPE_APK = "application/vnd.android.package-archive"
+
+/**
+ * アプリ内からダウンロードしたファイルを開く。
+ * APK を開くときに、このアプリが「不明なアプリのインストール」を許可されていなければ、
+ * 理由を示して設定の画面へ案内する（Android 8 以降）。
+ */
+fun Context.startFileOpenActivity(intent: Intent) {
+    if (intent.type == MIME_TYPE_APK && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        !packageManager.canRequestPackageInstalls()) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.install_unknown_apps_title)
+            .setMessage(R.string.install_unknown_apps_message)
+            .setPositiveButton(R.string.install_unknown_apps_open_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        return
+    }
+    startActivity(intent)
 }
 
 fun Context.getDownloadDocumentFile(): DocumentFile {

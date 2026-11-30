@@ -39,6 +39,7 @@ import io.github.ajichama.citrusbrowser.download.core.utils.checkFlag
 import io.github.ajichama.citrusbrowser.download.core.utils.getFile
 import io.github.ajichama.citrusbrowser.download.createFileOpenIntent
 import io.github.ajichama.citrusbrowser.download.reDownload
+import io.github.ajichama.citrusbrowser.download.startFileOpenActivity
 import io.github.ajichama.citrusbrowser.download.repository.DownloadsDao
 import io.github.ajichama.citrusbrowser.download.service.connection.ActivityClient
 import io.github.ajichama.citrusbrowser.download.ui.DownloadCommandController
@@ -104,7 +105,7 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
         if (info.state == DownloadFileInfo.STATE_DOWNLOADED) {
             info.getFile(activity)?.let {
                 try {
-                    startActivity(createFileOpenIntent(activity, it.uri, info.mimeType, info.name))
+                    activity.startFileOpenActivity(createFileOpenIntent(activity, it.uri, info.mimeType, info.name))
                 } catch (e: ActivityNotFoundException) {
                     activity.longToast(R.string.app_notfound)
                 }
@@ -139,7 +140,7 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
                         } else {
                             file.uri
                         }
-                        startActivity(createFileOpenIntent(activity, uri, info.mimeType, info.name))
+                        activity.startFileOpenActivity(createFileOpenIntent(activity, uri, info.mimeType, info.name))
                     } catch (e: ActivityNotFoundException) {
                         activity.longToast(R.string.app_notfound)
                     }
