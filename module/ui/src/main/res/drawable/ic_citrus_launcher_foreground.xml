@@ -15,6 +15,6 @@
   limitations under the License.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFB832" android:pathData="M 77.3 43.5 C 72.4 35.8 64 31 54 31 C 39.1 31 27 43.1 27 58 C 27 72.9 39.1 85 54 85 C 64 85 72.4 80.2 77.3 72.5 L 67.2 66.2 C 64.5 70.6 59.6 73.5 54 73.5 C 45.4 73.5 38.5 66.6 38.5 58 C 38.5 49.4 45.4 42.5 54 42.5 C 59.6 42.5 64.5 45.4 67.2 49.8 Z" />
-    <path android:fillColor="#B8E46B" android:pathData="M 54 34 C 54 25 63 23 72 27 C 72 36 63 39 54 34 Z" />
+    <path android:fillColor="#FFB832" android:pathData="M 74.595 38.094 C 64.69 28.529 48.933 28.712 39.253 38.505 C 29.574 48.298 29.574 64.056 39.253 73.849 C 48.933 83.642 64.69 83.825 74.595 74.26 C 76.814 72.117 76.876 68.581 74.733 66.361 C 72.589 64.142 69.053 64.08 66.834 66.223 C 61.331 71.537 52.577 71.435 47.199 65.995 C 41.822 60.554 41.822 51.8 47.199 46.359 C 52.577 40.919 61.331 40.817 66.834 46.131 C 69.053 48.274 72.589 48.212 74.733 45.993 C 76.876 43.774 76.814 40.237 74.595 38.094 Z" />
+    <path android:fillColor="#B8E46B" android:pathData="M 57.132 33.832 C 58.063 24.521 68.305 22.659 74.822 29.177 C 72.029 38.487 63.649 39.418 57.132 33.832 Z" />
 </vector>
