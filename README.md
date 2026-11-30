@@ -23,6 +23,10 @@
 
 版ごとの内容と確認の範囲は [公開進捗 (docs/PROGRESS.md)](docs/PROGRESS.md) にあります。公開した版は [Releases](https://github.com/ajichama/CitrusBrowser/releases) から入手できます（Google Play で公開するまではプレリリース）。
 
+## テストへの参加
+
+Google Play での公開に向けて、テストに参加してくれる方を募集しています。[Google グループ](https://groups.google.com/g/citrusbrowser-testers) に参加すると、参加用のリンクをお知らせします。参加したら、14日間は続けて参加したままにしてください。
+
 ---
 
 ## モジュール構成
