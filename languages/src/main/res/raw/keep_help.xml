@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ヘルプのページの訳（raw/help_*）は、HelpHelper が名前から探すだけで、コードから直接は参照しない。
+  リリース版のリソースの縮小で消されないように残す。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/help_*" />
