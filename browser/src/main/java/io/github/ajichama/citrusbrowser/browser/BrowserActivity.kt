@@ -135,6 +135,9 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var actionController: ActionExecutor
     private val iconManager = ActionIconManager(this)
+    private val selectionWebSearch = SelectionWebSearch(this) { query ->
+        openInNewTab(WebUtils.makeSearchUrlFromQuery(query, AppPrefs.search_url.get(), "%s"), TabType.WINDOW)
+    }
     private val connectionStateMonitor = ConnectionStateMonitor { isAvailable ->
         handler.post {
             for (tab in tabManager.loadedData) {
@@ -244,6 +247,10 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 画面を組み立てる間に、広告ブロックのフィルタを読み始める（#55）。
+        if (!(applicationContext as BrowserApplication).browserState.isNeedLoad && AppPrefs.ad_block.get()) {
+            io.github.ajichama.citrusbrowser.adblock.AdBlockController.preload(this, abpDatabase.abpDao())
+        }
 
         binding = BrowserActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -1514,6 +1521,17 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
     override fun startActivity(intent: Intent, @RequestCause cause: Int) {
         startActivityForResult(intent, cause)
+    }
+
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        // 文字の選択メニューの「検索」「他のアプリで検索」（#54）
+        if (selectionWebSearch.intercept(intent)) return
+        super.startActivity(intent, options)
+    }
+
+    override fun onActionModeStarted(mode: android.view.ActionMode) {
+        super.onActionModeStarted(mode)
+        selectionWebSearch.onActionModeStarted(mode)
     }
 
     override fun showActionName(text: String?) {

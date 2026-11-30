@@ -409,4 +409,6 @@
     <string name="install_unknown_apps_title">Allow app installs</string>
     <string name="install_unknown_apps_message">To install this APK, allow CitrusBrowser to install unknown apps in Android settings, then open the file again.</string>
     <string name="install_unknown_apps_open_settings">Open settings</string>
+    <string name="selection_search_in_app">Search</string>
+    <string name="selection_search_other_apps">Search with other apps</string>
 </resources>

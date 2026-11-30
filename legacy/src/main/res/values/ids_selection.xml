@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ページの文字の選択メニューに足す「検索」の項目（#54） -->
+    <item name="selection_search_in_app" type="id" />
+</resources>
