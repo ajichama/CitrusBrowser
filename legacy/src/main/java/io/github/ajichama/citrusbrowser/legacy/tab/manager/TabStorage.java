@@ -274,6 +274,11 @@ public class TabStorage {
         FileUtils.deleteDirectoryContents(tabPath);
     }
 
+    /** 保存したタブをすべて消す（#58）。タブの管理を作る前に呼ぶ。 */
+    public static void deleteSaved(Context context) {
+        FileUtils.deleteDirectoryContents(context.getDir("tabs", Context.MODE_PRIVATE));
+    }
+
     public void setOnWebViewCreatedListener(OnWebViewCreatedListener listener) {
         this.listener = listener;
     }

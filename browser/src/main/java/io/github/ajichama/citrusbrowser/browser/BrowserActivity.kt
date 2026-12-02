@@ -20,7 +20,9 @@ import androidx.core.content.IntentCompat
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.AlertDialog
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.Intent
 import android.content.res.AssetManager
@@ -92,6 +94,7 @@ import io.github.ajichama.citrusbrowser.legacy.tab.TabListLayout
 import io.github.ajichama.citrusbrowser.legacy.tab.UiTabManager
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabManager
+import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabStorage
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.WebViewProvider
 import io.github.ajichama.citrusbrowser.legacy.toolbar.ToolbarManager
 import io.github.ajichama.citrusbrowser.legacy.toolbar.sub.WebViewFindDialog
@@ -274,6 +277,10 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         userActionManager = UserActionManager(this, this, actionController, iconManager)
         // 前回の終了時に残ったプライベートタブのデータを消す（プライベートタブは次の起動へ持ち越さない）。
         if (PrivateBrowsing.isSupported()) PrivateBrowsing.deleteData()
+        // 判定は状態の引き継ぎの有無によらず先に行い、このプロセスで確かめ済みにする。
+        // 裏で止められた後の起動は状態を引き継いで作り直すので、前回のタブをそのまま戻す。
+        val discardLastTabs = shouldDiscardLastTabs() && savedInstanceState == null
+        if (discardLastTabs && !AppPrefs.save_pinned_tabs.get()) TabStorage.deleteSaved(this)
         tabManagerIn = BrowserTabManager(TabManagerFactory.newInstance(this, webViewFactory, faviconManager), this)
         webClient = WebClient(this, this, abpDatabase, webPermissionsDao, faviconManager)
 
@@ -337,6 +344,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             val cookie = CookieManager.getInstance()
             cookie.removeSessionCookies(null)
 
+            // メニューの「終了」と同じく、固定したタブだけは残す設定に従う（#58）。
+            if (discardLastTabs && AppPrefs.save_pinned_tabs.get()) tabManagerIn.clearExceptPinnedTab()
             tabManagerIn.loadData()
             if (tabManagerIn.size() > 0 && tabManagerIn.currentTabNo >= 0 && tabManagerIn.currentTabNo < tabManagerIn.size()) {
                 setCurrentTab(tabManagerIn.currentTabNo)
@@ -1867,5 +1876,24 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         const val EXTRA_SHOULD_OPEN_IN_NEW_TAB = "shouldOpenInNewTab"
 
         private const val RELOAD_ICON_TIME_LIMIT = 2000L
+
+        /** 前回の終わり方を、このプロセスで確かめ終えたか（#58）。 */
+        private var lastExitChecked = false
+    }
+
+    /**
+     * 「終了時にタブを保存」がオフで、前回は利用者が最近使ったアプリの画面からタスクを消して終えたなら、
+     * メニューの「終了」と同じく、前回のタブを開かない（#58）。
+     * メモリ不足などで OS に止められたときは、今までどおり開き直す。終わり方を区別できる Android 11 以上だけ。
+     * プロセスの最初の起動でだけ確かめる（同じプロセスで画面を作り直したときに、古い記録で消さないため）。
+     */
+    private fun shouldDiscardLastTabs(): Boolean {
+        if (lastExitChecked) return false
+        lastExitChecked = true
+        if (AppPrefs.save_last_tabs.get() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        val manager = getSystemService(ActivityManager::class.java) ?: return false
+        val last = runCatching { manager.getHistoricalProcessExitReasons(packageName, 0, 10) }.getOrNull()
+            ?.firstOrNull { it.processName == packageName } ?: return false
+        return last.reason == ApplicationExitInfo.REASON_USER_REQUESTED
     }
 }
