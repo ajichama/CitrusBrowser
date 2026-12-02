@@ -175,6 +175,10 @@ class WebClient(
             adBlockController = if (value) AdBlockController(activity, abpDatabase.abpDao()) else null
         }
 
+    /** 前回の [onPreferenceReset] で当てた全体の設定（#59）。null はまだ一度も当てていないこと。 */
+    private var appliedJavaScript: Boolean? = null
+    private var appliedLoadImages: Boolean? = null
+
     fun updateAdBlockList() {
         adBlockController?.update()
     }
@@ -220,16 +224,31 @@ class WebClient(
             miningProtector = null
         }
 
+        // タブごとに操作で切り替えたスクリプトと画像の状態は、設定の画面から戻っても保つ（#59）。
+        // 前回当てた全体の設定と違う値になっているタブだけを、切り替え済みとみなして残す。
+        val prevJavaScript = appliedJavaScript
+        val prevLoadImages = appliedLoadImages
         controller.tabManager.loadedData.forEach {
             val webView = it.mWebView
             val oldInverted = webView.isInvertMode
+            val tabJavaScript = webView.webSettings.javaScriptEnabled
+            val tabLoadImages = webView.webSettings.loadsImagesAutomatically
             initWebSetting(webView)
+            if (prevJavaScript != null && tabJavaScript != prevJavaScript) {
+                webView.webSettings.javaScriptEnabled = tabJavaScript
+            }
+            if (prevLoadImages != null && tabLoadImages != prevLoadImages) {
+                webView.webSettings.loadsImagesAutomatically = tabLoadImages
+            }
             webView.onPreferenceReset()
 
             if (oldInverted != webView.isInvertMode) {
                 webView.evaluateJavascript(if (webView.isInvertMode) invertEnableJs else invertDisableJs, null)
             }
         }
+
+        appliedJavaScript = AppPrefs.javascript.get()
+        appliedLoadImages = !AppPrefs.block_web_images.get()
 
         forceZoomHandlers.keys.toList().forEach { applyForceZoom(it) }
 

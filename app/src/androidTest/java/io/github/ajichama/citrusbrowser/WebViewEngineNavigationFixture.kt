@@ -146,6 +146,13 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
 
     fun ids(): List<Long> = activity.tabManager.indexDataList.map { it.id }
 
+    /** 設定の画面から戻ったときと同じ、設定の当て直しを行う（#59）。 */
+    fun reapplyPreferences() {
+        ui {
+            BrowserActivity::class.java.getDeclaredMethod("onPreferenceReset").apply { isAccessible = true }.invoke(activity)
+        }
+    }
+
     /** 今選んでいるタブの ID。 */
     fun currentId(): Long = ui { activity.tabManager.currentTabData.id }
 

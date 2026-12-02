@@ -66,4 +66,28 @@ class BrowserTabSmokeTest {
         }
         assertTrue("最初に開いたタブが残っていません", first in fixture.ids())
     }
+
+    /** 操作でタブごとに切り替えたスクリプトと画像の状態が、設定の画面から戻っても保たれる（#59）。 */
+    @Test(timeout = 90_000)
+    fun keepsPerTabScriptAndImageTogglesAfterSettings() = withEngineNavigationFixture { fixture ->
+        val toggled = fixture.newTab()
+        fixture.load(toggled, fixture.server.page("toggle_kept"))
+        val other = fixture.newTab()
+        fixture.load(other, fixture.server.page("toggle_other"))
+        val javaScript = fixture.ui { AppPrefs.javascript.get() }
+        val images = fixture.ui { !AppPrefs.block_web_images.get() }
+
+        fixture.run(toggled, SingleAction.makeInstance(SingleAction.TOGGLE_JS))
+        fixture.run(toggled, SingleAction.makeInstance(SingleAction.TOGGLE_IMAGE))
+        fixture.reapplyPreferences()
+
+        fixture.ui {
+            val kept = fixture.tab(toggled).mWebView.webSettings
+            val untouched = fixture.tab(other).mWebView.webSettings
+            assertEquals("切り替えたスクリプトの状態が戻りました", !javaScript, kept.javaScriptEnabled)
+            assertEquals("切り替えた画像の状態が戻りました", !images, kept.loadsImagesAutomatically)
+            assertEquals("切り替えていないタブのスクリプトが変わりました", javaScript, untouched.javaScriptEnabled)
+            assertEquals("切り替えていないタブの画像が変わりました", images, untouched.loadsImagesAutomatically)
+        }
+    }
 }
