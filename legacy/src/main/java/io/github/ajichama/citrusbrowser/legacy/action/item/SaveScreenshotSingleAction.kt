@@ -16,11 +16,17 @@
 
 package io.github.ajichama.citrusbrowser.legacy.action.item
 
+import android.app.AlertDialog
 import android.os.Parcel
 import android.os.Parcelable
+import android.view.View
+import android.widget.CheckBox
 import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
+import io.github.ajichama.citrusbrowser.legacy.R
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
+import io.github.ajichama.citrusbrowser.legacy.action.view.ActionActivity
+import io.github.ajichama.citrusbrowser.ui.app.StartActivityInfo
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import java.io.IOException
 
@@ -74,6 +80,32 @@ class SaveScreenshotSingleAction : SingleAction, Parcelable {
 
     private constructor(source: Parcel) : super(source.readInt()) {
         mSsType = source.readInt()
+    }
+
+    // 操作の一覧の歯車から開く設定。共有の操作と同じく「ページ全体を撮る」を選ぶ（保存先の欄は使わない）。
+    // 一覧は設定ありとして歯車を出していたのに、この画面が無く、押しても何も開かなかった。
+    override fun showSubPreference(context: ActionActivity): StartActivityInfo? {
+        val view = View.inflate(context, R.layout.action_screenshot_settings, null)
+        val captureAllCheckBox = view.findViewById<CheckBox>(R.id.captureAllCheckBox)
+        view.findViewById<View>(R.id.folderEditText).visibility = View.GONE
+
+        captureAllCheckBox.isChecked = mSsType == SS_TYPE_ALL
+
+        if (AppPrefs.slow_rendering.get()) {
+            captureAllCheckBox.isEnabled = true
+            view.findViewById<View>(R.id.captureAllErrorTextView).visibility = View.GONE
+        }
+
+        AlertDialog.Builder(context)
+                .setTitle(R.string.action_settings)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    mSsType = if (captureAllCheckBox.isChecked) SS_TYPE_ALL else SS_TYPE_PART
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+
+        return null
     }
 
     companion object {
