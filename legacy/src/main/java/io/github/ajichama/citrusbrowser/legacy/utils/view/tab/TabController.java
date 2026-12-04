@@ -32,7 +32,9 @@ import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs;
 import io.github.ajichama.citrusbrowser.ui.theme.ThemeData;
 
 public abstract class TabController {
-    private int mCurrentId = 0;
+    // 起動直後は、まだどのタブも選ばれていない（-1）。0 にしていると、最初の切り替えで
+    // 0番目のタブを「前に選ばれていたタブ」として扱い、まだ読み込んでいないそのページまで読み込んでいた（#44）。
+    private int mCurrentId = -1;
     private OnTabClickListener mListener = null;
     private final List<View> mViewList = new ArrayList<>();
     private int mSense;
