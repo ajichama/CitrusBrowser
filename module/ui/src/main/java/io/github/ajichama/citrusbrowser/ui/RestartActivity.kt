@@ -16,25 +16,57 @@
 
 package io.github.ajichama.citrusbrowser.ui
 
+import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import android.os.SystemClock
 
-class RestartActivity : AppCompatActivity() {
+// 半透明の Android 標準のテーマで表示するので、AppCompat の画面にはしない
+// （AppCompat の画面は AppCompat のテーマでないと、作り終えた時点で落ちる）。
+class RestartActivity : Activity() {
+
+    private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val pid = intent.getIntExtra(EXTRA_PID, -1)
-        Process.killProcess(pid)
+        if (pid > 0) Process.killProcess(pid)
 
+        // 止める合図は非同期で届く。元のプロセスがまだ残っているうちに起動を求めると、
+        // システムが止まりかけのプロセスで画面を作ろうとして失敗し、2回失敗すると起動を諦めて
+        // ホームへ戻ってしまう（テーマの変更の後にアプリが閉じたままになる）。
+        // 元のプロセスがシステムの一覧から消えるのを待ってから起動を求める。
+        val startedAt = SystemClock.uptimeMillis()
+        handler.post(object : Runnable {
+            override fun run() {
+                if (isProcessAlive(pid) && SystemClock.uptimeMillis() - startedAt < WAIT_LIMIT_MS) {
+                    handler.postDelayed(this, POLL_INTERVAL_MS)
+                } else {
+                    restartApp()
+                }
+            }
+        })
+    }
+
+    private fun isProcessAlive(pid: Int): Boolean {
+        if (pid <= 0) return false
+        val manager = getSystemService(ActivityManager::class.java) ?: return false
+        return manager.runningAppProcesses?.any { it.pid == pid } == true
+    }
+
+    private fun restartApp() {
         val context = applicationContext
         context.startActivity(context.createHomeIntent())
         finish()
 
-        Process.killProcess(Process.myPid())
+        // 起動の依頼をシステムが受け取ってから、このプロセスを終える
+        handler.postDelayed({ Process.killProcess(Process.myPid()) }, EXIT_DELAY_MS)
     }
 
     private fun Context.createHomeIntent(): Intent {
@@ -45,6 +77,9 @@ class RestartActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_PID = "pid"
+        private const val POLL_INTERVAL_MS = 50L
+        private const val WAIT_LIMIT_MS = 3000L
+        private const val EXIT_DELAY_MS = 500L
 
         fun createIntent(context: Context) = Intent(context, RestartActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
