@@ -49,7 +49,7 @@
 
 ### 維持すべき技術的決定（変えるときはオーナーが判断し、この節を更新する）
 
-- **SDK の構成**: 本体は minSdk24・compileSdk37・targetSdk37（minSdk は 2026-11-20 のオーナーの決定で 23 から 24 へ。理由と各段階の比較は [ADBLOCK_STRATEGY.md](ADBLOCK_STRATEGY.md) 第4節）。別の applicationId の `:gecko-preview`・`:module:gecko` だけが minSdk26・compileSdk37.2 を使い、本体と保存領域を共有しない。
+- **SDK の構成**: 本体は minSdk24・compileSdk37・targetSdk37（minSdk は 2026-11-20 のオーナーの決定で 23 から 24 へ。理由と各段階の比較は [ADBLOCK_STRATEGY.md](ADBLOCK_STRATEGY.md) 第4節）。2026-12-04 のオーナーの決定で、最終的に minSdk29（Android 10）を下限とし、1.1.0 で 26、1.2.0 で 29 へ段階的に上げる（[ROADMAP.md](ROADMAP.md) の「対応する Android の下限」）。別の applicationId の `:gecko-preview`・`:module:gecko` だけが minSdk26・compileSdk37.2 を使い、本体と保存領域を共有しない。
 - **ビルド**: AGP の built-in Kotlin と、Data Binding を使うモジュールの `com.android.legacy-kapt` を保つ。依存は目的のある更新だけ行い、関係なく Kotlin・Hilt などを上げない。Gradle Wrapper の配布 ZIP の SHA-256 の固定と、Wrapper JAR の公式のチェックサムとの照合を保つ。
 - **OSS 通知**: 固定の入力から生成し、通常の生成では通信しない。取得候補の更新は、明示したタスクとレビューで行う。本体とプレビューの通知は別に管理し、Gecko の `about:license` と uBO 原本の GPL の通知も保つ。
 - **内蔵 uBO**: SHA を確かめた原本を、改造せずに同梱する。private RPC や拡張の storage を直接書き換えない。uBO の有効の表示を、フィルタの準備完了や初回起動の保護の証拠にしない。

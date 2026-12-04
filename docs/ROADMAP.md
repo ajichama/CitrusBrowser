@@ -1,38 +1,56 @@
 # ロードマップ（要望の候補）
 
-更新日: 2026-11-28（受け付けた要望と不具合を追加）。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
+更新日: 2026-12-04（開いている Issue をすべて見直し、進める順番と、対応する Android の下限の段階を決めた）。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
 
 各候補は GitHub の Issue に登録しました（2026-11-20）。表の番号の右の # が Issue の番号です。議論や優先度の変更は Issue で行います。
 
-## 方向性と進める順番（2026-11-26 見直し）
+## 方向性と進める順番（2026-12-04 見直し）
 
-Yuzu Browser の後継として「自分好みに組み替えられるブラウザ」を軸にします（拡張機能を使える Gecko 版も視野に残す）。進める順番は [#30](https://github.com/ajichama/CitrusBrowser/issues/30) にもまとめています。
+Yuzu Browser の後継として「自分好みに組み替えられるブラウザ」を軸にします（拡張機能を使える Gecko 版も視野に残す）。Yuzu の操作感を損なわないよう、既定の動きは変えずに、設定で選べる形を基本にします。進める順番は [#30](https://github.com/ajichama/CitrusBrowser/issues/30) にもまとめています。
 
-2026-11-22 に決めた順番のうち、#22・#25・#26 は済みました。2026-11-26 に、開いている Issue の優先度と作業の重さを見直し、次の順番にしました（作業の重さは、小＝1つの画面や数個のファイル、中＝複数の画面やモジュールにまたがるか実機での確認が要る、大＝保存の形式やアプリ全体に及ぶ）。
+2026-11-28 以降は、利用者から届いた不具合と要望を優先して直してきました（1.0.10〜1.0.13）。その間、2026-11-26 に決めた順番の 3) から先が手つかずになっていたため、開いている Issue をすべて見直しました。
 
-1. **クイックコントロールを使える状態にする・操作の検索**（1.0.9 で済んだ）
-   - [#37](https://github.com/ajichama/CitrusBrowser/issues/37) 項目の変更をすぐ反映する（小）
-   - [#36](https://github.com/ajichama/CitrusBrowser/issues/36) 新しく入れたときの既定の項目（小。中身は案を示して決める）
-   - [#38](https://github.com/ajichama/CitrusBrowser/issues/38) ジェスチャーナビゲーションとの衝突（中）
-   - [#42](https://github.com/ajichama/CitrusBrowser/issues/42) 操作を選ぶ画面の検索（小〜中）
-2. **安全網と安全設定**（1.0.10 で #23 の最小の版と #27 の点検を済ませた。#23 の残りは続ける）
-   - [#23](https://github.com/ajichama/CitrusBrowser/issues/23) 主要な操作の自動テスト（中〜大。まず起動・タブ・設定・操作の配列の整合を確かめる最小の版から）
-   - [#27](https://github.com/ajichama/CitrusBrowser/issues/27) WebView の安全設定の点検（小〜中。Google Play の審査の前に）
-3. **軽くて効果のある機能**: [#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）→ [#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（小）→ [#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート（小）→ [#2](https://github.com/ajichama/CitrusBrowser/issues/2) PiP（小〜中）
-4. **計測と中くらいの機能**: [#24](https://github.com/ajichama/CitrusBrowser/issues/24) 性能の計測（中）の後に、[#1](https://github.com/ajichama/CitrusBrowser/issues/1) HTTPS 優先・[#4](https://github.com/ajichama/CitrusBrowser/issues/4) メディア通知・[#41](https://github.com/ajichama/CitrusBrowser/issues/41) 長押しの並べ替えを広げる・[#9](https://github.com/ajichama/CitrusBrowser/issues/9) の小さな候補から選ぶ
-5. **大きな作業**: [#28](https://github.com/ajichama/CitrusBrowser/issues/28) コードの近代化（大、#23 の後）→ [#29](https://github.com/ajichama/CitrusBrowser/issues/29) Material 3 の統一（大、議論の後）、[#6](https://github.com/ajichama/CitrusBrowser/issues/6) タブグループ・[#5](https://github.com/ajichama/CitrusBrowser/issues/5) Cookie の分離（大）
+### 進め方
 
-### 受け付けた要望と不具合（2026-11-28。進める順番はこれから決める）
+- **毎回の版に、報告された不具合と、下の順番の次の1件を組み合わせます。** 新しい要望ばかりを先に進めて、前からある Issue が取り残されないようにします。
+- 報告者の返事を待つ Issue は、返事がないまま2週間たったら閉じます（情報が届いたら開き直します）。
+- 作業の重さは、小＝1つの画面や数個のファイル、中＝複数の画面やモジュールにまたがるか実機での確認が要る、大＝保存の形式やアプリ全体に及ぶ、です。
 
-利用者から届いた要望と不具合を登録しました。Yuzu の操作感を損なわないよう、既定の動きは変えずに設定で選べる形を基本にします。
+### 対応する Android の下限（段階的に引き上げる）
 
-- **不具合**: [#43](https://github.com/ajichama/CitrusBrowser/issues/43) フローティングツールバーのボタンの一覧で、カスタムアクションに付けた名前が出ない（小）・[#44](https://github.com/ajichama/CitrusBrowser/issues/44) 起動時に、ほかのタブのアイコンが読み込み中のように見える（要調査）
-- **操作の設定**: [#45](https://github.com/ajichama/CitrusBrowser/issues/45) 長押しで有効・無効の切り替えと名前の変更（中）・[#48](https://github.com/ajichama/CitrusBrowser/issues/48) 操作のアイコンを選ぶ（小〜中）・[#49](https://github.com/ajichama/CitrusBrowser/issues/49) 確認のダイアログを出してから実行（小）
-- **一覧の操作**: [#46](https://github.com/ajichama/CitrusBrowser/issues/46) 並べ替えの最中のボタンの見た目（小）・[#50](https://github.com/ajichama/CitrusBrowser/issues/50) ブックマークの画面から追加・インポート・エクスポート（小）
-- **タブ**: [#47](https://github.com/ajichama/CitrusBrowser/issues/47) タブのすぐ上に閉じるボタン（中）・[#51](https://github.com/ajichama/CitrusBrowser/issues/51) タブの一覧の強化（まとめ、大）
-- **フローティングツールバー**: [#52](https://github.com/ajichama/CitrusBrowser/issues/52) 見た目の設定（小〜中）
+最終的には Android 10（API 29）を下限にします。Chrome と WebView は、Android 10 以上でしか更新されなくなりました（Android 8・9 は 2025年夏の版、Android 7 は 2023年の版で止まっています）。古い WebView はセキュリティの修正が届かず、新しいサイトで表示が崩れることも増えていきます。一度に上げると影響が大きいため、版を分けて段階的に上げます。
 
-Google Play の公開は並行して進めます。議論・調査してから決める項目と、調べる順番の方針は #30 にあります。
+| 版 | 下限 | 理由 |
+|---|---|---|
+| 1.0.x（今） | Android 7.0（API 24） | |
+| 1.1.0 | Android 8.0（API 26） | Android 7 の WebView は 2023年の版で更新が止まっている。GeckoView の下限とも揃う |
+| 1.2.0 | Android 10（API 29） | Android 8・9 の WebView も更新が止まっている。WebView が更新され続ける端末だけにする |
+
+- 下限を上げる1つ前の版のリリースノートで、次の版から対象外になる Android の版を予告します。対象外になった端末でも、それまでの版はそのまま使えます（GitHub Releases に残します）。
+- 各段階の前に、新しい下限の Android で動作を確かめます。
+- 1.2.0 の時期は、1.1.0 の後の様子と、Android 8・9 の WebView の古さを見て決めます。下限を上げて不要になる古い Android 向けの分岐は、[#28](https://github.com/ajichama/CitrusBrowser/issues/28) のコードの近代化とあわせて整理します。
+
+### 順番
+
+1. **起動とタブの不具合・安全網**
+   - [#55](https://github.com/ajichama/CitrusBrowser/issues/55) 起動から最後のページが出るまでが遅い（中。直した版の実機での計測が残り）
+   - [#44](https://github.com/ajichama/CitrusBrowser/issues/44) 起動時に、ほかのタブのアイコンが読み込み中のように見える（中。いちばん左のタブも読み込まれる）
+   - [#69](https://github.com/ajichama/CitrusBrowser/issues/69) 起動し直した後も、タブごとのスクリプト・画像の切り替えを保つ（中）
+   - [#23](https://github.com/ajichama/CitrusBrowser/issues/23) 主要な操作の自動テストの続き（中。下限を上げる前の安全網）
+2. **軽くて効果のある機能**: [#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）→ [#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（小）→ [#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート（小）→ [#2](https://github.com/ajichama/CitrusBrowser/issues/2) PiP（小〜中）
+3. **1.1.0: 下限を Android 8.0 へ**（[#71](https://github.com/ajichama/CitrusBrowser/issues/71)）
+4. **Yuzu の利用者からの要望**
+   - 操作の設定: [#66](https://github.com/ajichama/CitrusBrowser/issues/66) 細かな改善（まとめ）・[#45](https://github.com/ajichama/CitrusBrowser/issues/45) 長押しで有効・無効と名前の変更（中）・[#48](https://github.com/ajichama/CitrusBrowser/issues/48) 操作のアイコンを選ぶ（小〜中）・[#49](https://github.com/ajichama/CitrusBrowser/issues/49) 確認のダイアログを出してから実行（小）・[#67](https://github.com/ajichama/CitrusBrowser/issues/67) クイックコントロールの左右で別の操作（中）
+   - タブ: [#65](https://github.com/ajichama/CitrusBrowser/issues/65) タブを開く位置（中）・[#47](https://github.com/ajichama/CitrusBrowser/issues/47) タブのすぐ上に閉じるボタン（中）・[#51](https://github.com/ajichama/CitrusBrowser/issues/51) タブの一覧の強化（まとめ、大）
+   - 表示: [#52](https://github.com/ajichama/CitrusBrowser/issues/52) フローティングツールバーの見た目（小〜中）・[#57](https://github.com/ajichama/CitrusBrowser/issues/57) ページ内検索のバーの位置（小）・[#68](https://github.com/ajichama/CitrusBrowser/issues/68) 暗いテーマのプライベートタブのアイコン（小）・[#46](https://github.com/ajichama/CitrusBrowser/issues/46) 並べ替えの最中のボタンの見た目（小）
+   - そのほか: [#54](https://github.com/ajichama/CitrusBrowser/issues/54) 選んだ文字のウェブ検索（小）・[#50](https://github.com/ajichama/CitrusBrowser/issues/50) ブックマークの画面から追加・インポート・エクスポート（小）・[#41](https://github.com/ajichama/CitrusBrowser/issues/41) 長押しの並べ替えをほかの一覧へ（中）・[#70](https://github.com/ajichama/CitrusBrowser/issues/70) リソース割り込み（中）
+5. **計測と中くらいの機能**: [#24](https://github.com/ajichama/CitrusBrowser/issues/24) 性能の計測（中）の後に、[#1](https://github.com/ajichama/CitrusBrowser/issues/1) HTTPS 優先・[#4](https://github.com/ajichama/CitrusBrowser/issues/4) メディア通知・[#9](https://github.com/ajichama/CitrusBrowser/issues/9) の小さな候補から選ぶ
+6. **1.2.0: 下限を Android 10 へ**。あわせて [#28](https://github.com/ajichama/CitrusBrowser/issues/28) コードの近代化（大）を進める
+7. **大きな作業**: [#29](https://github.com/ajichama/CitrusBrowser/issues/29) Material 3 の統一（大、議論の後）・[#6](https://github.com/ajichama/CitrusBrowser/issues/6) タブグループ（大）・[#5](https://github.com/ajichama/CitrusBrowser/issues/5) Cookie の分離（大）・[#56](https://github.com/ajichama/CitrusBrowser/issues/56) URL 欄のアイコンからサイトの情報と設定（大）
+
+報告者の返事を待っているもの: [#62](https://github.com/ajichama/CitrusBrowser/issues/62) Yuzu の設定の取り込み・[#64](https://github.com/ajichama/CitrusBrowser/issues/64) ページの画像が出ない。
+
+Google Play の公開は並行して進めます。
 
 ## 実装済み（2026-11-20）
 
@@ -43,7 +61,7 @@ Google Play の公開は並行して進めます。議論・調査してから�
 
 ## 候補
 
-本体は minSdk 24 です（2026-11-20 に 23 から変更）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
+本体は minSdk 24 です（2026-11-20 に 23 から変更。1.1.0 で 26、1.2.0 で 29 へ上げる予定は上の「対応する Android の下限」）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
 
 | 番号 | 機能 | 内容 | WebView での実現性 | 実装量 | 利便性への影響 |
 |---|---|---|---|---|---|
