@@ -77,8 +77,22 @@ class BrowserTabSmokeTest {
         val javaScript = fixture.ui { AppPrefs.javascript.get() }
         val images = fixture.ui { !AppPrefs.block_web_images.get() }
 
+        val rendering = fixture.ui { AppPrefs.rendering.get() }
+        val theme = fixture.ui { AppPrefs.webTheme.get() }
+        val tabRendering = if (rendering == 1) 2 else 1
+        val tabTheme = if (theme == 1) 2 else 1
+        val encoding = fixture.ui { AppPrefs.default_encoding.get() }
+        val tabEncoding = if (encoding.equals("Shift_JIS", true)) "EUC-JP" else "Shift_JIS"
+
         fixture.run(toggled, SingleAction.makeInstance(SingleAction.TOGGLE_JS))
         fixture.run(toggled, SingleAction.makeInstance(SingleAction.TOGGLE_IMAGE))
+        // 描画モード・ページの配色・文字コードは、ページの中から安定して見分けられないので値で確かめる
+        // （見える結果の試験は PerTabSettingsAfterPreferencesTest）。
+        fixture.applyRenderingMode(toggled, tabRendering)
+        fixture.ui {
+            fixture.tab(toggled).mWebView.webSettings.webTheme = tabTheme
+            fixture.tab(toggled).mWebView.webSettings.defaultTextEncodingName = tabEncoding
+        }
         fixture.reapplyPreferences()
 
         fixture.ui {
@@ -86,8 +100,14 @@ class BrowserTabSmokeTest {
             val untouched = fixture.tab(other).mWebView.webSettings
             assertEquals("切り替えたスクリプトの状態が戻りました", !javaScript, kept.javaScriptEnabled)
             assertEquals("切り替えた画像の状態が戻りました", !images, kept.loadsImagesAutomatically)
+            assertEquals("タブの描画モードが戻りました", tabRendering, fixture.tab(toggled).mWebView.renderingMode)
+            assertEquals("タブのページの配色が戻りました", tabTheme, kept.webTheme)
+            assertEquals("タブの文字コードが戻りました", tabEncoding, kept.defaultTextEncodingName)
             assertEquals("切り替えていないタブのスクリプトが変わりました", javaScript, untouched.javaScriptEnabled)
             assertEquals("切り替えていないタブの画像が変わりました", images, untouched.loadsImagesAutomatically)
+            assertEquals("切り替えていないタブの描画モードが変わりました", rendering, fixture.tab(other).mWebView.renderingMode)
+            assertEquals("切り替えていないタブのページの配色が変わりました", theme, untouched.webTheme)
+            assertEquals("切り替えていないタブの文字コードが変わりました", encoding, untouched.defaultTextEncodingName)
         }
     }
 }

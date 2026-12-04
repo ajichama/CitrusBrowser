@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
+import android.view.KeyEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -25,6 +26,8 @@ import io.github.ajichama.citrusbrowser.browser.ActionExecutor
 import io.github.ajichama.citrusbrowser.browser.BrowserActivity
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
 import io.github.ajichama.citrusbrowser.legacy.action.manager.ActionController
+import io.github.ajichama.citrusbrowser.legacy.browser.BrowserController
+import io.github.ajichama.citrusbrowser.legacy.settings.activity.MainSettingsActivity
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 import io.github.ajichama.citrusbrowser.legacy.webkit.TabType
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
@@ -153,6 +156,23 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         }
     }
 
+    /** 操作（RENDER_SETTING）で選んだときと同じく、そのタブの描画モードを変える。 */
+    fun applyRenderingMode(id: Long, mode: Int) {
+        ui { activity.applyRenderingMode(tab(id), mode) }
+    }
+
+    /** 利用者の操作と同じく、設定の画面を実際に開いて「戻る」で閉じ、ブラウザが当て直しを終えるまで待つ（#59）。 */
+    fun openSettingsAndReturn() {
+        ui { activity.startActivity(Intent(activity, MainSettingsActivity::class.java), BrowserController.REQUEST_SETTING) }
+        await("設定の画面が前面") {
+            ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it is MainSettingsActivity } }
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        await("ブラウザが前面に戻る") {
+            ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it === activity } }
+        }
+    }
+
     /** 今選んでいるタブの ID。 */
     fun currentId(): Long = ui { activity.tabManager.currentTabData.id }
 
@@ -236,6 +256,13 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
     }
 
     fun marker(id: Long): JSONObject = readMarker(id, SystemClock.elapsedRealtime() + 5_000, callbackLimit = 5_000)
+
+    /** ページの JavaScript の式を評価し、結果を JSON の文字列のまま返す。 */
+    fun eval(id: Long, script: String): String {
+        val result = java.util.concurrent.CompletableFuture<String>()
+        ui { tab(id).mWebView.evaluateJavascript(script) { value -> result.complete(value ?: "null") } }
+        return result.get(5, TimeUnit.SECONDS)
+    }
 
     private fun readMarker(id: Long, deadline: Long, callbackLimit: Long): JSONObject {
         val result = java.util.concurrent.CompletableFuture<String>()
@@ -323,16 +350,22 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
     }
 }
 
-/** data:文書は既存history managerの対象外。要求計数用scriptだけをloopbackで返す。 */
+/**
+ * data:文書は既存history managerの対象外。要求計数用scriptだけをloopbackで返す。
+ * 見える結果で確かめるため、画像の要求数と、scriptの要求で送られた User-Agent も扱う（#59）。
+ */
 internal class EngineNavigationServer : AutoCloseable {
     class Page(val name: String, val nonce: String, val title: String, val url: String, val path: String, val gated: Boolean) {
         internal val gate = CountDownLatch(if (gated) 1 else 0)
         internal val responded = CountDownLatch(1)
         internal val hits = AtomicInteger()
+        internal val imageHits = AtomicInteger()
+        internal val lastUserAgent = AtomicReference<String?>()
     }
 
     private val server = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
     private val pages = ConcurrentHashMap<String, Page>()
+    private val images = ConcurrentHashMap<String, Page>()
     private val sockets = ConcurrentHashMap.newKeySet<Socket>()
     private val closed = AtomicBoolean()
     private val executor = Executors.newFixedThreadPool(4) { runnable -> Thread(runnable, "engine-fixture-response").apply { isDaemon = true } }
@@ -346,20 +379,31 @@ internal class EngineNavigationServer : AutoCloseable {
         }
     }, "engine-fixture-listen").apply { isDaemon = true; start() }
 
-    fun page(name: String, gated: Boolean = false): Page {
+    /** [image] が true なら、id="fixtureImage" の画像（要求を数える）を文書に入れる。 */
+    fun page(name: String, gated: Boolean = false, image: Boolean = false): Page {
         require(name.matches(Regex("[a-z_]+")))
         val nonce = UUID.randomUUID().toString()
         val path = "/$nonce/$name.js"
+        val imagePath = "/$nonce/$name.png"
         val title = "engine-$name-$nonce"
+        val img = if (image) """<img id="fixtureImage" src="http://127.0.0.1:${server.localPort}$imagePath">""" else ""
         val html = """<!doctype html><html><head><title>$title</title></head><body>
-            <p>エンジン操作専用文書</p><script>window.__engineFixture={nonce:'$nonce',finished:false,scriptRuns:0};</script>
+            <p id="fixtureText">エンジン操作専用文書</p>$img<script>window.__engineFixture={nonce:'$nonce',finished:false,scriptRuns:0};</script>
             <script src="http://127.0.0.1:${server.localPort}$path"></script>
             <script>window.__engineFixture.finished=true;</script></body></html>""".trimIndent()
         val url = "data:text/html;charset=utf-8;base64," + Base64.encodeToString(html.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-        return Page(name, nonce, title, url, path, gated).also { pages[path] = it }
+        return Page(name, nonce, title, url, path, gated).also {
+            pages[path] = it
+            if (image) images[imagePath] = it
+        }
     }
 
     fun requests(page: Page): Int = page.hits.get()
+
+    fun imageRequests(page: Page): Int = page.imageHits.get()
+
+    /** 最後の script の要求で送られた User-Agent。 */
+    fun lastUserAgent(page: Page): String? = page.lastUserAgent.get()
 
     fun releaseAndAwait(page: Page) {
         page.gate.countDown()
@@ -383,8 +427,22 @@ internal class EngineNavigationServer : AutoCloseable {
                     if (tail == 0x0d0a0d0a) { complete = true; break }
                 }
                 if (!complete) return
-                val path = request.toString("US-ASCII").lineSequence().first().split(' ').getOrNull(1)
+                val lines = request.toString("ISO-8859-1").lineSequence().toList()
+                val path = lines.first().split(' ').getOrNull(1)
+                val image = path?.let(images::get)
+                if (image != null) {
+                    image.imageHits.incrementAndGet()
+                    socket.getOutputStream().apply {
+                        write(("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nCache-Control: no-store\r\n" +
+                            "Content-Length: ${PNG.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                        write(PNG)
+                        flush()
+                    }
+                    return
+                }
                 page = path?.let(pages::get)
+                page?.lastUserAgent?.set(lines.firstOrNull { it.startsWith("User-Agent:", ignoreCase = true) }
+                    ?.substringAfter(':')?.trim())
                 val selected = page
                 if (selected == null) {
                     socket.getOutputStream().write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
@@ -409,6 +467,12 @@ internal class EngineNavigationServer : AutoCloseable {
             sockets.remove(socket)
             runCatching { socket.close() }
         }
+    }
+
+    private companion object {
+        /** 1x1 の PNG。 */
+        val PNG: ByteArray = Base64.decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", Base64.DEFAULT)
     }
 
     override fun close() {

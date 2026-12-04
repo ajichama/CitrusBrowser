@@ -52,6 +52,7 @@ import io.github.ajichama.citrusbrowser.core.utility.log.Logger
 import io.github.ajichama.citrusbrowser.core.utility.utils.ui
 import io.github.ajichama.citrusbrowser.core.utility.utils.migrateLegacyBrowserIntentUri
 import io.github.ajichama.citrusbrowser.core.utility.utils.BrowserSchemeCompat
+import io.github.ajichama.citrusbrowser.core.utility.utils.PageColorMode
 import io.github.ajichama.citrusbrowser.download.*
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFile
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadRequest
@@ -175,9 +176,8 @@ class WebClient(
             adBlockController = if (value) AdBlockController(activity, abpDatabase.abpDao()) else null
         }
 
-    /** 前回の [onPreferenceReset] で当てた全体の設定（#59）。null はまだ一度も当てていないこと。 */
-    private var appliedJavaScript: Boolean? = null
-    private var appliedLoadImages: Boolean? = null
+    /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */
+    private var appliedTabSettings: TabWebSettings? = null
 
     fun updateAdBlockList() {
         adBlockController?.update()
@@ -224,22 +224,15 @@ class WebClient(
             miningProtector = null
         }
 
-        // タブごとに操作で切り替えたスクリプトと画像の状態は、設定の画面から戻っても保つ（#59）。
-        // 前回当てた全体の設定と違う値になっているタブだけを、切り替え済みとみなして残す。
-        val prevJavaScript = appliedJavaScript
-        val prevLoadImages = appliedLoadImages
+        // タブごとに変えた設定（TabWebSettings の項目）は、設定の画面から戻っても保つ（#59）。
+        // 前回当てた全体の値と違う項目を、タブで変えたものとみなして残し、その値を直接当てる。
+        // 全体の値をいったん当ててから戻すと、その間に画像が読み込まれるなどの副作用が残るため、経由しない。
+        val previous = appliedTabSettings
+        val global = globalTabSettings()
         controller.tabManager.loadedData.forEach {
             val webView = it.mWebView
             val oldInverted = webView.isInvertMode
-            val tabJavaScript = webView.webSettings.javaScriptEnabled
-            val tabLoadImages = webView.webSettings.loadsImagesAutomatically
-            initWebSetting(webView)
-            if (prevJavaScript != null && tabJavaScript != prevJavaScript) {
-                webView.webSettings.javaScriptEnabled = tabJavaScript
-            }
-            if (prevLoadImages != null && tabLoadImages != prevLoadImages) {
-                webView.webSettings.loadsImagesAutomatically = tabLoadImages
-            }
+            initWebSetting(webView, TabWebSettings.resolve(webView.tabSettings(), previous, global))
             webView.onPreferenceReset()
 
             if (oldInverted != webView.isInvertMode) {
@@ -247,8 +240,7 @@ class WebClient(
             }
         }
 
-        appliedJavaScript = AppPrefs.javascript.get()
-        appliedLoadImages = !AppPrefs.block_web_images.get()
+        appliedTabSettings = global
 
         forceZoomHandlers.keys.toList().forEach { applyForceZoom(it) }
 
@@ -272,12 +264,41 @@ class WebClient(
         resetUserScript(AppPrefs.userjs_enable.get())
     }
 
-    fun initWebSetting(web: CustomWebView) {
+    /**
+     * タブごとに変えられる設定の、今の全体の値。描画モードは設定の当て直しの後の既定の値を使う。
+     * タブの値と比べるため、WebView が読み出しで返す形にそろえる（既定のユーザーエージェントは null で当てても
+     * 既定の文字列が返り、改行は除かれる。ページの配色は正規化される）。
+     */
+    private fun globalTabSettings() = TabWebSettings(
+        javaScript = AppPrefs.javascript.get(),
+        loadImages = !AppPrefs.block_web_images.get(),
+        userAgent = (activity.getRealUserAgent(AppPrefs.user_agent.get(), AppPrefs.fake_chrome.get())
+            ?.takeIf { it.isNotEmpty() } ?: WebSettings.getDefaultUserAgent(activity)).replace(Regex("[\r\n]"), ""),
+        textZoom = AppPrefs.text_size.get(),
+        encoding = AppPrefs.default_encoding.get(),
+        rendering = webViewRenderingManager.defaultMode,
+        webTheme = PageColorMode.normalize(AppPrefs.webTheme.get()),
+    )
+
+    private fun CustomWebView.tabSettings() = TabWebSettings(
+        javaScript = webSettings.javaScriptEnabled,
+        loadImages = webSettings.loadsImagesAutomatically,
+        userAgent = webSettings.userAgentString,
+        textZoom = webSettings.textZoom,
+        encoding = webSettings.defaultTextEncodingName,
+        rendering = renderingMode,
+        webTheme = webSettings.webTheme,
+    )
+
+    /**
+     * WebView に設定を当てる。タブごとに変えられる項目は [tabSettings] の値を当て、
+     * 値が変わらない項目には書き込まない（書き込んだ瞬間に効く設定があるため。#59）。
+     */
+    internal fun initWebSetting(web: CustomWebView, tabSettings: TabWebSettings = globalTabSettings()) {
         web.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY)
         web.setOverScrollModeMethod(View.OVER_SCROLL_IF_CONTENT_SCROLLS)
 
-        applyRenderingMode(web, webViewRenderingManager.defaultMode)
-        webViewRenderingManager.setWebViewRendering(web)
+        applyRenderingMode(web, tabSettings.rendering)
         web.setScrollableHeight(scrollableToolbarHeight)
 
         web.setMyWebChromeClient(MyWebChromeClient())
@@ -296,14 +317,12 @@ class WebClient(
 
         setting.mixedContentMode = AppPrefs.mixed_content.get()
         setting.setSupportMultipleWindows(AppPrefs.newtab_blank.get() != BrowserManager.LOAD_URL_TAB_CURRENT)
-        setting.textZoom = AppPrefs.text_size.get()
-        setting.javaScriptEnabled = AppPrefs.javascript.get()
-
+        if (setting.textZoom != tabSettings.textZoom) setting.textZoom = tabSettings.textZoom
+        if (setting.javaScriptEnabled != tabSettings.javaScript) setting.javaScriptEnabled = tabSettings.javaScript
 
         setting.allowContentAccess = AppPrefs.allow_content_access.get()
-        setting.defaultTextEncodingName = AppPrefs.default_encoding.get()
-        setting.userAgentString =
-            activity.getRealUserAgent(AppPrefs.user_agent.get(), AppPrefs.fake_chrome.get())
+        if (setting.defaultTextEncodingName != tabSettings.encoding) setting.defaultTextEncodingName = tabSettings.encoding
+        if (setting.userAgentString != tabSettings.userAgent) setting.userAgentString = tabSettings.userAgent
         setting.loadWithOverviewMode = AppPrefs.load_overview.get()
         setting.useWideViewPort = AppPrefs.web_wideview.get()
         setting.displayZoomButtons = AppPrefs.show_zoom_button.get()
@@ -311,14 +330,15 @@ class WebClient(
         // ポップアップは onCreateWindow で判定する（ブロックしたことを知らせ、その場で許可できるようにするため）。
         setting.javaScriptCanOpenWindowsAutomatically = true
         setting.layoutAlgorithm = WebSettings.LayoutAlgorithm.valueOf(AppPrefs.layout_algorithm.get())
-        setting.loadsImagesAutomatically = !AppPrefs.block_web_images.get()
+        if (setting.loadsImagesAutomatically != tabSettings.loadImages) setting.loadsImagesAutomatically = tabSettings.loadImages
 
         val noPrivate = !AppPrefs.private_mode.get()
         setting.databaseEnabled = noPrivate && AppPrefs.web_db.get()
         setting.domStorageEnabled = noPrivate && AppPrefs.web_dom_db.get()
         setting.geolocationEnabled = noPrivate && AppPrefs.web_geolocation.get()
         setting.appCacheEnabled = noPrivate && AppPrefs.web_app_cache.get()
-        setting.webTheme = AppPrefs.webTheme.get()
+        // ページの配色は、書き込んだときにだけ WebView へ反映される（読み出しは包みの側の値）ので、常に書き込む。
+        setting.webTheme = tabSettings.webTheme
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             setting.safeBrowsingEnabled = AppPrefs.safe_browsing.get()
