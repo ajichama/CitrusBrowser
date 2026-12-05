@@ -55,18 +55,23 @@ open class ThemeActivity : AppCompatActivity() {
         setupEdgeToEdgeInsets()
     }
 
-    // Android 15〜17 (API 35〜37) の Edge-to-Edge 強制化に伴い、システムバー・ノッチ・IME の余白を適用する
+    // Android 15〜17 (API 35〜37) の Edge-to-Edge 強制化に伴い、システムバー・画面の切り欠き・IME の余白を適用する
     private fun setupEdgeToEdgeInsets() {
         val rootView = findViewById<View>(androidx.appcompat.R.id.action_bar_root)
             ?: findViewById<View>(android.R.id.content)
             ?: return
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, windowInsets ->
-            val insets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or
-                    WindowInsetsCompat.Type.displayCutout() or
-                    WindowInsetsCompat.Type.ime()
+            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            val cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            // 全画面でステータスバーを隠しているときは、上の切り欠きの横まで画面を使う。
+            // 切り欠きの分を空けると、隠したステータスバーの位置に帯が残る（#75）。
+            val top = if (windowInsets.isVisible(WindowInsetsCompat.Type.statusBars())) maxOf(bars.top, cutout.top) else bars.top
+            view.setPadding(
+                maxOf(bars.left, cutout.left),
+                top,
+                maxOf(bars.right, cutout.right),
+                maxOf(bars.bottom, cutout.bottom),
             )
-            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
             windowInsets
         }
     }

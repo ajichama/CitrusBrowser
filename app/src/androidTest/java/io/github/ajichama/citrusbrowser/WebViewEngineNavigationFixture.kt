@@ -173,6 +173,9 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         }
     }
 
+    /** 本体の Activity を main で読む（窓の余白などを確かめるため。状態は変えない）。 */
+    fun <T> onActivity(action: (BrowserActivity) -> T): T = ui { action(activity) }
+
     /** 今選んでいるタブの ID。 */
     fun currentId(): Long = ui { activity.tabManager.currentTabData.id }
 
