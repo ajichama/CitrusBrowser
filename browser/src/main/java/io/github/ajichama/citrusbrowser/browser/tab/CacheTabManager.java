@@ -16,7 +16,6 @@
 
 package io.github.ajichama.citrusbrowser.browser.tab;
 
-import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import androidx.core.content.res.ResourcesCompat;
 import io.github.ajichama.citrusbrowser.browser.BrowserActivity;
 import io.github.ajichama.citrusbrowser.core.utility.utils.ArrayUtils;
 import io.github.ajichama.citrusbrowser.favicon.FaviconManager;
@@ -278,7 +276,9 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
         List<TabIndexData> list = mTabStorage.getTabIndexDataList();
         for (TabIndexData data : list) {
             View v = mWebBrowser.getToolbarManager().addNewTabView();
-            moveTabToBackground(v, mWebBrowser.getResources(), mWebBrowser.getTheme());
+            // まだ読み込んでいないタブの見出しにも、ピン留め・ナビゲートロックの文字の色を付ける（#77）。
+            MainTabData.applyBackgroundStyle(v, v.findViewById(R.id.textView), data.isPinning(), data.isNavLock(),
+                    mWebBrowser.getResources(), mWebBrowser.getTheme());
             mTabView.add(v);
             setText(v, data);
             setIcon(v, data);
@@ -288,20 +288,6 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
         if (mCurrentNo >= list.size()) {
             mCurrentNo = list.size() - 1;
         }
-    }
-
-    private void moveTabToBackground(View v, Resources res, Resources.Theme theme) {
-        ThemeData themedata = ThemeData.getInstance();
-        if (themedata != null && themedata.tabBackgroundNormal != null)
-            v.setBackground(themedata.tabBackgroundNormal);
-        else
-            v.setBackgroundResource(R.drawable.tab_background_normal);
-
-        TextView textView = v.findViewById(R.id.textView);
-        if (themedata != null && themedata.tabTextColorNormal != 0)
-            textView.setTextColor(themedata.tabTextColorNormal);
-        else
-            textView.setTextColor(ResourcesCompat.getColor(res, R.color.tab_text_color_normal, theme));
     }
 
     @Override

@@ -120,18 +120,27 @@ public class MainTabData extends TabData {
     }
 
     public void onMoveTabToBackground(Resources res, Resources.Theme theme) {
+        applyBackgroundStyle(mTabView, titleTextView, isPinning(), isNavLock(), res, theme);
+    }
+
+    /**
+     * 選んでいないタブの見出しの背景と文字の色を付ける（ピン留め・ナビゲートロックの色を含む）。
+     * 起動時に、まだ読み込んでいないタブの見出しを作るときにも使う（#77）。
+     */
+    public static void applyBackgroundStyle(View tabView, TextView titleTextView, boolean pinning, boolean navLock,
+                                            Resources res, Resources.Theme theme) {
         ThemeData themedata = ThemeData.getInstance();
         if (themedata != null && themedata.tabBackgroundNormal != null)
-            mTabView.setBackground(themedata.tabBackgroundNormal);
+            tabView.setBackground(themedata.tabBackgroundNormal);
         else
-            mTabView.setBackgroundResource(R.drawable.tab_background_normal);
+            tabView.setBackgroundResource(R.drawable.tab_background_normal);
 
-        if (isPinning())
+        if (pinning)
             if (themedata != null && themedata.tabTextColorPin != 0)
                 titleTextView.setTextColor(themedata.tabTextColorPin);
             else
                 titleTextView.setTextColor(ResourcesCompat.getColor(res, R.color.tab_text_color_pinning, theme));
-        else if (isNavLock())
+        else if (navLock)
             if (themedata != null && themedata.tabTextColorLock != 0)
                 titleTextView.setTextColor(themedata.tabTextColorLock);
             else

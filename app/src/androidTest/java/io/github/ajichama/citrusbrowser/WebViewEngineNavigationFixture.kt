@@ -203,6 +203,26 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         }
     }
 
+    /**
+     * ブラウザの画面を作り直す（Activity の recreate）。起動し直したときと同じく、保存したタブの一覧から見出しを作り直す。
+     * 作り直した後の Activity を、以降の操作と後始末の対象にする（#77）。
+     */
+    fun recreate() {
+        val old = activity
+        ui { activity.tabManager.saveData() }
+        ui { old.recreate() }
+        await("作り直したブラウザが RESUMED") {
+            ui { browser.get()?.let { it !== old && !it.isDestroyed && lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } == true }
+        }
+        val renewed = requireNotNull(browser.get())
+        createdBrowser.compareAndSet(old, renewed)
+        ui {
+            activity = renewed
+            executor = BrowserActivity::class.java.getDeclaredField("actionController").apply { isAccessible = true }
+                .get(activity) as ActionExecutor
+        }
+    }
+
     /** 今選んでいるタブの ID。 */
     fun currentId(): Long = ui { activity.tabManager.currentTabData.id }
 
