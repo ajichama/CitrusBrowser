@@ -1319,6 +1319,9 @@ class WebClient(
     }
 
     private fun checkNewTabLinkAuto(perform: Int, tab: MainTabData, url: String): Boolean {
+        // 画面を開くだけの内部の URL は、新しいタブを作ると空のタブが残るので、今のタブのまま画面を開く（#76）。
+        if (url.opensScreenOnly()) return false
+
         if (tab.isNavLock && !url.shouldLoadSameTabAuto()) {
             controller.performNewTabLink(BrowserManager.LOAD_URL_TAB_NEW_RIGHT, tab, url, TabType.WINDOW)
             return true
@@ -1331,6 +1334,17 @@ class WebClient(
             return false
 
         return if (url.shouldLoadSameTabScheme()) false else !((url == tab.url) || tab.mWebView.isBackForwardListEmpty) && controller.performNewTabLink(perform, tab, url, TabType.WINDOW)
+    }
+
+    /**
+     * 履歴・ブックマーク・設定など、画面を開くだけで、タブにページを読み込まない内部の URL か。
+     * 項目は [checkUrl] の citrus: の処理のうち、ページを読み込まないもの（home・speeddial は含めない）。
+     */
+    private fun String.opensScreenOnly(): Boolean {
+        val uri = Uri.parse(BrowserSchemeCompat.normalizeUrl(this))
+        if (!"citrus".equals(uri.scheme, ignoreCase = true)) return false
+        val action = uri.schemeSpecificPart?.substringBefore('/')?.lowercase(Locale.ENGLISH) ?: return false
+        return action in SCREEN_ONLY_ACTIONS
     }
 
     private fun getNewTabPerformType(tab: MainTabData): Int {
@@ -1475,3 +1489,9 @@ class WebClient(
 /** 同じタブで同じ書き換えを繰り返さない時間。 */
 private const val REWRITE_REPEAT_WINDOW_MS = 5_000L
 private const val GESTURE_REDIRECT_WINDOW_MS = 10_000L
+
+/** 画面を開くだけで、タブにページを読み込まない citrus: の項目（#76）。 */
+private val SCREEN_ONLY_ACTIONS = setOf(
+    "settings", "setting", "histories", "history", "downloads", "download", "debug", "bookmarks", "bookmark",
+    "search", "resblock", "adblock", "readitlater", "download-file",
+)

@@ -176,6 +176,33 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
     /** 本体の Activity を main で読む（窓の余白などを確かめるため。状態は変えない）。 */
     fun <T> onActivity(action: (BrowserActivity) -> T): T = ui { action(activity) }
 
+    /** 内部の URL（citrus:speeddial など）を専用のタブで開き、読み込みが終わるまで待つ。 */
+    fun loadInternal(id: Long, url: String) {
+        ui {
+            activity.setCurrentTab(activity.indexOf(id))
+            activity.loadUrl(tab(id), url, false)
+        }
+        await("内部のページ $url の読み込み") {
+            ui { !tab(id).isInPageLoad && (tab(id).url ?: "").startsWith(url) }
+        }
+    }
+
+    /** テストの操作で増えたタブを後始末の対象に入れ、その ID を返す（増えてはならない場合の確認にも使う）。 */
+    fun adoptNewTabs(before: Collection<Long>): List<Long> = ui {
+        ids().filterNot { it in before }.also { owned.addAll(it) }
+    }
+
+    /** 指定した画面が前面になるまで待ち、「戻る」で閉じてブラウザが前面に戻るまで待つ。 */
+    fun awaitScreenAndReturn(screen: Class<out android.app.Activity>) {
+        await("${screen.simpleName} が前面") {
+            ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { screen.isInstance(it) } }
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        await("ブラウザが前面に戻る") {
+            ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it === activity } }
+        }
+    }
+
     /** 今選んでいるタブの ID。 */
     fun currentId(): Long = ui { activity.tabManager.currentTabData.id }
 
