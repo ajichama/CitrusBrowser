@@ -32,7 +32,7 @@ class SuggestDeleteDialog : DialogFragment() {
             .setTitle(R.string.delete_history)
             .setMessage(R.string.confirm_delete_history)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                deleteQuery?.onDelete(arguments!!.getString(ARG_QUERY)!!)
+                deleteQuery?.onDelete(requireArguments().getString(ARG_QUERY)!!)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()

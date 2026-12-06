@@ -16,6 +16,7 @@
 
 package io.github.ajichama.citrusbrowser.core.utility.storage
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -49,6 +50,8 @@ fun Context.getStorages(): List<StorageVolume> {
     return manager.storageVolumes
 }
 
+// getPath のリフレクションは、directory が無い API 30 未満の分岐だけで使う。
+@SuppressLint("SoonBlockedPrivateApi")
 @RequiresApi(Build.VERSION_CODES.N)
 fun StorageVolume.resolvePath(): String? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

@@ -19,7 +19,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="379"
+            line="382"
             column="13"/>
     </issue>
 
@@ -30,7 +30,7 @@
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="392"
+            line="395"
             column="43"/>
     </issue>
 
@@ -41,7 +41,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="394"
+            line="397"
             column="17"/>
     </issue>
 
@@ -79,28 +79,17 @@
     </issue>
 
     <issue
-        id="JavascriptInterface"
-        message="None of the methods in the added interface (Object) have been annotated with `@android.webkit.JavascriptInterface`; they will not be visible in API 17"
-        errorLine1="            view.addJavascriptInterface(bridge, ScriptletInjection.interfaceName)"
-        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="377"
-            column="18"/>
-    </issue>
-
-    <issue
         id="TrustAllX509TrustManager"
         message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
         <location
-            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/670943332997c795a0c0251d9fb3a21a/transformed/out/jars/classes.jar"/>
+            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/4e83217667bba6be02256a9b1c6fd309/transformed/out/jars/classes.jar"/>
     </issue>
 
     <issue
         id="TrustAllX509TrustManager"
         message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
         <location
-            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/670943332997c795a0c0251d9fb3a21a/transformed/out/jars/classes.jar"/>
+            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/4e83217667bba6be02256a9b1c6fd309/transformed/out/jars/classes.jar"/>
     </issue>
 
     <issue
@@ -231,7 +220,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="407"
+            line="410"
             column="33"/>
     </issue>
 
@@ -242,7 +231,7 @@
         errorLine2="                                                                  ~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="466"
+            line="469"
             column="67"/>
     </issue>
 
@@ -253,7 +242,7 @@
         errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="492"
+            line="495"
             column="70"/>
     </issue>
 
@@ -264,7 +253,7 @@
         errorLine2="                                          ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="637"
+            line="640"
             column="43"/>
     </issue>
 
@@ -275,7 +264,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="719"
+            line="722"
             column="49"/>
     </issue>
 
@@ -286,7 +275,7 @@
         errorLine2="                                                                              ~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="730"
+            line="733"
             column="79"/>
     </issue>
 
@@ -297,7 +286,7 @@
         errorLine2="                                                             ~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="744"
+            line="747"
             column="62"/>
     </issue>
 
@@ -308,7 +297,7 @@
         errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/browser/WebClient.kt"
-            line="1344"
+            line="1347"
             column="19"/>
     </issue>
 

@@ -2,17 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="GestureBackNavigation"
-        message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX&apos;s backward compatible `OnBackPressedDispatcher`"
-        errorLine1="    override fun onBackPressed() = navigateBack()"
-        errorLine2="                 ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/geckopreview/PreviewActivity.kt"
-            line="124"
-            column="18"/>
-    </issue>
-
-    <issue
         id="DataExtractionRules"
         message="The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
         errorLine1="        android:allowBackup=&quot;false&quot;"
@@ -41,7 +30,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/geckopreview/PreviewActivity.kt"
-            line="158"
+            line="161"
             column="21"/>
     </issue>
 
@@ -52,7 +41,7 @@
         errorLine2="                    ~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/geckopreview/PreviewActivity.kt"
-            line="205"
+            line="208"
             column="21"/>
     </issue>
 
@@ -63,7 +52,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/geckopreview/PreviewActivity.kt"
-            line="270"
+            line="273"
             column="26"/>
     </issue>
 

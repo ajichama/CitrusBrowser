@@ -2,61 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="UseRequireInsteadOfGet"
-        message="Use requireArguments() instead of arguments!!"
-        errorLine1="                deleteQuery?.onDelete(arguments!!.getString(ARG_QUERY)!!)"
-        errorLine2="                                      ~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/search/presentation/search/SuggestDeleteDialog.kt"
-            line="35"
-            column="39"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;@color/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_activity_suggest_history.xml"
-            line="85"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;@color/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_activty_suggest_suggest.xml"
-            line="57"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;@color/white&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_seach_bar.xml"
-            line="80"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_url_list_edit_item.xml"
-            line="99"
-            column="13"/>
-    </issue>
-
-    <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="        adapter.notifyDataSetChanged()"
@@ -151,7 +96,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/search_activty_suggest_suggest.xml"
-            line="51"
+            line="52"
             column="10"/>
     </issue>
 
@@ -164,28 +109,6 @@
             file="src/main/res/layout/search_settings_fragment.xml"
             line="50"
             column="10"/>
-    </issue>
-
-    <issue
-        id="NullSafeMutableLiveData"
-        message="Cannot set non-nullable LiveData value to `null`"
-        errorLine1="        removedItem.value = null"
-        errorLine2="                            ~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/search/presentation/settings/SearchSettingsViewModel.kt"
-            line="80"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="NullSafeMutableLiveData"
-        message="Cannot set non-nullable LiveData value to `null`"
-        errorLine1="            removedItem.value = null"
-        errorLine2="                                ~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/search/presentation/settings/SearchSettingsViewModel.kt"
-            line="99"
-            column="33"/>
     </issue>
 
 </issues>

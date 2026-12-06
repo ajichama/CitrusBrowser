@@ -35,39 +35,6 @@
     </issue>
 
     <issue
-        id="Range"
-        message="Value must be ≥ 0 but `getColumnIndex` can be -1"
-        errorLine1="                time = c.getLong(c.getColumnIndex(INFO_COLUMN_LAST_TIME))"
-        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/adblock/repository/original/AdBlockManager.kt"
-            line="196"
-            column="34"/>
-    </issue>
-
-    <issue
-        id="Range"
-        message="Value must be ≥ 0 but `getColumnIndex` can be -1"
-        errorLine1="                time = c.getLong(c.getColumnIndex(INFO_COLUMN_LAST_TIME))"
-        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/adblock/repository/original/AdBlockManager.kt"
-            line="213"
-            column="34"/>
-    </issue>
-
-    <issue
-        id="UseRequireInsteadOfGet"
-        message="Use requireActivity() instead of activity!!"
-        errorLine1="        val density = activity!!.density"
-        errorLine2="                      ~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/adblock/ui/original/AdBlockEditDialog.kt"
-            line="40"
-            column="23"/>
-    </issue>
-
-    <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="            adapter.notifyDataSetChanged()"

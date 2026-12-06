@@ -13,28 +13,6 @@
     </issue>
 
     <issue
-        id="AppLinkUrlError"
-        message="Missing data element"
-        errorLine1="            &lt;intent-filter>"
-        errorLine2="            ^">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="59"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="AppLinkUrlError"
-        message="Missing data element"
-        errorLine1="            &lt;intent-filter>"
-        errorLine2="            ^">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="105"
-            column="13"/>
-    </issue>
-
-    <issue
         id="InvalidManifestAttribute"
         message="Attribute `theme` on `&lt;activity-alias>` `.ShareActivity` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
         errorLine1="            android:theme=&quot;@style/BrowserThemeDayNight.Transparent&quot;"
@@ -49,14 +27,14 @@
         id="TrustAllX509TrustManager"
         message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
         <location
-            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/670943332997c795a0c0251d9fb3a21a/transformed/out/jars/classes.jar"/>
+            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/4e83217667bba6be02256a9b1c6fd309/transformed/out/jars/classes.jar"/>
     </issue>
 
     <issue
         id="TrustAllX509TrustManager"
         message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
         <location
-            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/670943332997c795a0c0251d9fb3a21a/transformed/out/jars/classes.jar"/>
+            file="$GRADLE_USER_HOME/caches/9.6.1/transforms/4e83217667bba6be02256a9b1c6fd309/transformed/out/jars/classes.jar"/>
     </issue>
 
     <issue

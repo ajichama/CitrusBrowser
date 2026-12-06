@@ -16,6 +16,7 @@
 
 package io.github.ajichama.citrusbrowser.browser
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.app.AlertDialog
 import io.github.ajichama.citrusbrowser.browser.speeddial.SpeedDialPageHandler
@@ -367,6 +368,8 @@ class WebClient(
      * scriptlet を全フレームの文書開始時に実行する。適用する scriptlet は、フレームの URL から
      * 要素フィルタと同じドメイン照合で決める。広告ブロックが無効な間と、許可したページでは何も適用しない。
      */
+    // ブリッジ（ScriptletInjection.Bridge）の get には @JavascriptInterface を付けている。型を外へ見せないので Lint から見えない。
+    @SuppressLint("JavascriptInterface")
     private fun installScriptletInjection(web: CustomWebView) {
         if (!isDocumentStartSupported) return
         web.setPageInitializer { view ->

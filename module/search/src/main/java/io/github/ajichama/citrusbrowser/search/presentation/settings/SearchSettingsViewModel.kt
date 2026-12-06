@@ -35,7 +35,7 @@ internal class SearchSettingsViewModel(
     private val useCase: SearchSettingsViewUseCase
 ) : AndroidViewModel(application), RecyclerMenu.OnRecyclerMoveListener {
 
-    val removedItem = MutableLiveData<RemovedItem>()
+    val removedItem = MutableLiveData<RemovedItem?>()
 
     val list = MutableLiveData<List<SearchUrl>>()
 

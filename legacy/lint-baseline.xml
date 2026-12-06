@@ -145,17 +145,6 @@
     </issue>
 
     <issue
-        id="InlinedApi"
-        message="Field requires API level 29 (current min is 24): `android.provider.MediaStore#VOLUME_EXTERNAL_PRIMARY`"
-        errorLine1="    val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)"
-        errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/legacy/utils/extensions/ViewExtensions.kt"
-            line="113"
-            column="57"/>
-    </issue>
-
-    <issue
         id="IntentReset"
         message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
         errorLine1="                intent.type = &quot;image/*&quot;"
@@ -172,28 +161,6 @@
     </issue>
 
     <issue
-        id="NewApi"
-        message="Call requires API level 29 (current min is 24): `android.provider.MediaStore.Downloads#getContentUri`"
-        errorLine1="    val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)"
-        errorLine2="                                          ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/legacy/utils/extensions/ViewExtensions.kt"
-            line="113"
-            column="43"/>
-    </issue>
-
-    <issue
-        id="Range"
-        message="Value must be ≥ 0 but `getColumnIndex` can be -1"
-        errorLine1="                    time = c.getLong(c.getColumnIndex(INFO_COLUMN_LAST_TIME))"
-        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/legacy/speeddial/SpeedDialManager.kt"
-            line="83"
-            column="38"/>
-    </issue>
-
-    <issue
         id="UnusedAttribute"
         message="Attribute `shortcutId` is only used in API level 25 and higher (current min is 24)"
         errorLine1="        android:shortcutId=&quot;new_tab&quot;"
@@ -279,17 +246,6 @@
             file="src/main/res/xml/shortcuts.xml"
             line="35"
             column="9"/>
-    </issue>
-
-    <issue
-        id="UseRequireInsteadOfGet"
-        message="Use requireActivity() instead of activity!!"
-        errorLine1="            DELETE -> DeleteDialogCompat.newInstance(activity!!, R.string.delete_web_encode, R.string.delete_web_encode_confirm, position)"
-        errorLine2="                                                     ~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/legacy/webencode/WebTextEncodeSettingFragment.kt"
-            line="102"
-            column="54"/>
     </issue>
 
     <issue
@@ -488,248 +444,6 @@
             file="src/main/java/io/github/ajichama/citrusbrowser/legacy/action/item/startactivity/StartActivitySingleAction.kt"
             line="159"
             column="51"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/action_custom_item.xml"
-            line="25"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/find_onpage.xml"
-            line="42"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/find_onpage.xml"
-            line="51"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/find_onpage.xml"
-            line="60"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="61"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="69"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="77"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="85"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="93"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;?attr/iconColor&quot;/>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_multi_finger_edit_item.xml"
-            line="21"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_userjs_item.xml"
-            line="41"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/menu_list_item.xml"
-            line="23"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/page_fast_scroll.xml"
-            line="16"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/page_fast_scroll.xml"
-            line="31"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/page_fast_scroll.xml"
-            line="40"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/pattern_add_websetting.xml"
-            line="66"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_activity_list_history_item.xml"
-            line="73"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/search_activity_list_item.xml"
-            line="47"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/select_action_item.xml"
-            line="34"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/select_action_item.xml"
-            line="49"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/tab_list_item.xml"
-            line="60"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/white&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/tab_list_item_horizontal.xml"
-            line="48"
-            column="9"/>
     </issue>
 
     <issue
@@ -2851,7 +2565,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/find_onpage.xml"
-            line="4"
+            line="5"
             column="5"/>
     </issue>
 
@@ -2972,7 +2686,7 @@
         errorLine2="     ~~~~~~~~">
         <location
             file="src/main/res/layout/find_onpage.xml"
-            line="9"
+            line="10"
             column="6"/>
     </issue>
 
@@ -3676,7 +3390,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/action_custom_item.xml"
-            line="20"
+            line="21"
             column="6"/>
     </issue>
 
@@ -3709,7 +3423,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/find_onpage.xml"
-            line="35"
+            line="36"
             column="6"/>
     </issue>
 
@@ -3720,7 +3434,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/find_onpage.xml"
-            line="44"
+            line="45"
             column="6"/>
     </issue>
 
@@ -3731,7 +3445,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/find_onpage.xml"
-            line="53"
+            line="54"
             column="6"/>
     </issue>
 
@@ -3753,7 +3467,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="55"
+            line="56"
             column="10"/>
     </issue>
 
@@ -3764,7 +3478,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="63"
+            line="64"
             column="10"/>
     </issue>
 
@@ -3775,7 +3489,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="71"
+            line="72"
             column="10"/>
     </issue>
 
@@ -3786,7 +3500,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="79"
+            line="80"
             column="10"/>
     </issue>
 
@@ -3797,7 +3511,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit.xml"
-            line="87"
+            line="88"
             column="10"/>
     </issue>
 
@@ -3808,7 +3522,7 @@
         errorLine2="     ~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_multi_finger_edit_item.xml"
-            line="17"
+            line="18"
             column="6"/>
     </issue>
 
@@ -3830,7 +3544,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_userjs_item.xml"
-            line="36"
+            line="37"
             column="10"/>
     </issue>
 
@@ -3852,7 +3566,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/page_fast_scroll.xml"
-            line="9"
+            line="10"
             column="6"/>
     </issue>
 
@@ -3863,7 +3577,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/page_fast_scroll.xml"
-            line="24"
+            line="25"
             column="6"/>
     </issue>
 
@@ -3874,7 +3588,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/page_fast_scroll.xml"
-            line="33"
+            line="34"
             column="6"/>
     </issue>
 
@@ -3896,7 +3610,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/search_activity_list_item.xml"
-            line="41"
+            line="42"
             column="6"/>
     </issue>
 
@@ -3918,7 +3632,7 @@
         errorLine2="     ~~~~~~~~~">
         <location
             file="src/main/res/layout/tab_list_item.xml"
-            line="15"
+            line="16"
             column="6"/>
     </issue>
 
@@ -3929,7 +3643,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/tab_list_item.xml"
-            line="52"
+            line="53"
             column="6"/>
     </issue>
 
@@ -3940,7 +3654,7 @@
         errorLine2="     ~~~~~~~~~">
         <location
             file="src/main/res/layout/tab_list_item_horizontal.xml"
-            line="13"
+            line="14"
             column="6"/>
     </issue>
 
@@ -3951,7 +3665,7 @@
         errorLine2="     ~~~~~~~~~~~">
         <location
             file="src/main/res/layout/tab_list_item_horizontal.xml"
-            line="35"
+            line="36"
             column="6"/>
     </issue>
 
@@ -3986,17 +3700,6 @@
             file="src/main/res/layout/scroll_edittext.xml"
             line="18"
             column="10"/>
-    </issue>
-
-    <issue
-        id="ByteOrderMark"
-        message="Found byte-order-mark in the middle of a file"
-        errorLine1="            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString().removePrefix(&quot;﻿&quot;)"
-        errorLine2="                                                                                                                     ~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/legacy/backup/ImportReadItLater.kt"
-            line="84"
-            column="118"/>
     </issue>
 
     <issue

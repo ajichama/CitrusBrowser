@@ -99,7 +99,7 @@ class WebTextEncodeSettingFragment : Fragment(), OnRecyclerListener, EditWebText
         when (mode) {
             EDIT -> EditWebTextEncodeDialog.newInstance(position, encode)
                     .show(childFragmentManager, "edit")
-            DELETE -> DeleteDialogCompat.newInstance(activity!!, R.string.delete_web_encode, R.string.delete_web_encode_confirm, position)
+            DELETE -> DeleteDialogCompat.newInstance(requireActivity(), R.string.delete_web_encode, R.string.delete_web_encode_confirm, position)
                     .show(childFragmentManager, "delete")
         }
     }

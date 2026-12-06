@@ -15,7 +15,8 @@
   ~ limitations under the License.
   -->
 
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -54,7 +55,7 @@
             android:layout_height="@dimen/search_list_size"
             android:background="?android:attr/selectableItemBackground"
             android:scaleType="center"
-            android:tint="@color/iconColor"
+            app:tint="@color/iconColor"
             android:src="@drawable/ic_reply_black_24dp"/>
 
     </LinearLayout>

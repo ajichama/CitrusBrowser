@@ -56,7 +56,7 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
 
-            <intent-filter>
+            <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -102,7 +102,7 @@
                 <data android:mimeType="application/x-webarchive-xml" />
                 <data android:mimeType="multipart/related" />
             </intent-filter>
-            <intent-filter>
+            <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.WEB_SEARCH" />
 
                 <category android:name="android.intent.category.BROWSABLE" />

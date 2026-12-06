@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="InconsistentArrays">
+    tools:ignore="InconsistentArrays,ExtraTranslation,MissingDefaultResource">
 
     <string-array name="default_search_url">
         <item>https://www.google.com/search?q=%s</item>

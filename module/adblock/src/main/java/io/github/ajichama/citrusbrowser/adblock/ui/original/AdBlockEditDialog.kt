@@ -37,7 +37,7 @@ class AdBlockEditDialog : DialogFragment() {
         val params = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT)
-        val density = activity!!.density
+        val density = requireActivity().density
         val marginWidth = (4 * density + 0.5f).toInt()
         val marginHeight = (16 * density + 0.5f).toInt()
         params.setMargins(marginWidth, marginHeight, marginWidth, marginHeight)
