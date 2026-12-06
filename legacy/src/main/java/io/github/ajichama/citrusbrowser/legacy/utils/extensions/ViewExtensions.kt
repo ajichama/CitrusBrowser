@@ -22,6 +22,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_MHTML
@@ -102,6 +103,7 @@ fun CustomWebView.saveArchive(downloadsDao: DownloadsDao, root: DocumentFile, fi
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.Q)
 private suspend fun Context.copyArchive(downloadsDao: DownloadsDao, tmpFile: File, name: String, file: DownloadFile) {
     val values = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, name)

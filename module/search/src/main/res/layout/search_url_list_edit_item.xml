@@ -96,7 +96,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/pref_font_menu"
             android:src="@drawable/ic_more_vert_white_24dp"
-            android:tint="?attr/iconColor"
+            app:tint="?attr/iconColor"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>

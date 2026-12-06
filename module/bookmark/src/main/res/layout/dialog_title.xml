@@ -16,6 +16,7 @@
   -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -36,7 +37,7 @@
         android:layout_width="46dp"
         android:layout_height="46dp"
         android:src="@drawable/ic_add_white_24dp"
-        android:tint="?attr/iconColor"
+        app:tint="?attr/iconColor"
         android:background="?attr/selectableItemBackground"
         android:contentDescription="@string/new_folder_name" />
 </LinearLayout>

@@ -16,6 +16,7 @@
 
 package io.github.ajichama.citrusbrowser.geckopreview
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -120,6 +121,8 @@ class PreviewActivity : Activity(), GeckoEngineHost.Listener {
         super.onDestroy()
     }
 
+    // API 33 以降の戻る操作は onCreate で登録した OnBackInvokedCallback で受ける。これは古い OS 用。
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("API 33 以降は OnBackInvokedDispatcher を使う")
     override fun onBackPressed() = navigateBack()
 

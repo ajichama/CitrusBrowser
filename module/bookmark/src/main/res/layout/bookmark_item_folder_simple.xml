@@ -35,7 +35,7 @@
         android:paddingBottom="12dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_folder_l_gray_24dp"
-        android:tint="?attr/iconColor"
+        app:tint="?attr/iconColor"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
@@ -63,7 +63,7 @@
         android:layout_marginBottom="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_more_vert_white_24dp"
-        android:tint="@color/iconColor"
+        app:tint="@color/iconColor"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

@@ -2,17 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="MissingDefaultResource"
-        message="The array &quot;default_search_url_color&quot; in values-ja has no declaration in the base `values` folder; this can lead to crashes when the resource is queried in a configuration that does not match this qualifier"
-        errorLine1="    &lt;integer-array name=&quot;default_search_url_color&quot;>"
-        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-ja/constants.xml"
-            line="20"
-            column="20"/>
-    </issue>
-
-    <issue
         id="Typos"
         message="Repeated word &quot;sık&quot; in message: possible typo"
         errorLine1="    &lt;string name=&quot;pref_slow_rendering_alert&quot;>Uyarı\nBu işlev etkinse donma sık sık gerçekleşebilir.\nAyrıca, bu ayarı değiştirmek için tarayıcıyı en son uygulamalardan yeniden başlatmak gerekir.\nTüm ekran görüntüleri yakalama kullanımı dışında bu işlevi kullanmanızı önermeyiz.&lt;/string>"
@@ -21,28 +10,6 @@
             file="src/main/res/values-tr/strings_pref.xml"
             line="436"
             column="76"/>
-    </issue>
-
-    <issue
-        id="ExtraTranslation"
-        message="The array &quot;default_search_url&quot; in values-ja has no declaration in the base `values` folder; this can lead to crashes when the resource is queried in a configuration that does not match this qualifier"
-        errorLine1="    &lt;string-array name=&quot;default_search_url&quot;>"
-        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-ja/constants.xml"
-            line="6"
-            column="19"/>
-    </issue>
-
-    <issue
-        id="ExtraTranslation"
-        message="The array &quot;default_search_url_name&quot; in values-ja has no declaration in the base `values` folder; this can lead to crashes when the resource is queried in a configuration that does not match this qualifier"
-        errorLine1="    &lt;string-array name=&quot;default_search_url_name&quot;>"
-        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-ja/constants.xml"
-            line="13"
-            column="19"/>
     </issue>
 
     <issue

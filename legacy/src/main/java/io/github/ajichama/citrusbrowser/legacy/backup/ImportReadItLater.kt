@@ -81,7 +81,7 @@ internal object ImportReadItLater {
     fun read(bytes: ByteArray): List<Item> {
         if (bytes.size > MAX_INDEX_BYTES) throw IOException("後で読むの索引が上限サイズを超えています。")
         val text = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString().removePrefix("﻿")
+            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
         val items = arrayListOf<Item>()
         try { JsonReader.of(Buffer().writeUtf8(text)).use { reader ->
             if (reader.peek() != JsonReader.Token.BEGIN_ARRAY) throw IOException("後で読むの索引が一覧ではありません。")

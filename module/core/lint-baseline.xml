@@ -2,17 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="SoonBlockedPrivateApi"
-        message="Reflective access to getPath will throw an exception when targeting API 37 and above"
-        errorLine1="        val getPath = javaClass.getDeclaredMethod(&quot;getPath&quot;)"
-        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/core/utility/storage/StorageUtils.kt"
-            line="62"
-            column="23"/>
-    </issue>
-
-    <issue
         id="AppBundleLocaleChanges"
         message="Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration"
         errorLine1="        config.setLocale(it)"
@@ -30,7 +19,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/core/utility/storage/StorageUtils.kt"
-            line="31"
+            line="32"
             column="1"/>
     </issue>
 
@@ -41,7 +30,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/core/utility/storage/StorageUtils.kt"
-            line="46"
+            line="47"
             column="1"/>
     </issue>
 
@@ -52,7 +41,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/ajichama/citrusbrowser/core/utility/storage/StorageUtils.kt"
-            line="52"
+            line="55"
             column="1"/>
     </issue>
 

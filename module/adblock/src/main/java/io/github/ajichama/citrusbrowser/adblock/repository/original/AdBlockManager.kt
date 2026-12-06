@@ -193,7 +193,7 @@ class AdBlockManager internal constructor(private val context: Context) {
         db.query(INFO_TABLE_NAME, null, "$INFO_COLUMN_NAME = ?", arrayOf(table), null, null, null, "1").use { c ->
             var time: Long = -1
             if (c.moveToFirst())
-                time = c.getLong(c.getColumnIndex(INFO_COLUMN_LAST_TIME))
+                time = c.getLong(c.getColumnIndexOrThrow(INFO_COLUMN_LAST_TIME))
             return time
         }
     }
@@ -210,7 +210,7 @@ class AdBlockManager internal constructor(private val context: Context) {
         db.query(INFO_TABLE_NAME, null, "$INFO_COLUMN_NAME = ?", arrayOf("${table}_cache"), null, null, null, "1").use { c ->
             var time: Long = -1
             if (c.moveToFirst())
-                time = c.getLong(c.getColumnIndex(INFO_COLUMN_LAST_TIME))
+                time = c.getLong(c.getColumnIndexOrThrow(INFO_COLUMN_LAST_TIME))
             return time
         }
     }

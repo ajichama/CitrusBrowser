@@ -2,17 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="MissingPermission"
-        message="Missing permissions required by ConnectivityManager.getActiveNetworkInfo: android.permission.ACCESS_NETWORK_STATE"
-        errorLine1="                NetworkInfo ni = cm.getActiveNetworkInfo();"
-        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/ui/settings/container/WifiDependentBooleanPreference.java"
-            line="40"
-            column="34"/>
-    </issue>
-
-    <issue
         id="UseGetLayoutInflater"
         message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
         errorLine1="        val layout = LayoutInflater.from(context).inflate(R.layout.dialog_edittext, null)"
@@ -516,28 +505,6 @@
             file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
             line="494"
             column="53"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/seekbar_preference.xml"
-            line="38"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/seekbar_preference.xml"
-            line="47"
-            column="13"/>
     </issue>
 
     <issue
