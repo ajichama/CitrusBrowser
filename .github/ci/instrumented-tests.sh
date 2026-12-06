@@ -13,7 +13,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
 # 組の名前と、カンマ区切りのテストのクラス（パッケージ名は省く）。
-GROUPS=(
+TEST_GROUPS=(
   "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest"
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
@@ -22,7 +22,7 @@ GROUPS=(
 
 failed=0
 index=0
-for group in "${GROUPS[@]}"; do
+for group in "${TEST_GROUPS[@]}"; do
   index=$((index + 1))
   name=${group%%:*}
   IFS=, read -ra names <<< "${group#*:}"
