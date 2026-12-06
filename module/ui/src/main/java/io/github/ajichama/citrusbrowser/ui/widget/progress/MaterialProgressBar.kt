@@ -30,8 +30,6 @@ import android.graphics.drawable.LayerDrawable
 import android.util.AttributeSet
 import android.util.Log
 import android.widget.ProgressBar
-import androidx.appcompat.widget.TintTypedArray
-import androidx.core.graphics.drawable.TintAwareDrawable
 import io.github.ajichama.citrusbrowser.ui.R
 
 /**
@@ -196,7 +194,7 @@ class MaterialProgressBar : ProgressBar {
     private fun init(attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) {
 
         val context = context
-        val a = TintTypedArray.obtainStyledAttributes(context, attrs,
+        val a = context.obtainStyledAttributes(attrs,
                 R.styleable.MaterialProgressBar, defStyleAttr, defStyleRes)
         if (a.hasValue(R.styleable.MaterialProgressBar_mpb_progressTint)) {
             mProgressTintInfo.mProgressTint = a.getColorStateList(
@@ -479,23 +477,11 @@ class MaterialProgressBar : ProgressBar {
         if (hasTint || hasTintMode) {
 
             if (hasTint) {
-                if (drawable is TintAwareDrawable) {
-
-                    (drawable as TintAwareDrawable).setTintList(tint)
-                } else {
-                    logDrawableTintWarning()
-                    drawable.setTintList(tint)
-                }
+                drawable.setTintList(tint)
             }
 
             if (hasTintMode && tintMode != null) {
-                if (drawable is TintAwareDrawable) {
-
-                    (drawable as TintAwareDrawable).setTintMode(tintMode)
-                } else {
-                    logDrawableTintWarning()
-                    drawable.setTintMode(tintMode)
-                }
+                drawable.setTintMode(tintMode)
             }
 
             // The drawable (or one of its children) may not have been
@@ -504,10 +490,6 @@ class MaterialProgressBar : ProgressBar {
                 drawable.state = drawableState
             }
         }
-    }
-
-    private fun logDrawableTintWarning() {
-        Log.w(TAG, "Drawable did not implement TintableDrawable, it won't be tinted below" + " Lollipop")
     }
 
     private class TintInfo {

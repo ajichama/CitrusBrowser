@@ -26,9 +26,8 @@ import android.graphics.*
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 import androidx.annotation.IntRange
-import androidx.core.graphics.drawable.TintAwareDrawable
 
-internal abstract class BaseDrawable : Drawable(), TintAwareDrawable {
+internal abstract class BaseDrawable : Drawable() {
 
     @IntRange(from = 0, to = 255)
     protected var mAlpha = 255

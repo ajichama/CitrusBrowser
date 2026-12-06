@@ -18,7 +18,7 @@ package io.github.ajichama.citrusbrowser.bookmark.overflow.view
 
 import android.os.Bundle
 import android.view.*
-import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.forEach
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -58,10 +58,11 @@ class BookmarkOverflowMenuFragment : Fragment() {
         binding.viewModel = mainViewModel
 
         val type = arguments.getInt(TYPE)
-        val builder = MenuBuilder(activity)
-        MenuInflater(activity).inflate(getMenuRes(type), builder)
+        // メニューの定義から項目の番号と名前だけを読む（表示はしない）。
+        val menu = PopupMenu(activity, binding.recyclerView).menu
+        MenuInflater(activity).inflate(getMenuRes(type), menu)
         val menuList = mutableListOf<MenuItem>()
-        builder.forEach { menuList.add(it) }
+        menu.forEach { menuList.add(it) }
         mainViewModel.setOverflowMenus(type, menuList)
     }
 
