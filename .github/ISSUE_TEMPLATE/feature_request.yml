@@ -1,0 +1,45 @@
+name: 機能の要望
+description: 新しい機能や、今ある機能の改善を提案する
+title: "[要望] "
+labels: ["機能要望"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue は誰でも読めます。公開したくない内容は書かないでください。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること・したいこと
+      description: 今の動きで不便なところや、どんな場面で必要になるか。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ほしい動き
+      description: どの画面で、どう動いてほしいか。設定で切り替えたいかどうかも。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: ほかの方法（任意）
+      description: 今の機能での回避の方法や、考えたほかの案。
+    validations:
+      required: false
+  - type: input
+    id: app-version
+    attributes:
+      label: CitrusBrowser の版（任意）
+      description: 設定 › このアプリについて の「バージョン」で確かめられます。
+      placeholder: "例: 1.0.16"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 画像・図（任意）
+      description: 画面の例やイメージを貼り付けられます。個人の情報が写っていないか確かめてから貼ってください。
+    validations:
+      required: false
