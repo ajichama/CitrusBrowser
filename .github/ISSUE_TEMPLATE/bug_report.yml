@@ -1,0 +1,107 @@
+name: 不具合の報告
+description: CitrusBrowser の不具合・落ちる問題を報告する
+title: "[不具合] "
+labels: ["不具合"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue は誰でも読めます。ログインの情報など、公開したくない内容は書かないでください。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 起きていること
+      description: どの画面で、何が起きるか。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      placeholder: |
+        1. 表示設定でフルスクリーンをオンにする
+        2. スピードダイヤルのアイコンを押す
+        3. 画面の上に黒い帯が出る
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本来の動き
+    validations:
+      required: false
+  - type: input
+    id: url
+    attributes:
+      label: 起きるページの URL（任意）
+      description: 特定のページだけで起きる場合（広告が消えない・表示が崩れるなど）。公開してよいものだけ書いてください。
+    validations:
+      required: false
+  - type: input
+    id: app-version
+    attributes:
+      label: CitrusBrowser の版
+      description: 設定 › このアプリについて の「バージョン」で確かめられます。
+      placeholder: "例: 1.0.16"
+    validations:
+      required: true
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: Android の版
+      options:
+        - Android 17
+        - Android 16
+        - Android 15
+        - Android 14
+        - Android 13
+        - Android 12 / 12L
+        - Android 11
+        - Android 10
+        - Android 9 以前
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 端末（任意）
+      placeholder: "例: メーカー名と機種名"
+    validations:
+      required: false
+  - type: dropdown
+    id: fullscreen
+    attributes:
+      label: フルスクリーン（表示設定）
+      options:
+        - オフ
+        - オン（ステータスバーを隠す）
+        - オン（ナビバーを隠す）
+        - オン（両方を隠す）
+        - 分からない
+    validations:
+      required: false
+  - type: dropdown
+    id: navigation
+    attributes:
+      label: Android のナビゲーション
+      options:
+        - ジェスチャー
+        - 3ボタン
+        - 分からない
+    validations:
+      required: false
+  - type: textarea
+    id: display
+    attributes:
+      label: ツールバー・テーマの設定（関係しそうなら）
+      description: URL バー・タブ・カスタムバーの位置（上・下）と表示の設定、使っているテーマなど。
+      placeholder: "例: URL バーは上で非表示、カスタムバーは下で表示、ダークテーマ"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: スクリーンショット・動画
+      description: 画像をここに貼り付けられます。個人の情報が写っていないか確かめてから貼ってください。
+    validations:
+      required: false
