@@ -1,4 +1,4 @@
-# main への Push と Pull Request ごとに、debug 版のビルドと単体テストを動かす。
+# main への Push と Pull Request ごとに、debug 版のビルドと単体テストと Lint を動かす。
 # 公開のリポジトリにあるものだけで組み、署名の鍵などの秘密の値は使わない。
 name: CI
 
@@ -37,6 +37,12 @@ jobs:
           bash ./gradlew assembleDebug testDebugUnitTest --stacktrace
           -Pkotlin.project.persistent.dir=${{ runner.temp }}/kotlin
 
+      # 基準線（各モジュールの lint-baseline.xml）にない、新しいエラーがあれば止める。
+      - name: Lint
+        run: >
+          bash ./gradlew lintDebug --continue
+          -Pkotlin.project.persistent.dir=${{ runner.temp }}/kotlin
+
       - name: テストの結果を残す
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -45,4 +51,5 @@ jobs:
           path: |
             **/build/reports/tests/
             **/build/test-results/
+            **/build/reports/lint-results-debug.*
           retention-days: 7

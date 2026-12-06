@@ -54,6 +54,19 @@ allprojects {
     }
 }
 
+// Lint の基準線（導入した時点の指摘）を各モジュールの lint-baseline.xml に置き、新しく増えたエラーだけで止める。
+// 基準線は updateLintBaseline で作り直す。指摘を直して空になったモジュールは、ファイルを消す。
+subprojects {
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        pluginManager.withPlugin(pluginId) {
+            def baseline = file('lint-baseline.xml')
+            if (baseline.exists() || gradle.startParameter.taskNames.any { it.endsWith('updateLintBaseline') }) {
+                android.lint.baseline = baseline
+            }
+        }
+    }
+}
+
 tasks.register('clean', Delete) {
     delete rootProject.layout.buildDirectory
 }
