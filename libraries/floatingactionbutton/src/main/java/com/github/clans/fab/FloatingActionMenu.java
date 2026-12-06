@@ -40,7 +40,7 @@ import android.view.animation.Interpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 
-import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -1050,7 +1050,10 @@ public class FloatingActionMenu extends ViewGroup {
 
         @Override
         public boolean layoutDependsOn(CoordinatorLayout parent, FloatingActionMenu child, View dependency) {
-            return dependency instanceof Snackbar.SnackbarLayout;
+            // Snackbar の部品の型は内部向けなので、Snackbar が付ける公開の Behavior で見分ける。
+            ViewGroup.LayoutParams params = dependency.getLayoutParams();
+            return params instanceof CoordinatorLayout.LayoutParams
+                    && ((CoordinatorLayout.LayoutParams) params).getBehavior() instanceof BaseTransientBottomBar.Behavior;
         }
 
         @Override

@@ -2,28 +2,6 @@
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
     <issue
-        id="RestrictedApi"
-        message="SnackbarLayout can only be accessed from within the same library group (referenced groupId=`com.google.android.material` from groupId=`workspace.libraries`)"
-        errorLine1="            return dependency instanceof Snackbar.SnackbarLayout;"
-        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/github/clans/fab/FloatingActionButton.java"
-            line="1324"
-            column="42"/>
-    </issue>
-
-    <issue
-        id="RestrictedApi"
-        message="SnackbarLayout can only be accessed from within the same library group (referenced groupId=`com.google.android.material` from groupId=`workspace.libraries`)"
-        errorLine1="            return dependency instanceof Snackbar.SnackbarLayout;"
-        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/github/clans/fab/FloatingActionMenu.java"
-            line="1053"
-            column="42"/>
-    </issue>
-
-    <issue
         id="UseRequiresApi"
         message="Use `@RequiresApi(Build.VERSION_CODES.LOLLIPOP)` instead of `@TargetApi` to propagate the requirement to callers of `setLayoutParams`"
         errorLine1="    @TargetApi(Build.VERSION_CODES.LOLLIPOP)"

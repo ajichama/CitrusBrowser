@@ -32,13 +32,12 @@ import android.util.Log
 
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.TintAwareDrawable
 import io.github.ajichama.citrusbrowser.ui.R
 import io.github.ajichama.citrusbrowser.ui.extensions.getColorFromAttrRes
 import io.github.ajichama.citrusbrowser.ui.extensions.getFloatFromAttrRes
 
 @Suppress("LeakingThis", "UNCHECKED_CAST")
-internal open class BaseProgressLayerDrawable<BackgroundDrawableType : TintAwareDrawable, ProgressDrawableType : TintAwareDrawable>(layers: Array<Drawable>, context: Context) : LayerDrawable(layers), MaterialProgressDrawable, TintAwareDrawable {
+internal open class BaseProgressLayerDrawable<BackgroundDrawableType : Drawable, ProgressDrawableType : Drawable>(layers: Array<Drawable>, context: Context) : LayerDrawable(layers), MaterialProgressDrawable {
 
     private val backgroundAlpha: Float = context.getFloatFromAttrRes(android.R.attr.disabledAlpha, 0f)
 

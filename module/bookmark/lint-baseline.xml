@@ -35,17 +35,6 @@
     </issue>
 
     <issue
-        id="RestrictedApi"
-        message="MenuBuilder can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
-        errorLine1="        val builder = MenuBuilder(activity)"
-        errorLine2="                      ~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/bookmark/overflow/view/BookmarkOverflowMenuFragment.kt"
-            line="61"
-            column="23"/>
-    </issue>
-
-    <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="                    .setOnClickListener { _, _ -> adapter.notifyDataSetChanged() }"
