@@ -103,6 +103,7 @@ class FullscreenCutoutInsetsTest {
                         val inBand = shot.getPixel(shot.width / 8, cutoutTop / 2)
                         if (statusHidden) {
                             val below = shot.getPixel(shot.width / 8, cutoutTop + 20)
+                            if (!isMarker(below)) saveDiagnostics(index, shot)
                             assertTrue("$label: 切り欠きの下にページが見えていません（${hex(below)}、$state）", isMarker(below))
                             assertTrue("$label: ステータスバーを隠したのに、画面の上に切り欠きの高さの帯が出ています（${hex(inBand)}、$state）",
                                 isMarker(inBand) && webTop == 0)
@@ -150,6 +151,16 @@ class FullscreenCutoutInsetsTest {
         shell("cmd overlay enable $CUTOUT_OVERLAY")
         Thread.sleep(3_000)
         return true
+    }
+
+    /** 調べ物用（一時）: テストで撮った画面と、端末の標準の撮影の画面を保存する。CI の成果物として取り出す。 */
+    private fun saveDiagnostics(index: Int, shot: android.graphics.Bitmap) {
+        val dir = java.io.File(instrumentation.targetContext.filesDir, "diagnostics").apply { mkdirs() }
+        java.io.File(dir, "cutout-$index-uiautomation.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        shell("screencap -p /data/local/tmp/cutout-$index-screencap.png")
+        shell("uiautomator dump /data/local/tmp/cutout-$index-ui.xml")
+        shell("dumpsys SurfaceFlinger --list")
+            .let { java.io.File(dir, "cutout-$index-layers.txt").writeText(it) }
     }
 
     private fun shell(command: String): String {
