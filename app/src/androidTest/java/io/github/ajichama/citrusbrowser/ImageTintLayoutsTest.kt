@@ -1,11 +1,13 @@
 package io.github.ajichama.citrusbrowser
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RectShape
 import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -22,6 +24,7 @@ import io.github.ajichama.citrusbrowser.ui.R as UiR
 /**
  * 画面の部品のアイコンの色付け（app:tint）が、実際の描画に効いていることを確かめる。
  * 各部品の画像を赤い四角に差し替えて描き、赤のままでなくアイコンの色（または白）になった部品を数える。
+ * 明暗はアプリのテーマの設定で決まるので、明るい構成と暗い構成の両方を作って描く。
  */
 @RunWith(AndroidJUnit4::class)
 class ImageTintLayoutsTest {
@@ -30,32 +33,38 @@ class ImageTintLayoutsTest {
         val problems = mutableListOf<String>()
         ActivityScenario.launch(MainSettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                val value = TypedValue()
-                check(activity.theme.resolveAttribute(UiR.attr.iconColor, value, true)) { "iconColor をテーマから引けません" }
-                val allowed = setOf(
-                    opaque(if (value.resourceId != 0) ContextCompat.getColor(activity, value.resourceId) else value.data),
-                    opaque(ContextCompat.getColor(activity, UiR.color.iconColor)),
-                    Color.WHITE,
-                )
-                val parent = FrameLayout(activity)
-                for ((name, expected) in LAYOUTS) {
-                    val id = activity.resources.getIdentifier(name, "layout", activity.packageName)
-                        .takeIf { it != 0 } ?: activity.resources.getIdentifier(name, "layout", BASE_PACKAGE)
-                    if (id == 0) {
-                        problems += "$name: 画面の部品が見つかりません"
-                        continue
+                for ((label, night) in listOf("明" to Configuration.UI_MODE_NIGHT_NO, "暗" to Configuration.UI_MODE_NIGHT_YES)) {
+                    val config = Configuration(activity.resources.configuration).apply {
+                        uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
                     }
-                    val root = try {
-                        activity.layoutInflater.inflate(id, parent, false)
-                    } catch (e: Exception) {
-                        problems += "$name: 作れません: ${e.javaClass.simpleName}: ${e.message}"
-                        continue
-                    }
-                    val colors = imageViews(root).map { drawnColor(it) }.filter { it != Color.RED }
-                    val wrong = colors.filter { it !in allowed }
-                    if (colors.size < expected || wrong.isNotEmpty()) {
-                        problems += "$name: 色の付いた部品 ${colors.size} 件（期待 $expected 件以上）、" +
-                            "想定外の色 ${wrong.map { "#%08X".format(it) }}"
+                    val context = ContextThemeWrapper(activity.createConfigurationContext(config), UiR.style.BrowserThemeDayNight)
+                    val value = TypedValue()
+                    check(context.theme.resolveAttribute(UiR.attr.iconColor, value, true)) { "iconColor をテーマから引けません" }
+                    val iconColor = opaque(if (value.resourceId != 0) ContextCompat.getColor(context, value.resourceId) else value.data)
+                    // 構成が本当に切り替わったかを、アイコンの色の値で確かめる。
+                    val expectedIcon = if (night == Configuration.UI_MODE_NIGHT_NO) LIGHT_ICON else DARK_ICON
+                    if (iconColor != expectedIcon) problems += "$label: アイコンの色が #%08X（期待 #%08X）".format(iconColor, expectedIcon)
+                    val inflater = activity.layoutInflater.cloneInContext(context)
+                    val parent = FrameLayout(context)
+                    for ((name, expected) in LAYOUTS) {
+                        val id = context.resources.getIdentifier(name, "layout", context.packageName)
+                            .takeIf { it != 0 } ?: context.resources.getIdentifier(name, "layout", BASE_PACKAGE)
+                        if (id == 0) {
+                            problems += "$name: 画面の部品が見つかりません"
+                            continue
+                        }
+                        val root = try {
+                            inflater.inflate(id, parent, false)
+                        } catch (e: Exception) {
+                            problems += "$label $name: 作れません: ${e.javaClass.simpleName}: ${e.message}"
+                            continue
+                        }
+                        val colors = imageViews(root).map { drawnColor(it) }.filter { it != Color.RED }
+                        val wrong = colors.filter { it != iconColor && it != Color.WHITE }
+                        if (colors.size < expected || wrong.isNotEmpty()) {
+                            problems += "$label $name: 色の付いた部品 ${colors.size} 件（期待 $expected 件以上）、" +
+                                "想定外の色 ${wrong.map { "#%08X".format(it) }}"
+                        }
                     }
                 }
             }
@@ -90,6 +99,8 @@ class ImageTintLayoutsTest {
 
     private companion object {
         const val SIZE = 48
+        const val LIGHT_ICON = 0xFF222222.toInt()
+        const val DARK_ICON = 0xFFE6E6E6.toInt()
         const val BASE_PACKAGE = "io.github.ajichama.citrusbrowser"
 
         /** 画面の部品の名前と、app:tint で色を付けている部品の数。 */
