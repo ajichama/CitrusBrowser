@@ -86,6 +86,11 @@ jobs:
           api-level: "37.0"
           target: google_apis
           arch: x86_64
+          # 開発の確認に使うエミュレーターと条件をそろえる（端末・メモリ・コア・描画の方式）。
+          profile: pixel_7
+          ram-size: 4096M
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/ci/instrumented-tests.sh
 

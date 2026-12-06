@@ -12,6 +12,14 @@ mkdir -p "$OUT"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
+# 入れた直後の初回の起動は設定を書くので、テストの前に一度起動して済ませておく（設定が変わらないことを確かめるテストがある）。
+# force-stop は「利用者が止めた」扱いになるので、ホームへ戻してから止める。
+adb shell monkey -p "$PKG.debug" -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 20
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell am kill "$PKG.debug"
+
 # 組の名前と、カンマ区切りのテストのクラス（パッケージ名は省く）。
 TEST_GROUPS=(
   "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest"
