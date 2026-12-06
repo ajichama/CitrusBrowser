@@ -88,7 +88,16 @@ class FullscreenCutoutInsetsTest {
                         val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
                         "ページの上端=$webTop, 余白の上=${root?.paddingTop}, ステータスバー=${insets?.getInsets(WindowInsetsCompat.Type.statusBars())}, 切り欠き=$cutoutTop"
                     }
-                    val shot = requireNotNull(instrumentation.uiAutomation.takeScreenshot()) { "画面を撮れません" }
+                    // 描画の遅い環境では、帯を描き終わる前に撮ることがあるので、隠す場合は帯が見えるまで撮り直す（最大10秒）。
+                    val deadline = android.os.SystemClock.uptimeMillis() + 10_000
+                    var shot = requireNotNull(instrumentation.uiAutomation.takeScreenshot()) { "画面を撮れません" }
+                    while (statusHidden && android.os.SystemClock.uptimeMillis() < deadline &&
+                        !(isMarker(shot.getPixel(shot.width / 8, cutoutTop + 20)) && isMarker(shot.getPixel(shot.width / 8, cutoutTop / 2)))
+                    ) {
+                        shot.recycle()
+                        Thread.sleep(500)
+                        shot = requireNotNull(instrumentation.uiAutomation.takeScreenshot()) { "画面を撮れません" }
+                    }
                     try {
                         // 切り欠きの横（穴の無い位置）で、切り欠きの高さの中ほどを見る。
                         val inBand = shot.getPixel(shot.width / 8, cutoutTop / 2)
