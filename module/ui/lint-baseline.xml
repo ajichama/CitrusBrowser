@@ -1,0 +1,1060 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
+
+    <issue
+        id="MissingPermission"
+        message="Missing permissions required by ConnectivityManager.getActiveNetworkInfo: android.permission.ACCESS_NETWORK_STATE"
+        errorLine1="                NetworkInfo ni = cm.getActiveNetworkInfo();"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/settings/container/WifiDependentBooleanPreference.java"
+            line="40"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        errorLine1="        val layout = LayoutInflater.from(context).inflate(R.layout.dialog_edittext, null)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/dialog/EditTextDialogFragment.kt"
+            line="30"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="CustomViewStyleable"
+        message="By convention, the custom view (`RecyclerViewFastScroller`) and the declare-styleable (`WebViewFastScroller`) should have the same name (various editor features rely on this convention)"
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, R.styleable.WebViewFastScroller, defStyleAttr, defStyleRes)"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="174"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="TrimLambda"
+        message="The lambda argument (`{ it &lt;= &apos; &apos; }`) is unnecessary"
+        errorLine1="                        version = reader.nextString().trim { it &lt;= &apos; &apos; }"
+        errorLine2="                                                           ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/theme/ThemeManifest.kt"
+            line="92"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="TrimLambda"
+        message="The lambda argument (`{ it &lt;= &apos; &apos; }`) is unnecessary"
+        errorLine1="                        name = reader.nextString().trim { it &lt;= &apos; &apos; }"
+        errorLine2="                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/theme/ThemeManifest.kt"
+            line="101"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="TrimLambda"
+        message="The lambda argument (`{ it &lt;= &apos; &apos; }`) is unnecessary"
+        errorLine1="                        id = reader.nextString().trim { it &lt;= &apos; &apos; }"
+        errorLine2="                                                      ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/theme/ThemeManifest.kt"
+            line="110"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="InflateParams"
+        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
+        errorLine1="            val view = LayoutInflater.from(getContext()).inflate(R.layout.seekbar_preference, null)"
+        errorLine2="                                                                                              ~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="53"
+            column="95"/>
+    </issue>
+
+    <issue
+        id="QueryPermissionsNeeded"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details"
+        errorLine1="            infoList = manager.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL));"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.java"
+            line="66"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="QueryPermissionsNeeded"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details"
+        errorLine1="            infoList = manager.queryIntentActivities(query, PackageManager.MATCH_ALL);"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.java"
+            line="68"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="internal abstract class BaseDrawable : Drawable(), TintAwareDrawable {"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseDrawable.kt"
+            line="31"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="internal open class BaseProgressLayerDrawable&lt;BackgroundDrawableType : TintAwareDrawable, ProgressDrawableType : TintAwareDrawable>(layers: Array&lt;Drawable>, context: Context) : LayerDrawable(layers), MaterialProgressDrawable, TintAwareDrawable {"
+        errorLine2="                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="41"
+            column="227"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        backgroundDrawable.setTint(backgroundTintColor)"
+        errorLine2="                           ~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="72"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        backgroundDrawable.setTint(backgroundTintColor)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="72"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        secondaryProgressDrawable.setTint(backgroundTintColor)"
+        errorLine2="                                  ~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="73"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        secondaryProgressDrawable.setTint(backgroundTintColor)"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="73"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        progressDrawable.setTint(tintColor)"
+        errorLine2="                         ~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="74"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTint can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        progressDrawable.setTint(tintColor)"
+        errorLine2="                                 ~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="74"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintList can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        backgroundDrawable.setTintList(backgroundTint)"
+        errorLine2="                           ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="91"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintList can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        secondaryProgressDrawable.setTintList(backgroundTint)"
+        errorLine2="                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="92"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintList can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        progressDrawable.setTintList(tint)"
+        errorLine2="                         ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="93"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintMode can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        backgroundDrawable.setTintMode(tintMode)"
+        errorLine2="                           ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="101"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintMode can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        secondaryProgressDrawable.setTintMode(tintMode)"
+        errorLine2="                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="102"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintMode can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        progressDrawable.setTintMode(tintMode)"
+        errorLine2="                         ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseProgressLayerDrawable.kt"
+            line="103"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.obtainStyledAttributes can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        val a = TintTypedArray.obtainStyledAttributes(context, attrs,"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="199"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_progressTint)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="201"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getColorStateList can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mProgressTint = a.getColorStateList("
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="202"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_progressTintMode)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="206"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getInt can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mProgressTintMode = parseTintMode(a.getInt("
+        errorLine2="                                                                  ~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="207"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_secondaryProgressTint)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="211"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getColorStateList can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mSecondaryProgressTint = a.getColorStateList("
+        errorLine2="                                                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="212"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_secondaryProgressTintMode)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="216"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getInt can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mSecondaryProgressTintMode = parseTintMode(a.getInt("
+        errorLine2="                                                                           ~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="217"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_progressBackgroundTint)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="221"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getColorStateList can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mProgressBackgroundTint = a.getColorStateList("
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="222"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_progressBackgroundTintMode)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="226"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getInt can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mProgressBackgroundTintMode = parseTintMode(a.getInt("
+        errorLine2="                                                                            ~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="227"
+            column="77"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_indeterminateTint)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="231"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getColorStateList can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mIndeterminateTint = a.getColorStateList("
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="232"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.hasValue can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        if (a.hasValue(R.styleable.MaterialProgressBar_mpb_indeterminateTintMode)) {"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="236"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.getInt can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="            mProgressTintInfo.mIndeterminateTintMode = parseTintMode(a.getInt("
+        errorLine2="                                                                       ~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="237"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintTypedArray.recycle can only be called from within the same library group prefix (referenced groupId=`androidx.appcompat` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="        a.recycle()"
+        errorLine2="          ~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="241"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                if (drawable is TintAwareDrawable) {"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="482"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                    (drawable as TintAwareDrawable).setTintList(tint)"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="484"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintList can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                    (drawable as TintAwareDrawable).setTintList(tint)"
+        errorLine2="                                                    ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="484"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                if (drawable is TintAwareDrawable) {"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="492"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable can only be accessed from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                    (drawable as TintAwareDrawable).setTintMode(tintMode)"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="494"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="RestrictedApi"
+        message="TintAwareDrawable.setTintMode can only be called from within the same library group prefix (referenced groupId=`androidx.core` with prefix androidx from groupId=`workspace.module`)"
+        errorLine1="                    (drawable as TintAwareDrawable).setTintMode(tintMode)"
+        errorLine2="                                                    ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/MaterialProgressBar.kt"
+            line="494"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/seekbar_preference.xml"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="            android:tint=&quot;?attr/iconColor&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/seekbar_preference.xml"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="    private val icon: Drawable = context.getDrawable(R.drawable.ic_chevron_right_white_24dp)!!"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/breadcrumbs/BreadcrumbItemDecoration.kt"
+            line="30"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                return new LayerDrawable(new Drawable[]{new ColorDrawable(Long.decode(value).intValue()), context.getDrawable(R.drawable.tab_background_normal)});"
+        errorLine2="                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/theme/ThemeData.java"
+            line="322"
+            column="107"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="                notifyDataSetChanged()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/recycler/ArrayRecyclerAdapter.kt"
+            line="46"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="                notifyDataSetChanged()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/recycler/ArrayRecyclerAdapter.kt"
+            line="59"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="            if (calPosition &lt; 0) notifyDataSetChanged()"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/recycler/ArrayRecyclerAdapter.kt"
+            line="177"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="                notifyDataSetChanged()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/breadcrumbs/BreadcrumbsViewAdapter.kt"
+            line="49"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/breadcrumbs/BreadcrumbsViewAdapter.kt"
+            line="59"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/breadcrumbs/BreadcrumbsViewAdapter.kt"
+            line="66"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        message="Possible overdraw: Root element paints background `?attr/colorPrimary` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)"
+        errorLine1="    android:background=&quot;?attr/colorPrimary&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/recycler_view_header.xml"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RedundantNamespace"
+        message="This namespace declaration is redundant"
+        errorLine1="    &lt;ProgressBar xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/dialog_progress.xml"
+            line="23"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        message="Unused namespace declaration xmlns:android; already declared on the root element"
+        errorLine1="    &lt;ProgressBar xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/dialog_progress.xml"
+            line="23"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Autofill"
+        message="Missing `autofillHints` attribute"
+        errorLine1="    &lt;EditText"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="src/main/res/layout/dialog_edittext.xml"
+            line="22"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Canvas.withTranslation` instead?"
+        errorLine1="        val saveCount = canvas.save()"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/BaseDrawable.kt"
+            line="143"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val a = context.obtainStyledAttributes(ATTRS)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/recycler/DividerItemDecoration.kt"
+            line="34"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        a = context.obtainStyledAttributes(attrs, R.styleable.FloatSeekbarPreference)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Canvas.withScale` instead?"
+        errorLine1="        val saveCount = canvas.save()"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/HorizontalProgressBarDrawable.kt"
+            line="44"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Canvas.withTranslation` instead?"
+        errorLine1="        val saveCount = canvas.save()"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/progress/IndeterminateHorizontalProgressDrawable.kt"
+            line="75"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, R.styleable.IntListPreference)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/IntListPreference.kt"
+            line="23"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="        val host = Uri.parse(this).host"
+        errorLine2="                   ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/dialog/JsAlertDialog.kt"
+            line="86"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, R.styleable.MultiListIntPreference)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/MultiListIntPreference.kt"
+            line="34"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        pref.edit().putBoolean(NO_NEED, noNeed).apply()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/Permission.kt"
+            line="156"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, R.styleable.WebViewFastScroller, defStyleAttr, defStyleRes)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="174"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                    InsetDrawable(ColorDrawable(this.handlePressedColor), barInset, 0, 0, 0))"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="295"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                    InsetDrawable(ColorDrawable(this.handleNormalColor), barInset, 0, 0, 0))"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="297"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                    InsetDrawable(ColorDrawable(this.handlePressedColor), 0, 0, barInset, 0))"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="300"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                    InsetDrawable(ColorDrawable(this.handleNormalColor), 0, 0, barInset, 0))"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="302"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="            InsetDrawable(ColorDrawable(this.scrollBarColor), barInset, 0, 0, 0)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="309"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="            InsetDrawable(ColorDrawable(this.scrollBarColor), 0, 0, barInset, 0)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="311"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, R.styleable.StrToIntListPreference)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/StrToIntListPreference.kt"
+            line="41"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="    return Uri.parse(this).host"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/extensions/UrlExtensions.kt"
+            line="32"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="    return if (this == null) null else Uri.parse(this).decodeUrl()"
+        errorLine2="                                       ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/extensions/UrlExtensions.kt"
+            line="36"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="Custom view `CustomCoordinatorLayout` overrides `onTouchEvent` but not `performClick`"
+        errorLine1="    override fun onTouchEvent(ev: MotionEvent): Boolean {"
+        errorLine2="                 ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/CustomCoordinatorLayout.kt"
+            line="37"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="Custom view `PointerView` overrides `onTouchEvent` but not `performClick`"
+        errorLine1="    override fun onTouchEvent(event: MotionEvent): Boolean {"
+        errorLine2="                 ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/PointerView.kt"
+            line="137"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` should call `View#performClick` when a click is detected"
+        errorLine1="            override fun onTouch(v: View, ev: MotionEvent): Boolean {"
+        errorLine2="                         ~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/widget/fastscroll/RecyclerViewFastScroller.kt"
+            line="216"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="LabelFor"
+        message="Missing accessibility label: provide either a view with an `android:labelFor` that references this view or provide an `android:hint`"
+        errorLine1="    &lt;EditText"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="src/main/res/layout/dialog_edittext.xml"
+            line="22"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                    textView.text = ((mTempValue + pref.mSeekMin) / pref.mDenominator.toFloat()).toString()"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="60"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="                    textView.text = ((mTempValue + pref.mSeekMin) / pref.mDenominator.toFloat()).toString()"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="60"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                    textView.text = ((progress + pref.mSeekMin) / pref.mDenominator.toFloat()).toString()"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="66"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="                    textView.text = ((progress + pref.mSeekMin) / pref.mDenominator.toFloat()).toString()"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="66"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                edittext.setText(((mTempValue + pref.mSeekMin) / pref.mDenominator.toFloat()).toString())"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="85"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="                edittext.setText(((mTempValue + pref.mSeekMin) / pref.mDenominator.toFloat()).toString())"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/FloatSeekbarPreference.kt"
+            line="85"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                textView.text = (mTempValue + mSeekMin).toString()"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="59"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="                textView.text = (mTempValue + mSeekMin).toString()"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="59"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                textView.text = (progress + mSeekMin).toString()"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="65"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="                textView.text = (progress + mSeekMin).toString()"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="65"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="            edittext.setText((mTempValue + mSeekMin).toString())"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="84"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
+        errorLine1="            edittext.setText((mTempValue + mSeekMin).toString())"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/preference/SeekBarPreferenceController.kt"
+            line="84"
+            column="30"/>
+    </issue>
+
+</issues>
