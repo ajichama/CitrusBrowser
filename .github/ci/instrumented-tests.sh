@@ -20,6 +20,9 @@ adb shell input keyevent KEYCODE_HOME
 sleep 2
 adb shell am kill "$PKG.debug"
 
+# 初めて全画面にしたときに OS が出す操作の案内（画面の上を覆う）を、確認済みにしておく。
+adb shell settings put secure immersive_mode_confirmations confirmed
+
 # 組の名前と、カンマ区切りのテストのクラス（パッケージ名は省く）。
 TEST_GROUPS=(
   "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest"
@@ -51,10 +54,5 @@ done
 # 失敗したときの調べ物のために、端末のログを残す。
 if [ "$failed" -ne 0 ]; then
   adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
-  # 調べ物用（一時）: 全画面と切り欠きのテストが保存した画面を取り出す。
-  adb pull /data/local/tmp/ "$OUT/tmp" > /dev/null 2>&1 || true
-  for f in $(adb shell run-as "$PKG.debug" ls files/diagnostics 2>/dev/null); do
-    adb exec-out run-as "$PKG.debug" cat "files/diagnostics/$f" > "$OUT/$f" || true
-  done
 fi
 exit "$failed"
