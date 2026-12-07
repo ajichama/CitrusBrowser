@@ -301,7 +301,9 @@ internal class NormalWebView private constructor(
         setOnMyCreateContextMenuListener(null)
         setMyOnScrollChangedListener(null)
 
-        post { super.destroy() }
+        // 画面から外れた View への post は、再び画面に付くまで実行されない。画面を閉じるときは先に外してから
+        // 破棄するので、post だけでは WebView が破棄されず、登録した受け口が前の画面ごと残っていた（#93）。
+        if (isAttachedToWindow) post { super.destroy() } else super.destroy()
     }
 
     // Nested Scroll implements

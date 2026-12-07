@@ -174,7 +174,8 @@ class WebClient(
         set(value) {
             if (value == isEnableAdBlock) return
 
-            adBlockController = if (value) AdBlockController(activity, abpDatabase.abpDao()) else null
+            // 読み込みは画面より長く続くことがあるので、画面ではなくアプリの Context を渡す（#93）。
+            adBlockController = if (value) AdBlockController(activity.applicationContext, abpDatabase.abpDao()) else null
         }
 
     /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */

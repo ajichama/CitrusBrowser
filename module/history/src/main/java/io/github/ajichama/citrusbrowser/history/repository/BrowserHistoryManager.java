@@ -48,8 +48,9 @@ public class BrowserHistoryManager {
     private static BrowserHistoryManager browserHistoryManager;
 
     public static BrowserHistoryManager getInstance(Context context) {
+        // アプリの間ずっと残る共有の部品なので、画面（Activity）ではなくアプリの Context を持つ（#93）。
         if (browserHistoryManager == null)
-            browserHistoryManager = new BrowserHistoryManager(context);
+            browserHistoryManager = new BrowserHistoryManager(context.getApplicationContext());
         return browserHistoryManager;
     }
 
