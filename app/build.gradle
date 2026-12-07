@@ -81,7 +81,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // リリース署名の鍵は、Docker の専用ボリューム（citrus-release-key、/release-key に読み取り専用でつなぐ）に置く。
+    // リリース署名の鍵と設定は、環境変数 CITRUS_RELEASE_KEY_DIR（既定は /release-key）のフォルダの release.properties から読む。
     // 鍵と設定はソースに置かない。鍵がなければ署名なしで出力する。
     def releaseKeyProperties = new File(System.getenv('CITRUS_RELEASE_KEY_DIR') ?: '/release-key', 'release.properties')
     if (releaseKeyProperties.isFile()) {
