@@ -72,6 +72,7 @@ object Versions {
     const val testCore = "1.6.1"
     const val runner = "1.2.1"
     const val instrumentationRunner = "1.6.2"
+    const val leakcanary = "2.14"
     const val header_decor = "0.2.8"
     const val materialprogressbar = "1.6.1"
     const val mockito = "3.8.0"
@@ -134,6 +135,8 @@ object Libs {
     const val androidInstrumentationRunner = "androidx.test:runner:${Versions.instrumentationRunner}"
     const val assertk = "com.willowtreeapps.assertk:assertk-jvm:${Versions.assertk}"
     const val mockito = "org.mockito:mockito-core:${Versions.mockito}"
+    // 画面などの漏れを自動で見つける（debug 版だけ。テストの実行中はヒープを書き出さない）。#93
+    const val leakcanary = "com.squareup.leakcanary:leakcanary-android:${Versions.leakcanary}"
 
     // HTTP / HTML / 正規表現 / UI補助
     const val okhttp = "com.squareup.okhttp3:okhttp:${Versions.okhttp}"

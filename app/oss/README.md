@@ -5,6 +5,7 @@
 ## 固定入力
 
 - `dependencies.xml`: 解決済みの外部依存のGAV、POMの宣言、LICENSE/NOTICE本文と出典。debug/release共通の102依存、114文書。
+- debug版だけの依存: 画面などの漏れを見つける LeakCanary（`com.squareup.leakcanary`）とその依存の `com.squareup.curtains` は `debugImplementation` で、release には入りません。debug の候補にだけ現れるので、固定metadataに debug 用として保持します。
 - `texts/`: UTF-8/LFの固定本文。本文のSHA-256をmetadataに記録します。同じ全文は共有できますが、異なる著作権行やNOTICEは省略しません。
 - `sources.xml`と`sources/`: 旧`app/licenses.yml`の`forceGenerate: true`だったソース由来18件。コピー済みソースやスクリプトはMaven graphだけでは判定できないため、通常の依存とは別に維持します。
 - `../html/license/MikanBrowserLicense.html`: Mikan Browserの専用NYSL本文。旧YAMLのBSD仮指定は採用しません。

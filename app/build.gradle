@@ -137,6 +137,8 @@ dependencies {
     androidTestImplementation Libs.androidRunner
     androidTestImplementation AndroidX.workRuntime
     androidTestImplementation Libs.kotlin_coroutines
+    // 画面などの漏れを、debug 版を使っている間に自動で見つける。配布する版には入らない（#93）。
+    debugImplementation Libs.leakcanary
 
     implementation Libs.moshi
     implementation Libs.okhttp
