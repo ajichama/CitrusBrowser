@@ -142,6 +142,9 @@ class ToolbarLayoutMatrixTest {
         val tabLocation = TAB_LOCATIONS[row[Dimension.TAB_LOCATION]]
         val portrait = row[Dimension.ORIENTATION] == 0
         val label = "row-$index " + describe(row)
+        // 落ちたとき（メモリ不足など）に、どの組み合わせの最中だったかを端末のログで分かるようにする。
+        val runtime = Runtime.getRuntime()
+        Log.i(TAG, "開始: $label（使っているメモリ ${(runtime.totalMemory() - runtime.freeMemory()) / 1_048_576}MB）")
 
         // 4つのツールバーの置き場所と表示の条件を決める（端末に残っている設定に左右されないよう、すべて指定する）。
         place(AppPrefs.toolbar_tab, tabLocation, 0x01)
