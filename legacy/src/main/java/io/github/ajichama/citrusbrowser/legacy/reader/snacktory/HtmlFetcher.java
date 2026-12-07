@@ -41,7 +41,6 @@ public class HtmlFetcher {
     static {
         SHelper.enableCookieMgmt();
         SHelper.enableUserAgentOverwrite();
-        SHelper.enableAnySSL();
     }
 
     private String referrer = "https://github.com/karussell/snacktory";

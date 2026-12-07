@@ -11,7 +11,7 @@
 | 設定の項目（値を持つもの） | 172 | 36 | 21% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 35 | 31% |
-| 画面 | 45 | 8 | 18% |
+| 画面 | 45 | 9 | 20% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -396,12 +396,12 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |
 | カスタムアクション設定 | `CustomSingleActionActivity` | — |
-| DebugActivity | `DebugActivity` | — |
+| DebugActivity | `DebugActivity` | `PageInitiatedNavigationTest` |
 | DebugFileListActivity | `DebugFileListActivity` | — |
 | ダウンロード | `DownloadListActivity` | — |
 | FastDownloadActivity | `FastDownloadActivity` | — |
@@ -409,7 +409,7 @@
 | GestureTestActivity | `GestureTestActivity` | — |
 | HandleIntentActivity | `HandleIntentActivity` | — |
 | オープンソースライセンス | `LicensesActivity` | `LicensesInsetsTest` |
-| 設定 | `MainSettingsActivity` | `AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
+| 設定 | `MainSettingsActivity` | `AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
 | マルチタッチジェスチャ設定 | `MultiFingerSettingsActivity` | — |
 | パターンマッチ | `PatternUrlActivity` | — |
 | QrScanActivity | `QrScanActivity` | — |

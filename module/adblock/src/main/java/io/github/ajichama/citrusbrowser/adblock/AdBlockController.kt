@@ -157,22 +157,13 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         }
 
     fun createMainFrameDummy(context: Context, uri: Uri, pattern: String): WebResourceResponse {
-        val builder = StringBuilder("<meta charset=utf-8>" +
-            "<meta content=\"width=device-width,initial-scale=1,minimum-scale=1\"name=viewport>" +
-            "<style>body{padding:5px 15px;background:#fafafa}body,p{text-align:center}p{margin:20px 0 0}" +
-            "pre{margin:5px 0;padding:5px;background:#ddd}</style><title>")
-            .append(context.getText(R.string.pref_ad_block))
-            .append("</title><p>")
-            .append(context.getText(R.string.ad_block_blocked_page))
-            .append("<pre>")
-            .append(uri)
-            .append("</pre><p>")
-            .append(context.getText(R.string.ad_block_blocked_filter))
-            .append("<pre>")
-            .append(pattern)
-            .append("</pre>")
+        // 遮断した URL とフィルタは、ページやフィルタの作者が決められる文字なので、HTML の文字として埋め込む。
+        val html = BlockedPageHtml.build(
+            context.getText(R.string.pref_ad_block), context.getText(R.string.ad_block_blocked_page), uri.toString(),
+            context.getText(R.string.ad_block_blocked_filter), pattern,
+        )
 
-        return getNoCacheResponse("text/html", builder)
+        return getNoCacheResponse("text/html", html)
     }
 
     /**

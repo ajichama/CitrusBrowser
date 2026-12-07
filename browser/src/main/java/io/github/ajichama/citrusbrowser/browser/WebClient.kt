@@ -529,7 +529,8 @@ class WebClient(
                 return true
             }
 
-            return checkUrl(data, url, uri)
+            // ページの中から始まった移動。元のページで、アプリの内部の機能をどこまで使わせるかを決める。
+            return checkUrl(data, url, uri, fromWebContent = PageNavigationPolicy.isFromWebContent(web.url))
         }
 
         override fun onPageStarted(web: CustomWebView, url: String, favicon: Bitmap?) {
@@ -1105,7 +1106,11 @@ class WebClient(
         }
     }
 
-    private fun checkUrl(data: MainTabData, url: String, uri: Uri): Boolean {
+    /**
+     * @param fromWebContent ページ（アプリの内部のページ以外）の中から始まった移動なら true。
+     * 利用者が URL 欄・ブックマーク・操作から開いた URL は false（今までどおり、すべての内部の URL を開ける）。
+     */
+    private fun checkUrl(data: MainTabData, url: String, uri: Uri, fromWebContent: Boolean = false): Boolean {
         val scheme = BrowserSchemeCompat.normalizeScheme(uri.scheme) ?: return false
 
         when (scheme.lowercase(Locale.ENGLISH)) {
@@ -1114,11 +1119,13 @@ class WebClient(
                     val intent = Intent.parseUri(migrateLegacyBrowserIntentUri(url), Intent.URI_INTENT_SCHEME)
 
                     if (intent != null) {
-                        if (BookmarkActivity::class.java.name == intent.component?.className) {
+                        // ページからの intent: は、ほかのアプリのリンクとして開ける範囲に限る（このアプリの画面を直接指定させない）。
+                        if (fromWebContent) intent.restrictToBrowsableLink()
+                        if (!fromWebContent && BookmarkActivity::class.java.name == intent.component?.className) {
                             controller.startActivity(intent, BrowserController.REQUEST_BOOKMARK)
                         } else {
-                            val info = true
-                            if (info) {
+                            val canOpen = PageNavigationPolicy.allowsExternalIntent(fromWebContent, intent.data != null, intent.`package` != null)
+                            if (canOpen) {
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 try {
                                     activity.startActivity(intent)
@@ -1129,8 +1136,9 @@ class WebClient(
                                 }
 
                             }
+                            // 開けなかったときの代わりの URL は、ページ（http・https）だけを開く。
                             val fallbackUrl = intent.getStringExtra("browser_fallback_url")
-                            if (!fallbackUrl.isNullOrEmpty()) {
+                            if (fallbackUrl != null && PageNavigationPolicy.isAllowedFallbackUrl(fallbackUrl)) {
                                 controller.loadUrl(data, fallbackUrl)
                             }
                         }
@@ -1150,6 +1158,8 @@ class WebClient(
                     if (action.indexOf('/') > -1) {
                         action = action.substring(0, action.indexOf('/'))
                     }
+                // ページの中からは、アプリの画面（設定・履歴・デバッグなど）を開かせない。移動もさせずに受け止める。
+                if (!PageNavigationPolicy.allowsInternalAction(action, fromWebContent)) return true
                 when (action.lowercase(Locale.ENGLISH)) {
                     "settings", "setting" -> {
                         // ホームの設定リンクから戻った場合も、保存値をブラウザ内へ再読込する。
@@ -1270,7 +1280,7 @@ class WebClient(
 
                 }
                 val fallbackUrl = intent.getStringExtra("browser_fallback_url")
-                if (!fallbackUrl.isNullOrEmpty()) {
+                if (fallbackUrl != null && PageNavigationPolicy.isAllowedFallbackUrl(fallbackUrl)) {
                     controller.loadUrl(data, fallbackUrl)
                 }
                 return true
@@ -1499,3 +1509,17 @@ private val SCREEN_ONLY_ACTIONS = setOf(
     "settings", "setting", "histories", "history", "downloads", "download", "debug", "bookmarks", "bookmark",
     "search", "resblock", "adblock", "readitlater", "download-file",
 )
+
+/**
+ * ページから渡された intent: を、ほかのアプリのリンクとして開ける形に限る。
+ * 開く画面の直接の指定（component・selector）と、ファイルの読み書きの許可の受け渡しを外し、
+ * リンクから開いてよいと宣言した画面（BROWSABLE）だけが受け取れるようにする。
+ */
+private fun Intent.restrictToBrowsableLink() {
+    addCategory(Intent.CATEGORY_BROWSABLE)
+    component = null
+    selector = null
+    clipData = null
+    flags = flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION).inv()
+}

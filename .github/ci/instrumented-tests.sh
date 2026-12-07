@@ -25,7 +25,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 
 # 組の名前と、カンマ区切りのテストのクラス（パッケージ名は省く）。
 TEST_GROUPS=(
-  "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest"
+  "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest,PageInitiatedNavigationTest"
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
   "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"

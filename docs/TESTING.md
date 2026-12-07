@@ -23,7 +23,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | 設定の項目（値を持つもの） | 172 | 36 | 21% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 35 | 31% |
-| 画面 | 45 | 8 | 18% |
+| 画面 | 45 | 9 | 20% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -47,6 +47,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | 起動し直した後のタブ（ナビゲートロック・ピン留めの色） | 効く（計測 `TabColorsAfterRestartTest`） | |
 | 画面の作り直し（ダークモードの切り替えなど）の後、前の画面がページごとメモリから解放されること | 効く（計測 `ActivityLeakAfterRecreateTest`、3回作り直した後に前の画面が残らない） | 作り直しの間のメモリの量はエミュレーターで手動で測る（#93） |
 | ページの読み込み・戻る・進む・再読み込み | 効く（計測 `WebViewEngineNavigationIntegrationTest`） | 実際のサイトは手動 |
+| ページの中からの移動（リンク・スクリプト）で、アプリの画面（設定・デバッグなど）が開かないこと。利用者が URL 欄などから開いた内部の URL は開くこと | 効く（計測 `PageInitiatedNavigationTest`）、値（単体 `PageNavigationPolicyTest`） | ほかのアプリを開く intent: のリンクは手動 |
 | タブごとの設定（画像・スクリプト・PC 版の表示・文字の大きさ）が、設定の画面から戻っても保たれる | 効く（計測 `PerTabSettingsAfterPreferencesTest`） | 起動し直した後は保たれない（#69 の要望） |
 | スピードダイヤル | 効く（画面のリンク、計測 `SpeedDialScreenLinkTest`）、値（並べ替え） | 長押しの操作は手動 |
 | スクリーンショットの「ページ全体を撮る」 | 効く（計測 `ScreenshotSettingTest`） | |
@@ -81,6 +82,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 |---|---|---|
 | フィルタの読み取りと照合（通信の遮断・条件・例外・URL の書き換え） | 値（単体、約150件） | |
 | 要素の非表示・scriptlet・代替資源が、実際の WebView で効く | 効く（計測 `CosmeticFilteringWebViewTest`・`ScriptletWebViewTest`・`SurrogateWebViewTest`） | |
+| ページ全体を遮断したときに代わりに出すページ（遮断した URL とフィルタを文字として表示） | 値（単体 `BlockedPageHtmlTest`） | |
 | 購読の既定のリストと、更新の処理 | 効く（計測 `AbpDefaultSubscriptionsIntegrationTest`・`AbpUpdateWorkerTest`）、値（単体） | |
 | 実際のサイトでの効き目 | | 手動 |
 
@@ -93,6 +95,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | ブックマークの検索・並び | 値（単体） | |
 | ダウンロードの段取り | 値（単体） | 実際の保存は手動 |
 | バックアップから外すデータ | 値（単体 `BackupRulesTest`） | |
+| リーダーモードの取得が、アプリ全体の通信の証明書の確認を変えないこと | 値（単体 `ReaderTlsDefaultsTest`） | |
 
 ### Android の版と端末
 
