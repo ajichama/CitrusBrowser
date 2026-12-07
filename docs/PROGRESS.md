@@ -38,7 +38,7 @@
 
 API37エミュレーターでの起動と描画を確認しました。API37.2・16KB版の起動は未確認です。
 
-比較基準の版（2026-11-17）は独立レビューと通常単体247件・buildSrc15件、debug・全計測APK・releaseのR8/lintを通過しています。日本語・記号検索、メニュー・設定・IMEの一部も実機で確認しました。実際のYuzu Browserの書き出し（標準バックアップと別書き出しのスピードダイヤル）を本体へ取り込めることを実機で確認しました。広告対策はサイト個別ルールを追加する方針から、汎用処理を内蔵する方針へ修正しています。[内蔵uBOの検証計画](ADBLOCK_ENGINE_PLAN.md)と[改善一覧](IMPROVEMENT_PLAN.md)を参照してください。
+比較基準の版（2026-11-17）はコードの見直しと通常単体247件・buildSrc15件、debug・全計測APK・releaseのR8/lintを通過しています。日本語・記号検索、メニュー・設定・IMEの一部も実機で確認しました。実際のYuzu Browserの書き出し（標準バックアップと別書き出しのスピードダイヤル）を本体へ取り込めることを実機で確認しました。広告対策はサイト個別ルールを追加する方針から、汎用処理を内蔵する方針へ修正しています。[内蔵uBOの検証計画](ADBLOCK_ENGINE_PLAN.md)と[改善一覧](IMPROVEMENT_PLAN.md)を参照してください。
 
 11月18日の変更では AGP9.5.1 / Gradle9.6.1 と独立した Gecko/uBO プレビューを追加しました。全体ビルドと最終の標準タスク再検証が成功し、通常249件・buildSrc25件を保持しています。JUnit XMLは失敗・error・スキップ0で、全計測APKと明示指定のプレビューdebugも生成しました。通信を切った通知再生成も成功しました。これは比較基準の版（2026-11-17）の247件・15件・実機41件とは別の検証結果です。
 
@@ -46,7 +46,7 @@ API37エミュレーターでの起動と描画を確認しました。API37.2�
 
 ## フェーズ別の状態
 
-後続の共通操作境界では、既存WebViewの戻る・進む・更新・停止をAndroid/Gecko型を公開しないAPIへ接続しました。保存形式・操作ID・履歴ロック・既定操作を保持する独立レビューと、対象単体/コンパイルが成功しています。標準`assembleDebug testDebugUnitTest`も成功し、通常71suite・255件のJUnit結果で失敗・error・スキップ0を確認しました。本体の実機回帰3件も失敗・スキップ0でした。履歴移動、明示/切替操作の更新・停止、履歴ロック、戻れない場合の既定操作を実`ActionExecutor`経由で確認した結果であり、Geckoへの本体差替えではありません。
+後続の共通操作境界では、既存WebViewの戻る・進む・更新・停止をAndroid/Gecko型を公開しないAPIへ接続しました。保存形式・操作ID・履歴ロック・既定操作を保持することをコードの見直しで確かめ、対象単体/コンパイルが成功しています。標準`assembleDebug testDebugUnitTest`も成功し、通常71suite・255件のJUnit結果で失敗・error・スキップ0を確認しました。本体の実機回帰3件も失敗・スキップ0でした。履歴移動、明示/切替操作の更新・停止、履歴ロック、戻れない場合の既定操作を実`ActionExecutor`経由で確認した結果であり、Geckoへの本体差替えではありません。
 
 内蔵uBOの標準MyFilters/popupの描画と、対象アプリのforce-stop後に別PIDで無効状態が保持されることも確認しました。有効状態は元へ復旧済みです。OS再起動やMyFilters本文の保持をまとめて証明したものではありません。
 
@@ -74,13 +74,13 @@ API37エミュレーターでの起動と描画を確認しました。API37.2�
 | 検証 | 再現コマンド | 対象と結果（比較基準版／今回の結果を区別） |
 | --- | --- | --- |
 | 無音の音声の資源（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常78suite・314件、失敗0。エミュレーター（API 37）で ScriptletWebViewTest 6件（無音ファイルの再生時間が約0.1秒）・CosmeticFilteringWebViewTest 7件が成功。実機は未実施 |
-| 第2弾以降の独立監査の反映（11月20日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常78suite・315件、失敗0。エミュレーター（API 37）で計測16件成功。複数の実サイトのトップと記事ページで誤遮断なし（サイト自前の広告枠は残る）。実機は未実施 |
+| 第2弾以降のコードの見直しの反映（11月20日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常78suite・315件、失敗0。エミュレーター（API 37）で計測16件成功。複数の実サイトのトップと記事ページで誤遮断なし（サイト自前の広告枠は残る）。実機は未実施 |
 | trusted の scriptlet（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常78suite・314件、失敗・error・スキップ0（出典による受け付けの可否）。エミュレーター（API 37）で ScriptletWebViewTest 5件・CosmeticFilteringWebViewTest 7件が成功。この変更分の実サイト確認と実機は未実施 |
 | 通信の条件（entity・denyallow・to・method・redirect-rule）（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常78suite・313件、失敗・error・スキップ0（各条件の照合・キャッシュの往復・不正な値の破棄・redirect-rule が単独で遮断しないこと）。エミュレーター（API 37）で実サイトの誤遮断なし。実機は未実施 |
 | procedural の要素フィルタ（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常77suite・310件、失敗・error・スキップ0（判定・検証・ドメイン必須・例外・抜粋の件数更新）。エミュレーター（API 37）で ScriptletWebViewTest 4件（procedural を含む）・CosmeticFilteringWebViewTest 7件が成功。実サイトの誤遮断なし。実機は未実施 |
 | scriptlet 第2弾・uBlock filters の既定化・配布元の予備（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 成功。通常76suite・307件、失敗・error・スキップ0（既定購読の版2の移行、予備からの取得と恒久的な失敗での不使用を追加）。エミュレーター（API 37）で ScriptletWebViewTest 3件・CosmeticFilteringWebViewTest 7件・AbpDefaultSubscriptionsIntegrationTest 2件が成功。実機は未実施 |
-| scriptlet の独自実装（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | 独立監査の指摘（非対応 WebView でのブリッジ残留、期限なしの待ち、汎用規則の走査）を修正後、成功。通常76suite・305件、失敗・error・スキップ0（解析・別名・例外・`$elemhide`・キャッシュ往復・JSON・入れ物の分離・期限つきの待ちの新規7件と、scriptlet を受け付けたことによる既存4件の期待値更新）。エミュレーター（API 37）で ScriptletWebViewTest 2件と CosmeticFilteringWebViewTest 7件が成功。実機は未実施 |
-| 本体の購読・構文拡張（11月19日） | `./gradlew assembleDebug testDebugUnitTest` | 独立監査の指摘（本文ページへの適用範囲、EasyList の移行）を修正後、成功。通常75suite・298件、失敗・error・スキップ0。既存無効保持・重複/再試行、important優先・全購読badfilter・空資源選択、include境界・子更新・失敗/取消時の旧束保持等を検証。実機は未実施 |
+| scriptlet の独自実装（11月19日） | `./gradlew assembleDebug testDebugUnitTest :module:adblock:assembleDebugAndroidTest` | コードの見直しの指摘（非対応 WebView でのブリッジ残留、期限なしの待ち、汎用規則の走査）を修正後、成功。通常76suite・305件、失敗・error・スキップ0（解析・別名・例外・`$elemhide`・キャッシュ往復・JSON・入れ物の分離・期限つきの待ちの新規7件と、scriptlet を受け付けたことによる既存4件の期待値更新）。エミュレーター（API 37）で ScriptletWebViewTest 2件と CosmeticFilteringWebViewTest 7件が成功。実機は未実施 |
+| 本体の購読・構文拡張（11月19日） | `./gradlew assembleDebug testDebugUnitTest` | コードの見直しの指摘（本文ページへの適用範囲、EasyList の移行）を修正後、成功。通常75suite・298件、失敗・error・スキップ0。既存無効保持・重複/再試行、important優先・全購読badfilter・空資源選択、include境界・子更新・失敗/取消時の旧束保持等を検証。実機は未実施 |
 | 公開版の本体・通常単体・全計測APK・release・buildSrc | `./gradlew assembleDebug testDebugUnitTest assembleDebugAndroidTest assembleRelease :buildSrc:test` | 11月17日、比較基準の版（2026-11-17）で全成功。通常69suite・247件、buildSrc15件は別集計で失敗・error・スキップ0 |
 | 今回の全体・プレビュー | `./gradlew assembleDebug testDebugUnitTest assembleDebugAndroidTest assembleRelease :buildSrc:test :gecko-preview:assembleDebug :gecko-preview:checkOssNotices` | 11月18日、全成功。通常69suite・249件、buildSrc3suite・25件のXMLで失敗・error・スキップ0。buildSrcの最終実行はUP-TO-DATEで検証済みXMLを確認 |
 | 最終の標準タスク再検証 | 上記の標準3タスク・buildSrc・明示プレビューdebug等を再実行 | 11月18日、成功。通常249件・buildSrc25件を保持し、全計測APK・プレビューdebugも生成・出力 |
@@ -149,7 +149,7 @@ API37エミュレーターでの起動と描画を確認しました。API37.2�
 1. 比較基準版の41件と新しい設定反映1件・独立プレビュー3件の実機結果を保持する。[内蔵uBO検証](ADBLOCK_ENGINE_PLAN.md)では、新規profile・実process再起動・拡張構文等の未検証範囲を確認し、本体の既存機能を保持する統合を段階的に進める。
 2. Android17のLAN許可・拒否、他OS、HTTPの実時間再試行・回線切替・プロセス/OS再起動、Doze、IME・権限・ダウンロード・戻る操作を確認する。人工HTTP2件は端末内だけのテストであり、外部購読や実際の再起動を代用しない。
 3. 既存機能を維持するエンジン境界と、実リスト・端末での遅延/メモリを検証する。
-4. UIの残る画面と本番用署名・配布準備を進める。独立レビュー・Docker検証・GitHub反映を継続する。
+4. UIの残る画面と本番用署名・配布準備を進める。コードの見直し・ビルドの検証・GitHub への反映を続ける。
 
 ## 原典とライセンス
 
