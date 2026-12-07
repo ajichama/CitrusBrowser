@@ -169,7 +169,7 @@ class ToolbarLayoutMatrixTest {
             fixture.await("$label: 作り直した後の読み込み", 15_000) {
                 fixture.onActivity { activity -> activity.tabManager.currentTabData?.isInPageLoad == false }
             }
-            problems += settle(fixture, "$label（作り直した直後）", index, statusHidden, navigationHidden, urlExpected, bandPx = null)
+            problems += settle(fixture, row, "$label（作り直した直後）", index, statusHidden, navigationHidden, urlExpected, bandPx = null)
         }
 
         fixture.load(id, fixture.server.page(pageName(index)))
@@ -180,16 +180,17 @@ class ToolbarLayoutMatrixTest {
             "Math.round(d.getBoundingClientRect().height*window.devicePixelRatio*(window.visualViewport?window.visualViewport.scale:1))")
             .toDoubleOrNull()?.toInt() ?: 0
 
-        problems += settle(fixture, label, index, statusHidden, navigationHidden, urlExpected, bandPx)
+        problems += settle(fixture, row, label, index, statusHidden, navigationHidden, urlExpected, bandPx)
         return problems
     }
 
     /**
      * システムのバーが設定どおりになるのを待ち、性質が成り立つまで少し待ってから、最後の結果を返す。
      * [bandPx] が null なら、ページの先頭の帯は確かめない（帯を置いていないとき）。成り立たなければ画面を保存する。
+     * 成り立たないことが全部、登録済みの不具合に当たるときは、それ以上待たない（待っても変わらず、時間だけかかるため）。
      */
     private fun settle(
-        fixture: WebViewEngineNavigationFixture, label: String, index: Int,
+        fixture: WebViewEngineNavigationFixture, row: Row, label: String, index: Int,
         statusHidden: Boolean, navigationHidden: Boolean, urlExpected: Boolean, bandPx: Int?,
     ): List<String> {
         try {
@@ -210,10 +211,13 @@ class ToolbarLayoutMatrixTest {
         do {
             Thread.sleep(500)
             problems = inspect(fixture, label, urlExpected, bandPx)
-        } while (problems.isNotEmpty() && SystemClock.uptimeMillis() < deadline)
+        } while (problems.isNotEmpty() && !allKnown(row, problems) && SystemClock.uptimeMillis() < deadline)
         if (problems.isNotEmpty()) saveScreenshot(if (bandPx == null) "row-$index-recreated" else "row-$index")
         return problems
     }
+
+    private fun allKnown(row: Row, problems: List<String>) =
+        problems.all { message -> KNOWN_ISSUES.any { it.matches(row, message) } }
 
     /** 今の画面で、3つの性質を確かめる。 */
     private fun inspect(fixture: WebViewEngineNavigationFixture, label: String, urlExpected: Boolean, bandPx: Int?): List<String> {
