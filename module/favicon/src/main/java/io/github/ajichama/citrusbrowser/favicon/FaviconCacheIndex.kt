@@ -104,7 +104,8 @@ internal class FaviconCacheIndex(context: Context, dir: String) {
 
             fun getInstance(context: Context, name: String): MyOpenHelper {
                 if (mOpenHelper == null) {
-                    mOpenHelper = MyOpenHelper(context, name)
+                    // 共有の部品なので画面ではなくアプリの Context を持つ（#93）。
+                    mOpenHelper = MyOpenHelper(context.applicationContext, name)
                 }
                 return mOpenHelper!!
             }

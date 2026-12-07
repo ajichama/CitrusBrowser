@@ -29,6 +29,8 @@ TEST_GROUPS=(
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
   "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"
+  # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
+  "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
 )
 
 failed=0

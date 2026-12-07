@@ -44,6 +44,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 |---|---|---|
 | 起動、タブを開く・左右へ移る・閉じる・開き直す | 効く（計測 `BrowserTabSmokeTest`） | |
 | 起動し直した後のタブ（ナビゲートロック・ピン留めの色） | 効く（計測 `TabColorsAfterRestartTest`） | |
+| 画面の作り直し（ダークモードの切り替えなど）の後、前の画面がページごとメモリから解放されること | 効く（計測 `ActivityLeakAfterRecreateTest`、3回作り直した後に前の画面が残らない） | 作り直しの間のメモリの量は手元のエミュレーターで測る（#93） |
 | ページの読み込み・戻る・進む・再読み込み | 効く（計測 `WebViewEngineNavigationIntegrationTest`） | 実際のサイトは手元 |
 | タブごとの設定（画像・スクリプト・PC 版の表示・文字の大きさ）が、設定の画面から戻っても保たれる | 効く（計測 `PerTabSettingsAfterPreferencesTest`） | 起動し直した後は保たれない（#69 の要望） |
 | スピードダイヤル | 効く（画面のリンク、計測 `SpeedDialScreenLinkTest`）、値（並べ替え） | 長押しの操作は手元 |

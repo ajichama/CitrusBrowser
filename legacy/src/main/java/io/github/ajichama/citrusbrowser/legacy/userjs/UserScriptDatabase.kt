@@ -200,7 +200,8 @@ class UserScriptDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, 
 
         fun getInstance(context: Context): UserScriptDatabase {
             if (instance == null) {
-                instance = UserScriptDatabase(context)
+                // 共有の部品なので画面ではなくアプリの Context を持つ（#93）。
+                instance = UserScriptDatabase(context.applicationContext)
             }
             return instance!!
         }

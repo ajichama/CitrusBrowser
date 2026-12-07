@@ -396,7 +396,7 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |
