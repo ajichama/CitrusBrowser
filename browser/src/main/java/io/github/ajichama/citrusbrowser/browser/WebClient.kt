@@ -1124,8 +1124,8 @@ class WebClient(
                         if (!fromWebContent && BookmarkActivity::class.java.name == intent.component?.className) {
                             controller.startActivity(intent, BrowserController.REQUEST_BOOKMARK)
                         } else {
-                            val info = true
-                            if (info) {
+                            val canOpen = PageNavigationPolicy.allowsExternalIntent(fromWebContent, intent.data != null, intent.`package` != null)
+                            if (canOpen) {
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 try {
                                     activity.startActivity(intent)

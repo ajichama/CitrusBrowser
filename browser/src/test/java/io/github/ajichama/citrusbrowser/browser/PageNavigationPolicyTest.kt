@@ -58,6 +58,14 @@ class PageNavigationPolicyTest {
     }
 
     @Test
+    fun pageIntentsNeedATarget() {
+        assertTrue(PageNavigationPolicy.allowsExternalIntent(fromWebContent = true, hasData = true, hasPackage = false))
+        assertTrue(PageNavigationPolicy.allowsExternalIntent(fromWebContent = true, hasData = false, hasPackage = true))
+        assertFalse("データもアプリの指定も無い", PageNavigationPolicy.allowsExternalIntent(fromWebContent = true, hasData = false, hasPackage = false))
+        assertTrue("利用者が開いたものは今までどおり", PageNavigationPolicy.allowsExternalIntent(fromWebContent = false, hasData = false, hasPackage = false))
+    }
+
+    @Test
     fun fallbackUrlMustBeAWebPage() {
         listOf("https://example.com/app", "http://example.com/", " HTTPS://example.com/").forEach {
             assertTrue("代わりに開ける: $it", PageNavigationPolicy.isAllowedFallbackUrl(it))

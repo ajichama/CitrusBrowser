@@ -41,6 +41,13 @@ internal object PageNavigationPolicy {
     fun allowsInternalAction(action: String, fromWebContent: Boolean): Boolean =
         !fromWebContent || action.lowercase(Locale.ENGLISH) in ACTIONS_ALLOWED_FROM_PAGES
 
+    /**
+     * intent: をほかのアプリへ渡してよいか。ページからの intent: は、開く先のデータ（URL）かアプリの指定を持つものだけを渡す。
+     * どちらも無いと、データの無い移動を受け付ける端末の画面が無差別に候補になり、アプリを選ぶ画面などが出るため。
+     */
+    fun allowsExternalIntent(fromWebContent: Boolean, hasData: Boolean, hasPackage: Boolean): Boolean =
+        !fromWebContent || hasData || hasPackage
+
     /** intent: の browser_fallback_url として読み込んでよいか。ページへの移動（http・https）だけを許す。 */
     fun isAllowedFallbackUrl(url: String?): Boolean {
         val scheme = url?.trim()?.substringBefore(':', "")?.lowercase(Locale.ENGLISH) ?: return false

@@ -44,10 +44,11 @@ class PageInitiatedNavigationTest {
         val debug = DebugActivity::class.java.name
         val cases = linkedMapOf(
             "intent: で画面を指定" to "intent:#Intent;component=$pkg/$debug;end",
-            "intent: で画面を指定（選び直しの指定）" to "intent:#Intent;action=android.intent.action.MAIN;SEL;component=$pkg/$debug;end",
+            // action は、ほかのアプリが受け取らない名前にする（MAIN などにすると、リンクから開ける端末の画面が開く）。
+            "intent: で画面を指定（選び直しの指定）" to "intent:#Intent;action=$NO_RECEIVER;SEL;component=$pkg/$debug;end",
             "citrus:debug" to "citrus:debug",
             "citrus:settings" to "citrus:settings",
-            "開けない intent: の代わりの URL に citrus:" to "intent:#Intent;action=io.github.ajichama.citrusbrowser.test.NONE;S.browser_fallback_url=citrus%3Adebug;end",
+            "開けない intent: の代わりの URL に citrus:" to "intent:#Intent;action=$NO_RECEIVER;S.browser_fallback_url=citrus%3Adebug;end",
         )
         // すべての場合を確かめてから判定する（どの移動で開いたかを一度に分かるように）。
         val opened = cases.mapNotNull { (label, target) ->
@@ -59,7 +60,7 @@ class PageInitiatedNavigationTest {
         // 利用者が自分で開いたときは、今までどおり開く（上の確認が、検出の失敗で通っていないことも確かめる）。
         // 戻るキーは、開いた画面が入力を受け取れるようになる前に押すとブラウザに届くので、画面を直接閉じる。
         fixture.onActivity { it.loadUrl(fixture.tab(id), "citrus:debug", false) }
-        fixture.await("利用者が開いたデバッグの画面が前面") {
+        fixture.await("利用者が開いたデバッグの画面が前面", SCREEN_TIMEOUT_MS) {
             fixture.ui { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it is DebugActivity } }
         }
         assertEquals(listOf("DebugActivity"), openedScreens(fixture))
@@ -76,7 +77,7 @@ class PageInitiatedNavigationTest {
     }
 
     private fun awaitBrowserResumed(fixture: WebViewEngineNavigationFixture) {
-        fixture.await("ブラウザが前面に戻る") {
+        fixture.await("ブラウザが前面に戻る", SCREEN_TIMEOUT_MS) {
             fixture.ui { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it is BrowserActivity } }
         }
     }
@@ -92,6 +93,10 @@ class PageInitiatedNavigationTest {
 
     private companion object {
         const val SETTLE_MS = 3_000L
+        const val NO_RECEIVER = "io.github.ajichama.citrusbrowser.test.NONE"
+
+        /** 画面の切り替えの待ち。CI のエミュレーターは数倍遅いことがあるので長めにとる。 */
+        const val SCREEN_TIMEOUT_MS = 30_000L
         val LIVE_STAGES = listOf(Stage.PRE_ON_CREATE, Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)
     }
 }
