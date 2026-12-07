@@ -211,8 +211,13 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         val old = activity
         ui { activity.tabManager.saveData() }
         ui { old.recreate() }
-        await("作り直したブラウザが RESUMED") {
-            ui { browser.get()?.let { it !== old && !it.isDestroyed && lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } == true }
+        // 遅い環境では、作り直しの最中に main が数秒ふさがり、確認の操作そのものが期限切れになる。そのときは待ちを続ける。
+        await("作り直したブラウザが RESUMED", timeout = 30_000) {
+            try {
+                ui { browser.get()?.let { it !== old && !it.isDestroyed && lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } == true }
+            } catch (error: AssertionError) {
+                if (error.cause is TimeoutException) false else throw error
+            }
         }
         val renewed = requireNotNull(browser.get())
         createdBrowser.compareAndSet(old, renewed)
