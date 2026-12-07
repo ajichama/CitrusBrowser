@@ -58,9 +58,9 @@ for group in "${TEST_GROUPS[@]}"; do
 done
 
 # ツールバーの設定の組み合わせの試験。画面を何度も作り直してメモリを使うので、
-# 端末の状態（切り欠きの有無×ナビゲーションの種類、0〜3）ごとに別のプロセスで動かす。
-for device in 0 1 2 3; do
-  run_group "ツールバーの設定の組み合わせ（端末の状態 $device）" "$RUNNER" -e class "$PKG.ToolbarLayoutMatrixTest" -e matrixDevice "$device"
+# 端末の状態（切り欠きの有無×ナビゲーションの種類）と画面の向きの組（0〜7）ごとに、別のプロセスで動かす。
+for part in 0 1 2 3 4 5 6 7; do
+  run_group "ツールバーの設定の組み合わせ（組 $part）" "$RUNNER" -e class "$PKG.ToolbarLayoutMatrixTest" -e matrixPart "$part"
 done
 
 # 広告ブロックのモジュールの計測テスト。モジュールだけのテストの APK で、そのモジュールのテストを全部動かす。

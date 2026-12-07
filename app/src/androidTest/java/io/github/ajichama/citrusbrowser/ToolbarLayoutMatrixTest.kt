@@ -85,9 +85,9 @@ class ToolbarLayoutMatrixTest {
             Dimension.NAVIGATION to if (navigationAvailable) 2 else 1,
         )
         val rows = pairwise(sizes)
-        // 引数 matrixDevice（切り欠き×2＋ナビ。0〜3）を渡すと、その端末の状態の組み合わせだけを動かす。
-        // 画面を何度も作り直すのでメモリを使う。CI では端末の状態ごとに別のプロセスで動かす（無ければ全部）。
-        val onlyDevice = InstrumentationRegistry.getArguments().getString("matrixDevice")?.toInt()
+        // 引数 matrixPart（(切り欠き×2＋ナビ)×2＋向き。0〜7）を渡すと、その端末の状態と向きの組み合わせだけを動かす。
+        // 画面を何度も作り直すのでメモリを使う。CI では別々のプロセスで動かす（引数が無ければ全部）。
+        val part = InstrumentationRegistry.getArguments().getString("matrixPart")?.toInt()
         val failures = mutableListOf<String>()
         val known = mutableListOf<String>()
         var checked = 0
@@ -95,14 +95,15 @@ class ToolbarLayoutMatrixTest {
         try {
             // 端末の状態（切り欠き・ナビゲーション）を変えると画面が作り直されることがあるので、その組ごとにブラウザを開き直す。
             rows.groupBy { it[Dimension.CUTOUT] to it[Dimension.NAVIGATION] }
-                .filterKeys { onlyDevice == null || it.first * 2 + it.second == onlyDevice }
+                .filterKeys { part == null || it.first * 2 + it.second == part / 2 }
                 .forEach { (device, group) ->
                     setCutout(device.first == 1)
                     if (navigationAvailable) setNavigation(NAVIGATION_OVERLAYS[device.second])
                     withEngineNavigationFixture { fixture ->
                         val id = fixture.newTab()
                         var placed: List<Int>? = null
-                        group.sortedWith(compareBy({ it[Dimension.ORIENTATION] }, { it.placement.joinToString() }))
+                        group.filter { part == null || it[Dimension.ORIENTATION] == part % 2 }
+                            .sortedWith(compareBy({ it[Dimension.ORIENTATION] }, { it.placement.joinToString() }))
                             .forEach { row ->
                                 checked++
                                 checkRow(fixture, id, row, rows.indexOf(row), placed).forEach { message ->
