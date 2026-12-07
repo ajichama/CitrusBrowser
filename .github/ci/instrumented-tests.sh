@@ -31,6 +31,7 @@ TEST_GROUPS=(
   "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
+  "広告ブロックの除外ページ:AllowedPageElementHideTest"
 )
 
 failed=0

@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 36 | 21% |
+| 設定の項目（値を持つもの） | 172 | 37 | 22% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 35 | 31% |
 | 画面 | 45 | 9 | 20% |
@@ -255,13 +255,13 @@
 | 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
-| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockSettingsRoutingTest`、`ToolbarLayoutMatrixTest` |
+| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
 | 広告ブロック設定 | ブロックリスト | 入口 | `black_list` | — |
 | 広告ブロック設定 | 許可リスト | 入口 | `white_list` | — |
 | 広告ブロック設定 | 信頼するページ | 入口 | `white_page_list` | — |
 | 広告ブロック設定 | No Coin | 設定 | `mining_protect` | — |
-| 広告ブロック設定 | 広告の要素を非表示にする | 設定 | `abpUseElementHide` | — |
+| 広告ブロック設定 | 広告の要素を非表示にする | 設定 | `abpUseElementHide` | `AllowedPageElementHideTest` |
 | 広告ブロック設定 | Wi-Fi接続時のみフィルタを更新 | 設定 | `abpUpdateWifiOnly` | — |
 
 ## 操作（113）

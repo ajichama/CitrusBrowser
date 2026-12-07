@@ -104,11 +104,12 @@ internal class HttpSubscriptionFixture(
     }
 }
 
-internal suspend fun withHttpSubscription(test: suspend (HttpSubscriptionFixture) -> Unit) {
+/** [extraRules] は購読の末尾に足す規則（既定は足さない）。 */
+internal suspend fun withHttpSubscription(extraRules: String = "", test: suspend (HttpSubscriptionFixture) -> Unit) {
     val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     assertTrue(context is CitrusBrowserApplication)
     val dao = (context as CitrusBrowserApplication).abpDatabase.abpDao()
-    val server = LoopbackFilterServer()
+    val server = LoopbackFilterServer(extraRules)
     var fixture: HttpSubscriptionFixture? = null
     var row: AbpEntity? = null
     var failure: Throwable? = null
@@ -142,7 +143,8 @@ internal suspend fun withHttpSubscription(test: suspend (HttpSubscriptionFixture
 }
 
 /** Socketと受信行・要求数・終了待ちを制限した、テスト専用HTTP/1.1サーバー。 */
-internal class LoopbackFilterServer : AutoCloseable {
+/** [extraRules] は購読の末尾に足す規則。[pageUrl] は、同じホストで要素を1つ置いたページ（規則がページに効くかを確かめる）。 */
+internal class LoopbackFilterServer(private val extraRules: String = "") : AutoCloseable {
     data class Exchange(val path: String, val headers: Map<String, String>, val status: Int)
     private val token = UUID.randomUUID().toString()
     val host = "http-fixture-$token.invalid"
@@ -152,6 +154,8 @@ internal class LoopbackFilterServer : AutoCloseable {
     private val path = "/filters/$token.txt"
     private val socket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1")).apply { soTimeout = 500 }
     val url = "http://127.0.0.1:${socket.localPort}$path"
+    private val pagePath = "/pages/$token.html"
+    val pageUrl = "http://127.0.0.1:${socket.localPort}$pagePath"
     val exchanges = CopyOnWriteArrayList<Exchange>()
     @Volatile var unavailable = false
     private val stopped = AtomicBoolean(false)
@@ -181,17 +185,24 @@ internal class LoopbackFilterServer : AutoCloseable {
                             headers[header.substringBefore(':').lowercase(Locale.ROOT)] = header.substringAfter(':').trim()
                         }
                         if (exchanges.size >= 32) throw IOException("テストの HTTP 要求数が上限を超えました。")
+                        val isPage = parts[1] == pagePath
                         val status = when {
+                            isPage -> 200
                             parts[1] != path -> 404
                             unavailable -> 503
                             headers["if-modified-since"] == modified -> 304
                             else -> 200
                         }
-                        val body = if (status == 200) {
-                            "[Adblock Plus 2.0]\n! Title: $title\n! Version: $version\n! Expires: 1 day\n||$host^\n$host##.citrus-http\n".toByteArray(Charsets.UTF_8)
-                        } else ByteArray(0)
+                        val body = when {
+                            status != 200 -> ByteArray(0)
+                            isPage -> PAGE_HTML.toByteArray(Charsets.UTF_8)
+                            else -> "[Adblock Plus 2.0]\n! Title: $title\n! Version: $version\n! Expires: 1 day\n||$host^\n$host##.citrus-http\n$extraRules".toByteArray(Charsets.UTF_8)
+                        }
+                        val type = if (isPage) "text/html" else "text/plain"
+                        // ページは読み込むたびに要求が届くよう、キャッシュさせない。
+                        val freshness = if (isPage) "Cache-Control: no-store" else "Last-Modified: $modified"
                         val reason = when (status) { 200 -> "OK"; 304 -> "Not Modified"; 503 -> "Service Unavailable"; else -> "Not Found" }
-                        val response = "HTTP/1.1 $status $reason\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${body.size}\r\nLast-Modified: $modified\r\nConnection: close\r\n\r\n"
+                        val response = "HTTP/1.1 $status $reason\r\nContent-Type: $type; charset=utf-8\r\nContent-Length: ${body.size}\r\n$freshness\r\nConnection: close\r\n\r\n"
                         connection.getOutputStream().apply { write(response.toByteArray(Charsets.US_ASCII)); write(body); flush() }
                         exchanges += Exchange(parts[1], headers, status)
                     }
@@ -213,6 +224,9 @@ internal class LoopbackFilterServer : AutoCloseable {
         throw IOException("HTTP 行が長すぎます。")
     }
 
+    /** [pageUrl] への要求の数。 */
+    fun pageRequests(): Int = exchanges.count { it.path == pagePath }
+
     fun assertHealthy() { failure.get()?.let { throw AssertionError("端末内 HTTP サーバーが失敗しました。", it) } }
 
     override fun close() {
@@ -224,5 +238,11 @@ internal class LoopbackFilterServer : AutoCloseable {
         }
         assertFalse("HTTP サーバーが終了しません。", thread.isAlive)
         assertHealthy()
+    }
+
+    companion object {
+        /** 要素の非表示の規則（.citrus-hide）に当たる要素を1つ置いたページ。 */
+        const val PAGE_HTML = "<!doctype html><html><head><title>citrus-hide</title></head>" +
+            "<body><div id=\"target\" class=\"citrus-hide\">target</div></body></html>"
     }
 }
