@@ -92,6 +92,10 @@ class ToolbarLayoutMatrixTest {
         val known = mutableListOf<String>()
         var checked = 0
         val saved = Saved()
+        // 画面を作るたびに広告ブロックのフィルタの読み込みと更新が始まり、入れた直後の端末では、作り直しを重ねると
+        // メモリが積み上がって落ちる（CI で確認。アプリ側の問題として別に調べる）。この試験はツールバーの配置を見るので、
+        // 試験の間だけ広告ブロックを止める（保存はしない）。
+        AppPrefs.ad_block.set(false)
         try {
             // 端末の状態（切り欠き・ナビゲーション）を変えると画面が作り直されることがあるので、その組ごとにブラウザを開き直す。
             rows.groupBy { it[Dimension.CUTOUT] to it[Dimension.NAVIGATION] }
@@ -397,6 +401,7 @@ class ToolbarLayoutMatrixTest {
     /** 変えた設定の元の値（保存はしていないので、プロセスの中の値を戻すだけ）。 */
     private class Saved {
         private val fullscreen = AppPrefs.fullscreen.get()
+        private val adBlock = AppPrefs.ad_block.get()
         private val hideMode = AppPrefs.fullscreen_hide_mode.get()
         private val toolbars = listOf(AppPrefs.toolbar_tab, AppPrefs.toolbar_url, AppPrefs.toolbar_progress, AppPrefs.toolbar_custom1)
             .map { container ->
@@ -407,6 +412,7 @@ class ToolbarLayoutMatrixTest {
             }
 
         fun restore() {
+            AppPrefs.ad_block.set(adBlock)
             AppPrefs.fullscreen.set(fullscreen)
             AppPrefs.fullscreen_hide_mode.set(hideMode)
             toolbars.forEach { (container, values) ->
