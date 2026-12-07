@@ -33,15 +33,15 @@ TEST_GROUPS=(
 
 failed=0
 index=0
-for group in "${TEST_GROUPS[@]}"; do
+
+# 1つの組を動かし、出力の「OK (n tests)」で判定する。引数は、組の名前、ランナー、am instrument に渡す追加の引数。
+run_group() {
+  local name=$1 runner=$2
+  shift 2
   index=$((index + 1))
-  name=${group%%:*}
-  IFS=, read -ra names <<< "${group#*:}"
-  classes=$(printf "$PKG.%s," "${names[@]}")
-  classes=${classes%,}
-  log="$OUT/group-$index.txt"
+  local log="$OUT/group-$index.txt"
   echo "::group::$name"
-  adb shell am instrument -w -e class "$classes" "$RUNNER" 2>&1 | tee "$log"
+  adb shell am instrument -w "$@" "$runner" 2>&1 | tee "$log"
   echo "::endgroup::"
   if grep -q '^OK (' "$log" && ! grep -q 'FAILURES!!!' "$log"; then
     echo "通過: $name ($(grep '^OK (' "$log"))"
@@ -49,10 +49,28 @@ for group in "${TEST_GROUPS[@]}"; do
     echo "::error::計測テストの失敗: $name"
     failed=1
   fi
+}
+
+for group in "${TEST_GROUPS[@]}"; do
+  IFS=, read -ra names <<< "${group#*:}"
+  classes=$(printf "$PKG.%s," "${names[@]}")
+  run_group "${group%%:*}" "$RUNNER" -e class "${classes%,}"
 done
 
+# ツールバーの設定の組み合わせの試験。画面を何度も作り直してメモリを使うので、
+# 端末の状態（切り欠きの有無×ナビゲーションの種類）と画面の向きの組（0〜7）ごとに、別のプロセスで動かす。
+for part in 0 1 2 3 4 5 6 7; do
+  run_group "ツールバーの設定の組み合わせ（組 $part）" "$RUNNER" -e class "$PKG.ToolbarLayoutMatrixTest" -e matrixPart "$part"
+done
+
+# 広告ブロックのモジュールの計測テスト。モジュールだけのテストの APK で、そのモジュールのテストを全部動かす。
+adb install -r module/adblock/build/outputs/apk/androidTest/debug/adblock-debug-androidTest.apk
+run_group "広告ブロック（モジュール）" "$PKG.adblock.test/androidx.test.runner.AndroidJUnitRunner"
+
 # 失敗したときの調べ物のために、端末のログを残す。
+# 組み合わせの試験が残した、成り立たなかった組み合わせの画面も取り出す。
 if [ "$failed" -ne 0 ]; then
   adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  adb pull "/sdcard/Android/data/$PKG.debug/files/toolbar-matrix" "$OUT/" > /dev/null 2>&1 || true
 fi
 exit "$failed"
