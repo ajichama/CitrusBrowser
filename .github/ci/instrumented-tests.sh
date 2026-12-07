@@ -29,7 +29,6 @@ TEST_GROUPS=(
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
   "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"
-  "ツールバーの設定の組み合わせ:ToolbarLayoutMatrixTest"
 )
 
 failed=0
@@ -56,6 +55,12 @@ for group in "${TEST_GROUPS[@]}"; do
   IFS=, read -ra names <<< "${group#*:}"
   classes=$(printf "$PKG.%s," "${names[@]}")
   run_group "${group%%:*}" "$RUNNER" -e class "${classes%,}"
+done
+
+# ツールバーの設定の組み合わせの試験。画面を何度も作り直してメモリを使うので、
+# 端末の状態（切り欠きの有無×ナビゲーションの種類、0〜3）ごとに別のプロセスで動かす。
+for device in 0 1 2 3; do
+  run_group "ツールバーの設定の組み合わせ（端末の状態 $device）" "$RUNNER" -e class "$PKG.ToolbarLayoutMatrixTest" -e matrixDevice "$device"
 done
 
 # 広告ブロックのモジュールの計測テスト。モジュールだけのテストの APK で、そのモジュールのテストを全部動かす。

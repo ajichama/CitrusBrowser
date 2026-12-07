@@ -85,32 +85,39 @@ class ToolbarLayoutMatrixTest {
             Dimension.NAVIGATION to if (navigationAvailable) 2 else 1,
         )
         val rows = pairwise(sizes)
+        // 引数 matrixDevice（切り欠き×2＋ナビ。0〜3）を渡すと、その端末の状態の組み合わせだけを動かす。
+        // 画面を何度も作り直すのでメモリを使う。CI では端末の状態ごとに別のプロセスで動かす（無ければ全部）。
+        val onlyDevice = InstrumentationRegistry.getArguments().getString("matrixDevice")?.toInt()
         val failures = mutableListOf<String>()
         val known = mutableListOf<String>()
+        var checked = 0
         val saved = Saved()
         try {
             // 端末の状態（切り欠き・ナビゲーション）を変えると画面が作り直されることがあるので、その組ごとにブラウザを開き直す。
-            rows.groupBy { it[Dimension.CUTOUT] to it[Dimension.NAVIGATION] }.forEach { (device, group) ->
-                setCutout(device.first == 1)
-                if (navigationAvailable) setNavigation(NAVIGATION_OVERLAYS[device.second])
-                withEngineNavigationFixture { fixture ->
-                    val id = fixture.newTab()
-                    var placed: List<Int>? = null
-                    group.sortedWith(compareBy({ it[Dimension.ORIENTATION] }, { it.placement.joinToString() }))
-                        .forEach { row ->
-                            checkRow(fixture, id, row, rows.indexOf(row), placed).forEach { message ->
-                                val issue = KNOWN_ISSUES.firstOrNull { it.matches(row, message) }
-                                if (issue == null) failures += message else known += "（#${issue.number}）$message"
+            rows.groupBy { it[Dimension.CUTOUT] to it[Dimension.NAVIGATION] }
+                .filterKeys { onlyDevice == null || it.first * 2 + it.second == onlyDevice }
+                .forEach { (device, group) ->
+                    setCutout(device.first == 1)
+                    if (navigationAvailable) setNavigation(NAVIGATION_OVERLAYS[device.second])
+                    withEngineNavigationFixture { fixture ->
+                        val id = fixture.newTab()
+                        var placed: List<Int>? = null
+                        group.sortedWith(compareBy({ it[Dimension.ORIENTATION] }, { it.placement.joinToString() }))
+                            .forEach { row ->
+                                checked++
+                                checkRow(fixture, id, row, rows.indexOf(row), placed).forEach { message ->
+                                    val issue = KNOWN_ISSUES.firstOrNull { it.matches(row, message) }
+                                    if (issue == null) failures += message else known += "（#${issue.number}）$message"
+                                }
+                                placed = row.placement
                             }
-                            placed = row.placement
-                        }
-                    // 位置を元に戻して作り直し、後のテストに今の配置を残さない。
-                    saved.restore()
-                    setRotation(portrait = true)
-                    fixture.recreate()
-                    fixture.reapplyPreferences()
+                        // 位置を元に戻して作り直し、後のテストに今の配置を残さない。
+                        saved.restore()
+                        setRotation(portrait = true)
+                        fixture.recreate()
+                        fixture.reapplyPreferences()
+                    }
                 }
-            }
         } finally {
             saved.restore()
             restoreRotation(initialRotation)
@@ -119,9 +126,9 @@ class ToolbarLayoutMatrixTest {
         }
         // 登録済みの不具合は、落とさずにログへ残す（直ったかどうかの手がかり）。
         known.forEach { Log.w(TAG, "登録済みの不具合: $it") }
-        Log.i(TAG, "${rows.size} 通りを確かめた。新しい失敗 ${failures.size} 件、登録済みの不具合 ${known.size} 件")
+        Log.i(TAG, "全 ${rows.size} 通りのうち $checked 通りを確かめた。新しい失敗 ${failures.size} 件、登録済みの不具合 ${known.size} 件")
         if (failures.isNotEmpty()) {
-            fail("${rows.size} 通りの組み合わせのうち、次の条件が成り立ちませんでした（${failures.size} 件。登録済みの不具合の ${known.size} 件は除く）:\n" +
+            fail("確かめた $checked 通り（全 ${rows.size} 通り）の組み合わせのうち、次の条件が成り立ちませんでした（${failures.size} 件。登録済みの不具合の ${known.size} 件は除く）:\n" +
                 failures.joinToString("\n"))
         }
     }
