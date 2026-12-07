@@ -29,6 +29,7 @@ TEST_GROUPS=(
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
   "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"
+  "ツールバーの設定の組み合わせ:ToolbarLayoutMatrixTest"
 )
 
 failed=0
@@ -52,7 +53,9 @@ for group in "${TEST_GROUPS[@]}"; do
 done
 
 # 失敗したときの調べ物のために、端末のログを残す。
+# 組み合わせの試験が残した、成り立たなかった組み合わせの画面も取り出す。
 if [ "$failed" -ne 0 ]; then
   adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  adb pull "/sdcard/Android/data/$PKG.debug/files/toolbar-matrix" "$OUT/" > /dev/null 2>&1 || true
 fi
 exit "$failed"
