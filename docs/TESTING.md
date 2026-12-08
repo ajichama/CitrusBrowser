@@ -46,6 +46,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | 起動、タブを開く・左右へ移る・閉じる・開き直す | 効く（計測 `BrowserTabSmokeTest`） | |
 | 起動し直した後のタブ（ナビゲートロック・ピン留めの色） | 効く（計測 `TabColorsAfterRestartTest`） | |
 | 画面の作り直し（ダークモードの切り替えなど）の後、前の画面がページごとメモリから解放されること | 効く（計測 `ActivityLeakAfterRecreateTest`、3回作り直した後に前の画面が残らない） | 作り直しの間のメモリの量はエミュレーターで手動で測る（#93） |
+| 広告ブロックを止めているときに、ブラウザの画面から除外ページを足しても、作り直しの後に前の画面が解放されること | 効く（計測 `AdBlockListDialogLeakTest`） | |
 | ページの読み込み・戻る・進む・再読み込み | 効く（計測 `WebViewEngineNavigationIntegrationTest`） | 実際のサイトは手動 |
 | ページの中からの移動（リンク・スクリプト）で、アプリの画面（設定・デバッグなど）が開かないこと。利用者が URL 欄などから開いた内部の URL は開くこと | 効く（計測 `PageInitiatedNavigationTest`）、値（単体 `PageNavigationPolicyTest`） | ほかのアプリを開く intent: のリンクは手動 |
 | タブごとの設定（画像・スクリプト・PC 版の表示・文字の大きさ）が、設定の画面から戻っても保たれる | 効く（計測 `PerTabSettingsAfterPreferencesTest`） | 起動し直した後は保たれない（#69 の要望） |

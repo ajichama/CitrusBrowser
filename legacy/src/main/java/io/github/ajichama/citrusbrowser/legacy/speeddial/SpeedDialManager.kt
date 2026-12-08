@@ -328,12 +328,10 @@ class SpeedDialManager(val context: Context) {
         companion object {
             private var instance: MyOpenHelper? = null
 
-            operator fun invoke(context: Context): MyOpenHelper {
-                if (instance == null) {
-                    instance = MyOpenHelper(context)
-                }
-                return instance!!
-            }
+            // プロセスで共有するので、画面の Context を渡されても画面を持ち続けないよう、アプリの Context で作る。
+            @Synchronized
+            operator fun invoke(context: Context): MyOpenHelper =
+                instance ?: MyOpenHelper(context.applicationContext).also { instance = it }
 
             internal fun getInstance() = instance
         }

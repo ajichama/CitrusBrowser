@@ -58,7 +58,7 @@ class AddAdBlockDialog : DialogFragment() {
             setTitle(arguments.getInt(ARG_TITLE))
             setView(editText)
             setPositiveButton(android.R.string.ok) { _, _ ->
-                val provider = AdBlockManager.getProvider(activity, arguments.getInt(ARG_TYPE))
+                val provider = AdBlockManager.getProvider(activity.applicationContext, arguments.getInt(ARG_TYPE))
                 provider.update(AdBlock(editText.text.toString()))
                 listener!!.onAdBlockListUpdate()
             }

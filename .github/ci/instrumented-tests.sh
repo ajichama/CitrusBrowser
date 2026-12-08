@@ -32,6 +32,8 @@ TEST_GROUPS=(
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
   "広告ブロックの除外ページ:AllowedPageElementHideTest"
+  # 共有の DB の部品を最初に作る操作を確かめるので、ほかのテストが先に作らないよう単独で動かす。
+  "除外ページの追加でのメモリ:AdBlockListDialogLeakTest"
 )
 
 failed=0
