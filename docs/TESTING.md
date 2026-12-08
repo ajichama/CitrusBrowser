@@ -20,7 +20,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 <!-- 集計の始まり（feature-inventory.mjs が書く） -->
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 36 | 21% |
+| 設定の項目（値を持つもの） | 172 | 37 | 22% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 35 | 31% |
 | 画面 | 45 | 9 | 20% |
@@ -83,6 +83,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 |---|---|---|
 | フィルタの読み取りと照合（通信の遮断・条件・例外・URL の書き換え） | 値（単体、約150件） | |
 | 要素の非表示・scriptlet・代替資源が、実際の WebView で効く | 効く（計測 `CosmeticFilteringWebViewTest`・`ScriptletWebViewTest`・`SurrogateWebViewTest`） | |
+| 除外したページでは、要素の非表示を当てないこと（除外していないページでは隠れること） | 効く（計測 `AllowedPageElementHideTest`） | |
 | ページ全体を遮断したときに代わりに出すページ（遮断した URL とフィルタを文字として表示） | 値（単体 `BlockedPageHtmlTest`） | |
 | 購読の既定のリストと、更新の処理 | 効く（計測 `AbpDefaultSubscriptionsIntegrationTest`・`AbpUpdateWorkerTest`）、値（単体） | |
 | 実際のサイトでの効き目 | | 手動 |

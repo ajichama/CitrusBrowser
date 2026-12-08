@@ -639,6 +639,8 @@ class WebClient(
         }
 
         private fun applyCosmeticFiltering(web: CustomWebView, url: String) {
+            // 除外したページでは、通信の遮断・scriptlet と同じく要素の非表示も当てない（#103）。
+            if (!web.isBlock) return
             adBlockController?.loadScript(Uri.parse(url))?.let {
                 web.evaluateJavascript(it, null)
             }
