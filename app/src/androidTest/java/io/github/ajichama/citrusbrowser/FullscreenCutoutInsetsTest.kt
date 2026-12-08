@@ -119,7 +119,12 @@ class FullscreenCutoutInsetsTest {
             }
         } finally {
             saved.restore()
-            if (enabledOverlay) shell("cmd overlay disable $CUTOUT_OVERLAY")
+            if (enabledOverlay) {
+                shell("cmd overlay disable $CUTOUT_OVERLAY")
+                // 外した反映（アプリの資源の更新と画面の作り直し）は遅れて届く。届く前に終わると、
+                // 次に動くテストの最中に画面が作り直されるので、有効にしたときと同じく待ってから終える。
+                Thread.sleep(3_000)
+            }
         }
     }
 
