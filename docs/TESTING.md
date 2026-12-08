@@ -50,6 +50,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | ページの読み込み・戻る・進む・再読み込み | 効く（計測 `WebViewEngineNavigationIntegrationTest`） | 実際のサイトは手動 |
 | ページの中からの移動（リンク・スクリプト）で、アプリの画面（設定・デバッグなど）が開かないこと。利用者が URL 欄などから開いた内部の URL は開くこと | 効く（計測 `PageInitiatedNavigationTest`）、値（単体 `PageNavigationPolicyTest`） | ほかのアプリを開く intent: のリンクは手動 |
 | タブごとの設定（画像・スクリプト・PC 版の表示・文字の大きさ）が、設定の画面から戻っても保たれる | 効く（計測 `PerTabSettingsAfterPreferencesTest`） | 起動し直した後は保たれない（#69 の要望） |
+| プライベートタブで開いたサイトのアイコン（ファビコン・スピードダイヤルのアイコン）を取りに行かず保存しないこと、カメラ・マイクの許可を保存せず毎回聞くこと | 効く（計測 `PrivateTabTracesTest`） | 対応するアプリで開かないことと、実際のカメラの許可の画面は手動 |
 | スピードダイヤル | 効く（画面のリンク、計測 `SpeedDialScreenLinkTest`）、値（並べ替え） | 長押しの操作は手動 |
 | スクリーンショットの「ページ全体を撮る」 | 効く（計測 `ScreenshotSettingTest`） | |
 | 版を上げたときのデータの引き継ぎ | | 未確認（#23 の残り） |
