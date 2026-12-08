@@ -1,5 +1,5 @@
-# Pull Request ごとに、debug 版のビルドと単体テストと Lint、エミュレーターでの計測テストを動かす。
-# main への Push では、ビルドと単体テストと Lint だけを動かす。
+# Pull Request ごとに、debug 版のビルドと単体テストと Lint、配布する版（署名なし）のビルドと OSS の通知の検査、
+# エミュレーターでの計測テストを動かす。main への Push では、計測テストのほかを動かす。
 # 公開のリポジトリにあるものだけで組み、署名の鍵などの秘密の値は使わない。
 name: CI
 
@@ -34,6 +34,11 @@ jobs:
       - name: 機能の一覧
         run: node .github/ci/feature-inventory.mjs --check
 
+      # 本体の計測テストのクラスが、どれも計測テストの組（.github/ci/instrumented-tests.sh）に入っているか。
+      # 組に入れ忘れたテストは CI で動かないので、エミュレーターを待たずにここで止める。
+      - name: 計測テストの組
+        run: node .github/ci/instrumented-groups-check.mjs
+
       # Gradle Wrapper の JAR を公式のチェックサムと照合し、Gradle のキャッシュを使う。
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
@@ -59,6 +64,27 @@ jobs:
             **/build/test-results/
             **/build/reports/lint-results-debug.*
           retention-days: 7
+
+  release:
+    name: 配布する版のビルドと OSS の通知
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # 配布する版は、debug 版と違ってコードの縮小（R8）を通すので、縮小で消えたクラスなどで壊れていないかを確かめる。
+      # 署名の鍵は使わず、署名なしで作る。あわせて、本体とプレビューの OSS の通知が依存と合っているかを確かめる。
+      - name: 配布する版のビルドと OSS の通知の検査
+        run: >
+          bash ./gradlew :app:assembleRelease checkOssNotices --stacktrace
+          -Pkotlin.project.persistent.dir=${{ runner.temp }}/kotlin
 
   instrumented:
     name: 計測テスト（エミュレーター API 37）
