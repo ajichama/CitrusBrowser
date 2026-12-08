@@ -68,6 +68,11 @@ open class CustomWebChromeClient : WebChromeClient() {
     override fun onJsPrompt(view: WebView, url: String, message: String, defaultValue: String, result: JsPromptResult): Boolean =
             view is CustomWebView && onJsPrompt(view as CustomWebView, url, message, defaultValue, result)
 
+    /** ページがカメラ・マイクなどを求めたとき。どのタブからの要求かを見分けるときはこちらを使う（既定は WebView を見ない方へ渡す）。 */
+    open fun onPermissionRequest(web: CustomWebView, request: PermissionRequest) {
+        onPermissionRequest(request)
+    }
+
     open fun onProgressChanged(web: CustomWebView, newProgress: Int) {}
 
     override fun onProgressChanged(view: WebView, newProgress: Int) {

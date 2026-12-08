@@ -460,8 +460,8 @@ class WebClient(
         private fun openInDefaultApp(web: CustomWebView, uri: Uri): Boolean {
             // Android 12 以降は、検証済みのドメイン（App Links）だけが既定のアプリになる。11 以前は対象外にする。
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !AppPrefs.open_app_links.get()) return false
-            // プライベートモードでは、閲覧先を外部のアプリへ渡さない。
-            if (controller.isPrivateMode || AppPrefs.private_mode.get()) return false
+            // プライベートモードとプライベートタブでは、閲覧先を外部のアプリへ渡さない。
+            if (web.isPrivate || controller.isPrivateMode || AppPrefs.private_mode.get()) return false
             val scheme = uri.scheme?.lowercase(Locale.ENGLISH)
             if (scheme != "http" && scheme != "https") return false
             val url = uri.toString()
@@ -600,7 +600,8 @@ class WebClient(
             if (AppPrefs.save_tabs_for_crash.get())
                 controller.tabManager.saveData()
 
-            if (speedDialManager.isNeedUpdate(data.originalUrl)) {
+            // プライベートタブでは、スピードダイヤルのアイコンを取りに行かない（通常のタブの Cookie を使い、痕跡も残るため）。
+            if (!web.isPrivate && speedDialManager.isNeedUpdate(data.originalUrl)) {
                 web.evaluateJavascript(Scripts.GET_ICON_URL) {
                     val iconUrl = if (it.startsWith('"') && it.endsWith('"')) it.substring(1, it.length - 1) else it
 
@@ -934,7 +935,8 @@ class WebClient(
         override fun onReceivedIcon(web: CustomWebView, icon: Bitmap) {
             val data = controller.getTabOrNull(web) ?: return
 
-            faviconManager.updateAsync(data.originalUrl, icon)
+            // プライベートタブのファビコンは、タブの表示にだけ使い、保存しない。
+            if (!web.isPrivate) faviconManager.updateAsync(data.originalUrl, icon)
 
             data.onReceivedIcon(icon)
         }
@@ -1095,9 +1097,9 @@ class WebClient(
             }
         }
 
-        override fun onPermissionRequest(request: PermissionRequest) {
+        override fun onPermissionRequest(web: CustomWebView, request: PermissionRequest) {
             if (AppPrefs.webRtc.get()) {
-                WebRtcPermission.getInstance(webPermissionsDao).requestPermission(request, controller.webRtcRequest)
+                WebRtcPermission.getInstance(webPermissionsDao).requestPermission(request, controller.webRtcRequest, isPrivate = web.isPrivate)
             } else {
                 ui { request.deny() }
             }

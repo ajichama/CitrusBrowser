@@ -86,7 +86,7 @@ open class CustomWebChromeClientWrapper(private val customWebView: CustomWebView
     }
 
     override fun onPermissionRequest(request: PermissionRequest) {
-        mWebChromeClient?.onPermissionRequest(request) ?: super.onPermissionRequest(request)
+        mWebChromeClient?.onPermissionRequest(customWebView, request) ?: super.onPermissionRequest(request)
     }
 
     fun setWebChromeClient(mWebChromeClient: CustomWebChromeClient?) {

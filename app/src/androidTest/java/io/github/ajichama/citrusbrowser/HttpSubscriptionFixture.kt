@@ -17,6 +17,8 @@
 package io.github.ajichama.citrusbrowser
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.util.AtomicFile
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkInfo
@@ -31,6 +33,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.net.InetAddress
@@ -143,7 +146,10 @@ internal suspend fun withHttpSubscription(extraRules: String = "", test: suspend
 }
 
 /** Socketと受信行・要求数・終了待ちを制限した、テスト専用HTTP/1.1サーバー。 */
-/** [extraRules] は購読の末尾に足す規則。[pageUrl] は、同じホストで要素を1つ置いたページ（規則がページに効くかを確かめる）。 */
+/**
+ * [extraRules] は購読の末尾に足す規則。[pageUrl] は、同じホストで要素を1つ置いたページ（規則がページに効くかを確かめる）。
+ * ページには、WebView が取るファビコン（rel="icon"）と、スピードダイヤルのためにアプリが取るアイコン（rel="apple-touch-icon"）も置く。
+ */
 internal class LoopbackFilterServer(private val extraRules: String = "") : AutoCloseable {
     data class Exchange(val path: String, val headers: Map<String, String>, val status: Int)
     private val token = UUID.randomUUID().toString()
@@ -156,6 +162,15 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
     val url = "http://127.0.0.1:${socket.localPort}$path"
     private val pagePath = "/pages/$token.html"
     val pageUrl = "http://127.0.0.1:${socket.localPort}$pagePath"
+    private val iconPath = "/pages/$token-icon.png"
+    private val touchIconPath = "/pages/$token-touch.png"
+    private val pageHtml = "<!doctype html><html><head><title>citrus-hide</title>" +
+        "<link rel=\"icon\" href=\"$iconPath\"><link rel=\"apple-touch-icon\" href=\"$touchIconPath\"></head>" +
+        "<body><div id=\"target\" class=\"citrus-hide\">target</div></body></html>"
+    private val iconPng: ByteArray by lazy {
+        val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
     val exchanges = CopyOnWriteArrayList<Exchange>()
     @Volatile var unavailable = false
     private val stopped = AtomicBoolean(false)
@@ -186,8 +201,9 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
                         }
                         if (exchanges.size >= 32) throw IOException("テストの HTTP 要求数が上限を超えました。")
                         val isPage = parts[1] == pagePath
+                        val isIcon = parts[1] == iconPath || parts[1] == touchIconPath
                         val status = when {
-                            isPage -> 200
+                            isPage || isIcon -> 200
                             parts[1] != path -> 404
                             unavailable -> 503
                             headers["if-modified-since"] == modified -> 304
@@ -195,14 +211,19 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
                         }
                         val body = when {
                             status != 200 -> ByteArray(0)
-                            isPage -> PAGE_HTML.toByteArray(Charsets.UTF_8)
+                            isPage -> pageHtml.toByteArray(Charsets.UTF_8)
+                            isIcon -> iconPng
                             else -> "[Adblock Plus 2.0]\n! Title: $title\n! Version: $version\n! Expires: 1 day\n||$host^\n$host##.citrus-http\n$extraRules".toByteArray(Charsets.UTF_8)
                         }
-                        val type = if (isPage) "text/html" else "text/plain"
+                        val type = when {
+                            isPage -> "text/html; charset=utf-8"
+                            isIcon -> "image/png"
+                            else -> "text/plain; charset=utf-8"
+                        }
                         // ページは読み込むたびに要求が届くよう、キャッシュさせない。
-                        val freshness = if (isPage) "Cache-Control: no-store" else "Last-Modified: $modified"
+                        val freshness = if (isPage || isIcon) "Cache-Control: no-store" else "Last-Modified: $modified"
                         val reason = when (status) { 200 -> "OK"; 304 -> "Not Modified"; 503 -> "Service Unavailable"; else -> "Not Found" }
-                        val response = "HTTP/1.1 $status $reason\r\nContent-Type: $type; charset=utf-8\r\nContent-Length: ${body.size}\r\n$freshness\r\nConnection: close\r\n\r\n"
+                        val response = "HTTP/1.1 $status $reason\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\n$freshness\r\nConnection: close\r\n\r\n"
                         connection.getOutputStream().apply { write(response.toByteArray(Charsets.US_ASCII)); write(body); flush() }
                         exchanges += Exchange(parts[1], headers, status)
                     }
@@ -227,6 +248,9 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
     /** [pageUrl] への要求の数。 */
     fun pageRequests(): Int = exchanges.count { it.path == pagePath }
 
+    /** スピードダイヤルのためにアプリが取るアイコン（rel="apple-touch-icon"）への要求の数。 */
+    fun touchIconRequests(): Int = exchanges.count { it.path == touchIconPath }
+
     fun assertHealthy() { failure.get()?.let { throw AssertionError("端末内 HTTP サーバーが失敗しました。", it) } }
 
     override fun close() {
@@ -238,11 +262,5 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
         }
         assertFalse("HTTP サーバーが終了しません。", thread.isAlive)
         assertHealthy()
-    }
-
-    companion object {
-        /** 要素の非表示の規則（.citrus-hide）に当たる要素を1つ置いたページ。 */
-        const val PAGE_HTML = "<!doctype html><html><head><title>citrus-hide</title></head>" +
-            "<body><div id=\"target\" class=\"citrus-hide\">target</div></body></html>"
     }
 }

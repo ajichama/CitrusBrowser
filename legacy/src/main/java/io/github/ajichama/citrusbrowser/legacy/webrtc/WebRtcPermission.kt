@@ -27,12 +27,28 @@ class WebRtcPermission(private val permissionsDao: WebPermissionsDao) {
 
     private val sitePermissions = hashMapOf<String, WebPermissions>()
 
-    fun requestPermission(permissionRequest: PermissionRequest, webRtcRequest: WebRtcRequest) {
+    /**
+     * ページのカメラ・マイクの要求に答える。[isPrivate] はプライベートタブからの要求で、そのときは
+     * 保存済みの選択を使わず、選んだ結果も保存しない（その要求にだけ効かせ、痕跡を残さない）。
+     */
+    fun requestPermission(permissionRequest: PermissionRequest, webRtcRequest: WebRtcRequest, isPrivate: Boolean = false) {
         ui {
             val host = permissionRequest.origin.host
             checkNotNull(host)
             val resources = permissionRequest.resources
             val permissions = permissionRequest.permissions
+            if (isPrivate) {
+                webRtcRequest.requestPagePermission(host, resources) { granted ->
+                    ui {
+                        if (granted && webRtcRequest.requestPermissions(permissions)) {
+                            permissionRequest.grant(resources)
+                        } else {
+                            permissionRequest.deny()
+                        }
+                    }
+                }
+                return@ui
+            }
             val site = sitePermissions[host]
                 ?: permissionsDao.get(host)?.also { sitePermissions[host] = it }
 
