@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # エミュレーターに debug 版と計測テストの APK を入れ、計測テストを組に分けて動かす。
 # 1回にまとめるとテストのプロセスのメモリが足りなくなるので、組ごとに別のプロセスで動かす。
-# am instrument は失敗しても終了コードが 0 なので、出力の「OK (n tests)」で判定する。
+# am instrument は失敗しても終了コードが 0 なので、テストごとの結果（-r の出力）と、最後の「OK (n tests)」で判定する。
 set -uo pipefail
 
 PKG=io.github.ajichama.citrusbrowser
@@ -9,8 +9,16 @@ RUNNER=$PKG.debug.test/androidx.test.runner.AndroidJUnitRunner
 OUT=build/instrumented
 mkdir -p "$OUT"
 
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+# APK を入れられなければ、前に入っていたものや何も無い状態で動かさないよう、ここで止める。
+install_apk() {
+  if ! adb install -r "$1"; then
+    echo "::error::APK を入れられませんでした: $1"
+    exit 1
+  fi
+}
+
+install_apk app/build/outputs/apk/debug/app-debug.apk
+install_apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
 # 入れた直後の初回の起動は設定を書くので、テストの前に一度起動して済ませておく（設定が変わらないことを確かめるテストがある）。
 # force-stop は「利用者が止めた」扱いになるので、ホームへ戻してから止める。
@@ -28,7 +36,8 @@ TEST_GROUPS=(
   "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest,PageInitiatedNavigationTest"
   "スクリーンショット:ScreenshotSettingTest"
   "全画面とスピードダイヤルとタブの色:FullscreenCutoutInsetsTest,SpeedDialScreenLinkTest,TabColorsAfterRestartTest"
-  "アイコンの色と公開の API:ImageTintLayoutsTest,PublicApiReplacementTest"
+  "アイコンの色と公開の API とライセンスの画面:ImageTintLayoutsTest,PublicApiReplacementTest,LicensesInsetsTest"
+  "広告ブロックの購読と設定の画面:AbpHttpSubscriptionIntegrationTest,AbpUpdateIntegrationTest,AdBlockSettingsRoutingTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
   "広告ブロックの除外ページ:AllowedPageElementHideTest"
@@ -40,20 +49,34 @@ TEST_GROUPS=(
 failed=0
 index=0
 
-# 1つの組を動かし、出力の「OK (n tests)」で判定する。引数は、組の名前、ランナー、am instrument に渡す追加の引数。
+# 1つの組を動かして判定する。引数は、組の名前、ランナー、am instrument に渡す追加の引数。
+# -r でテストごとの結果の番号（0 は通過、-2 は失敗、-3 は @Ignore、-4 は assume で飛ばした）を出し、
+# 「OK (n tests)」があっても、1件も動いていない組と、飛ばしたテストのある組は失敗にする
+# （CI のエミュレーターの条件は決まっているので、飛ばしたテストは確かめていないのと同じになる）。
 run_group() {
   local name=$1 runner=$2
   shift 2
   index=$((index + 1))
   local log="$OUT/group-$index.txt"
   echo "::group::$name"
-  adb shell am instrument -w "$@" "$runner" 2>&1 | tee "$log"
+  adb shell am instrument -w -r "$@" "$runner" 2>&1 | tr -d '\r' | tee "$log"
   echo "::endgroup::"
-  if grep -q '^OK (' "$log" && ! grep -q 'FAILURES!!!' "$log"; then
-    echo "通過: $name ($(grep '^OK (' "$log"))"
-  else
-    echo "::error::計測テストの失敗: $name"
+  local passed failures skipped
+  passed=$(grep -c '^INSTRUMENTATION_STATUS_CODE: 0$' "$log")
+  failures=$(grep -cE '^INSTRUMENTATION_STATUS_CODE: -(1|2)$' "$log")
+  skipped=$(grep -cE '^INSTRUMENTATION_STATUS_CODE: -(3|4)$' "$log")
+  if ! grep -q '^OK (' "$log" || grep -q 'FAILURES!!!' "$log" || [ "$failures" -ne 0 ]; then
+    echo "::error::計測テストの失敗: $name（通過 $passed 件、失敗 $failures 件）"
     failed=1
+  elif [ "$passed" -eq 0 ]; then
+    echo "::error::計測テストが1件も動いていません: $name"
+    failed=1
+  elif [ "$skipped" -ne 0 ]; then
+    echo "::error::飛ばした計測テストがあります: $name（通過 $passed 件、飛ばした $skipped 件）"
+    awk '/^INSTRUMENTATION_STATUS: class=/ { c = substr($0, 31) } /^INSTRUMENTATION_STATUS: test=/ { t = substr($0, 30) } /^INSTRUMENTATION_STATUS_CODE: -[34]$/ { print "  飛ばした: " c "#" t }' "$log"
+    failed=1
+  else
+    echo "通過: $name（$passed 件）"
   fi
 }
 
@@ -70,7 +93,7 @@ for part in 0 1 2 3 4 5 6 7; do
 done
 
 # 広告ブロックのモジュールの計測テスト。モジュールだけのテストの APK で、そのモジュールのテストを全部動かす。
-adb install -r module/adblock/build/outputs/apk/androidTest/debug/adblock-debug-androidTest.apk
+install_apk module/adblock/build/outputs/apk/androidTest/debug/adblock-debug-androidTest.apk
 run_group "広告ブロック（モジュール）" "$PKG.adblock.test/androidx.test.runner.AndroidJUnitRunner"
 
 # 失敗したときの調べ物のために、端末のログを残す。
