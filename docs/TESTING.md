@@ -86,6 +86,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | フィルタの読み取りと照合（通信の遮断・条件・例外・URL の書き換え） | 値（単体、約150件） | |
 | 要素の非表示・scriptlet・代替資源が、実際の WebView で効く | 効く（計測 `CosmeticFilteringWebViewTest`・`ScriptletWebViewTest`・`SurrogateWebViewTest`） | |
 | 除外したページでは、要素の非表示を当てないこと（除外していないページでは隠れること） | 効く（計測 `AllowedPageElementHideTest`） | |
+| 設定から何も変えずに戻る・画面を作り直す、ではフィルタを読み直さないこと。購読を止める・除外ページを足す・全部消す、で戻ったときは読み直して結果が変わること | 効く（計測 `AdBlockFilterReloadTest`、読み直しの回数とページの要素） | 戻った直後の表示の速さは未測定 |
 | ページ全体を遮断したときに代わりに出すページ（遮断した URL とフィルタを文字として表示） | 値（単体 `BlockedPageHtmlTest`） | |
 | 購読の既定のリストと、更新の処理 | 効く（計測 `AbpDefaultSubscriptionsIntegrationTest`・`AbpUpdateWorkerTest`）、値（単体） | |
 | 実際のサイトでの効き目 | | 手動 |
