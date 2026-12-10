@@ -15,6 +15,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.PermissionRequest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -26,6 +27,7 @@ import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDialManager
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebPermissionsDatabase
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebRtcPermission
 import io.github.ajichama.citrusbrowser.legacy.webrtc.core.WebRtcRequest
+import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -111,6 +113,65 @@ class PrivateTabTracesTest {
             assertEquals("プライベートタブでは、要求のたびに利用者に聞く", 2, asker.asked.get())
             assertNull("プライベートタブで選んだ許可が保存されました", dao.get(host))
         } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * ページがカメラを求めたときに WebView が呼ぶ口（タブの ChromeClient の onPermissionRequest）から、
+     * 許可を求める画面まで届くことを確かめる。通常のタブでも、プライベートタブでも聞き、
+     * プライベートタブでは「ブロック」を選んでも保存せず、次の要求でも聞く。
+     */
+    @Test(timeout = 120_000)
+    fun cameraRequestFromPageReachesTheAskingDialog() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val app = instrumentation.targetContext.applicationContext
+        val savedWebRtc = AppPrefs.webRtc.get()
+        AppPrefs.webRtc.set(true)
+        val title = app.getString(app.resources.getIdentifier("permission_request", "string", app.packageName))
+        val block = app.getString(app.resources.getIdentifier("block", "string", app.packageName))
+        val normalHost = "webrtc-route-${UUID.randomUUID()}.invalid"
+        val privateHost = "webrtc-route-private-${UUID.randomUUID()}.invalid"
+        val database = WebPermissionsDatabase.newInstance(app)
+        try {
+            withEngineNavigationFixture { fixture ->
+                val normalTab = fixture.newTab()
+                val before = fixture.onActivity { fixture.ids() }
+                fixture.onActivity { it.openInNewPrivateTab("about:blank") }
+                val privateTab = fixture.adoptNewTabs(before).single()
+                assertTrue("プライベートタブとして開いていません", fixture.ui { fixture.tab(privateTab).mWebView.isPrivate })
+
+                // 許可を求める画面が出たら「ブロック」を押し、出たかどうかとページへの答えを返す。
+                fun request(id: Long, host: String): Pair<Boolean, Array<String>?> {
+                    val request = FakePermissionRequest(Uri.parse("https://$host/"))
+                    fixture.ui { requireNotNull(fixture.tab(id).mWebView.webView.webChromeClient).onPermissionRequest(request) }
+                    var shown = false
+                    val end = SystemClock.elapsedRealtime() + 10_000
+                    while (!shown && !request.result.isCompleted && SystemClock.elapsedRealtime() < end) {
+                        val root = instrumentation.uiAutomation.rootInActiveWindow
+                        if (root != null && root.findAccessibilityNodeInfosByText(title).isNotEmpty()) {
+                            shown = true
+                            requireNotNull(root.findAccessibilityNodeInfosByText(block).firstOrNull { it.isClickable }) { "「$block」が見つかりません" }
+                                .performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        } else Thread.sleep(200)
+                    }
+                    return shown to runBlocking { withTimeout(10_000) { request.result.await() } }
+                }
+
+                val (normalShown, normalResult) = request(normalTab, normalHost)
+                assertTrue("通常のタブで、カメラの要求に許可を求める画面が出ません", normalShown)
+                assertNull("「ブロック」を選んだのに、ページに許可を返しました", normalResult)
+                repeat(2) { round ->
+                    val (shown, result) = request(privateTab, privateHost)
+                    assertTrue("プライベートタブの${round + 1}回目の要求で、許可を求める画面が出ません", shown)
+                    assertNull("「ブロック」を選んだのに、ページに許可を返しました", result)
+                }
+                assertNull("プライベートタブで選んだ結果が保存されました", runBlocking { database.webPermissionsDao().get(privateHost) })
+            }
+        } finally {
+            AppPrefs.webRtc.set(savedWebRtc)
+            // 通常のタブで選んだ結果は保存されるので、このテストの分を消す。
+            database.openHelper.writableDatabase.execSQL("delete from permissions where host = ?", arrayOf(normalHost))
             database.close()
         }
     }

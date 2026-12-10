@@ -119,7 +119,14 @@ internal class NormalWebView private constructor(
     override fun copyMyBackForwardList(): CustomWebBackForwardList = CustomWebBackForwardList(copyBackForwardList())
 
     override fun setMyWebChromeClient(client: CustomWebChromeClient?) {
-        webChromeClient = client
+        // WebView がカメラ・マイクの要求で呼ぶ口（onPermissionRequest）には WebView が渡らないので、
+        // どのタブからの要求かを付けて渡す中継を通す（プライベートタブでは保存しないため）。
+        // キャッシュを使う WebView から中継が渡されたときは、そのまま付ける。
+        webChromeClient = if (client == null || client is CustomWebChromeClientWrapper) {
+            client
+        } else {
+            CustomWebChromeClientWrapper(this).apply { setWebChromeClient(client) }
+        }
     }
 
     override fun setMyWebViewClient(client: CustomWebViewClient) {
