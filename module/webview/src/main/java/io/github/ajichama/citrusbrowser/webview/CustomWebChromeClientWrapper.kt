@@ -28,6 +28,8 @@ open class CustomWebChromeClientWrapper(private val customWebView: CustomWebView
 
     override fun getVideoLoadingProgressView() = mWebChromeClient?.videoLoadingProgressView
 
+    override fun getDefaultVideoPoster(): Bitmap? = mWebChromeClient?.defaultVideoPoster
+
     override fun onCloseWindow(web: CustomWebView) {
         mWebChromeClient?.onCloseWindow(customWebView)
     }
