@@ -110,6 +110,16 @@ android {
         debug {
             applicationIdSuffix ".debug"
             resValue "string", "package_name", "${defaultConfig.applicationId}.debug"
+            // ビルドの時刻は配布する版だけに入れる。debug は固定の値にして、ビルドのたびに :app を作り直さない。
+            buildConfigField "String", "BUILD_TIME", "\"debug\""
+            resValue "string", "package_build_time", "debug"
+        }
+    }
+
+    // アプリの中で表示の言語を切り替えられるので、App Bundle で端末の言語以外の文字列を分けて配らない。
+    bundle {
+        language {
+            enableSplit = false
         }
     }
     packaging {

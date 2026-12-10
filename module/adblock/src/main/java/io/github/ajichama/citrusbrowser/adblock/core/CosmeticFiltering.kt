@@ -17,6 +17,7 @@
 package io.github.ajichama.citrusbrowser.adblock.core
 
 import android.net.Uri
+import androidx.annotation.MainThread
 import io.github.ajichama.citrusbrowser.adblock.filter.unified.element.ElementContainer
 
 class CosmeticFiltering(
@@ -29,6 +30,8 @@ class CosmeticFiltering(
     private var cache: String? = null
     private var cacheIgnoreGeneric = false
 
+    // 直前の結果を1つだけ覚える（排他なし）。フィルタはプロセスで共有するので、ページの読み込みの通知（メインのスレッド）からだけ呼ぶ。
+    @MainThread
     fun loadScript(url: Uri, ignoreGeneric: Boolean = false): String? {
         if (cacheUrl == url && cacheIgnoreGeneric == ignoreGeneric) return cache
         cacheUrl = url
