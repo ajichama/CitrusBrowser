@@ -132,6 +132,8 @@ class ToolbarLayoutMatrixTest {
         // 登録済みの不具合は、落とさずにログへ残す（直ったかどうかの手がかり）。
         known.forEach { Log.w(TAG, "登録済みの不具合: $it") }
         Log.i(TAG, "全 ${rows.size} 通りのうち $checked 通りを確かめた。新しい失敗 ${failures.size} 件、登録済みの不具合 ${known.size} 件")
+        // 引数の誤りなどで1通りも確かめなかったときは、成功にしない。
+        assertTrue("確かめた組み合わせが0通り（matrixPart=$part、全 ${rows.size} 通り）", checked > 0)
         if (failures.isNotEmpty()) {
             fail("確かめた $checked 通り（全 ${rows.size} 通り）の組み合わせのうち、次の条件が成り立ちませんでした（${failures.size} 件。登録済みの不具合の ${known.size} 件は除く）:\n" +
                 failures.joinToString("\n"))

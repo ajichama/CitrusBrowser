@@ -16,7 +16,7 @@
 - **環境情報**:
   - 端末名（例: Google Pixel 9 等）
   - Android OS バージョン（例: Android 16 / Android 17）
-  - CitrusBrowser のバージョン（設定 ＞ ブラウザについて から確認・コピー可能）
+  - CitrusBrowser のバージョン（設定 ＞ このアプリについて から確認・コピー可能）
 - **ログ・スクリーンショット**: クラッシュログ（logcat）や画面キャプチャがあれば添付してください。
 
 ### 機能要望・改善提案 (Feature Request)
