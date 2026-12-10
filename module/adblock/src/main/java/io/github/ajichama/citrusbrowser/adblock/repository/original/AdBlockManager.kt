@@ -147,6 +147,8 @@ class AdBlockManager internal constructor(private val context: Context) {
     private fun deleteAll(table: String) {
         val db = mOpenHelper.writableDatabase
         db.delete(table, null, null)
+        // ほかの書き込みと同じく更新の時刻を進め、消す前の控え（cache_）やフィルタを使い続けないようにする（#96）。
+        updateListTime(table)
     }
 
     fun getCachedMatcherList(table: String): Sequence<UnifiedFilter> {
@@ -187,6 +189,9 @@ class AdBlockManager internal constructor(private val context: Context) {
             return list
         }
     }
+
+    /** 一覧を最後に書き換えた時刻。フィルタを読み直すかの判定に使う（#96）。 */
+    internal fun listUpdateTime(table: String): Long = getListUpdateTime(table)
 
     private fun getListUpdateTime(table: String): Long {
         val db = mOpenHelper.readableDatabase

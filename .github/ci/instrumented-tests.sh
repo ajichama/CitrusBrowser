@@ -43,7 +43,7 @@ TEST_GROUPS=(
   "広告ブロックの購読と設定の画面:AbpHttpSubscriptionIntegrationTest,AbpUpdateIntegrationTest,AdBlockSettingsRoutingTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
-  "広告ブロックの除外ページ:AllowedPageElementHideTest"
+  "広告ブロックの除外ページとフィルタの読み直し:AllowedPageElementHideTest,AdBlockFilterReloadTest"
   # 共有の DB の部品を最初に作る操作を確かめるので、ほかのテストが先に作らないよう単独で動かす。
   "除外ページの追加でのメモリ:AdBlockListDialogLeakTest"
   "プライベートタブの痕跡:PrivateTabTracesTest"

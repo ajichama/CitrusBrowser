@@ -175,7 +175,13 @@ class WebClient(
             if (value == isEnableAdBlock) return
 
             // 読み込みは画面より長く続くことがあるので、画面ではなくアプリの Context を渡す（#93）。
-            adBlockController = if (value) AdBlockController(activity.applicationContext, abpDatabase.abpDao()) else null
+            adBlockController = if (value) {
+                AdBlockController(activity.applicationContext, abpDatabase.abpDao())
+            } else {
+                // 読み込んだフィルタはプロセスで共有しているので、止めたときに捨ててメモリを返す（#96）。
+                AdBlockController.release()
+                null
+            }
         }
 
     /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */
@@ -213,9 +219,11 @@ class WebClient(
             null
         }
 
+        // 作り直しても、読み込みの入力（購読・除外ページ・要素の非表示の設定）が前と同じなら、フィルタは読み直さない（#96）。
         adBlockController = if (AppPrefs.ad_block.get()) {
             AdBlockController(activity.applicationContext, abpDatabase.abpDao())
         } else {
+            AdBlockController.release()
             null
         }
         if (AppPrefs.mining_protect.get()) {

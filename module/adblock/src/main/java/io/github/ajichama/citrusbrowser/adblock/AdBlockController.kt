@@ -29,35 +29,135 @@ import io.github.ajichama.citrusbrowser.core.utility.extensions.getNoCacheRespon
 import io.github.ajichama.citrusbrowser.core.utility.utils.IOUtils
 import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeType
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
+import androidx.annotation.VisibleForTesting
+import io.github.ajichama.citrusbrowser.core.utility.log.ErrorReport
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import java.io.ByteArrayInputStream
+import java.util.concurrent.atomic.AtomicInteger
 
 class AdBlockController(private val context: Context, private val abpDao: AbpDao) {
     companion object {
         private const val SCRIPTLET_WAIT_MS = 200L
 
-        @Volatile private var preloaded: Deferred<LoadedFilters>? = null
+        // 読み込んだフィルタは、プロセスで1つにして共有する（#96）。この部品は、画面を作り直すたびと
+        // 設定の画面から戻るたびに作り直されるが、読み込みの入力が前と同じなら読み直さない。
+        private val loadGate = AdBlockLoadGate()
+        @Volatile private var adBlocker: Blocker? = null
+        @Volatile private var elementBlocker: CosmeticFiltering? = null
+
+        private val lock = Any()
+        /** 今のフィルタを読んだときの入力。null は、まだ読んでいない（または捨てた）こと。 */
+        private var loadedInputs: String? = null
+        /** 読み込み中の処理と、その入力。 */
+        private var loading: Deferred<LoadedFilters>? = null
+        private var loadingInputs: String? = null
+
+        private val loads = AtomicInteger()
+
+        /** フィルタを読み込んだ回数（読み直しが余分に起きていないかをテストで確かめるため）。 */
+        @VisibleForTesting
+        val filterLoadCount: Int get() = loads.get()
 
         /**
          * ブラウザの画面を組み立てる前に、フィルタを読み始める（#55）。
          * 起動の直後は、ページの通信がフィルタの読み込みを待つため、早く始めるほど表示が早くなる。
-         * 結果は、最初に作られる [AdBlockController] が1回だけ受け取る。
+         * 後で作られる [AdBlockController] は、入力が同じなら、この読み込みの結果を待って使う。
          */
         fun preload(context: Context, abpDao: AbpDao) {
-            if (preloaded != null) return
-            val app = context.applicationContext
-            preloaded = GlobalScope.async(Dispatchers.IO) { loadFilters(app, abpDao, AdBlockManager(app)) }
+            refresh(context.applicationContext, abpDao, force = false)
         }
 
-        @Synchronized private fun takePreloaded(): Deferred<LoadedFilters>? = preloaded?.also { preloaded = null }
+        /** 広告ブロックを止めたときに、読み込んだフィルタを捨ててメモリを返す。 */
+        fun release() {
+            synchronized(lock) {
+                loading?.cancel()
+                loading = null
+                loadingInputs = null
+                loadedInputs = null
+                adBlocker = null
+                elementBlocker = null
+            }
+        }
 
-        private suspend fun loadFilters(context: Context, abpDao: AbpDao, manager: AdBlockManager): LoadedFilters =
-            AbpLoader(context.getFilterDir(), abpDao.getAll()).use { abpLoader ->
+        /**
+         * 読み込みの入力を調べ、前と変わっていれば読み直す。[force] は、入力に表れない変化（購読の中身の更新の通知など）で読み直すとき。
+         * 入力を調べ終わるまでと、読み直しの間は、ページの通信の判定を待たせる（古いフィルタで判定しない）。
+         */
+        private fun refresh(context: Context, abpDao: AbpDao, force: Boolean) {
+            val ticket = loadGate.begin()
+            GlobalScope.launch(Dispatchers.IO) {
+                try {
+                    val manager = AdBlockManager(context)
+                    val inputs = filterInputs(abpDao, manager)
+                    val pending = synchronized(lock) {
+                        when {
+                            // 同じ入力を読み込み中なら、その結果を待つ（起動の直後の先読みと、画面の部品の作成が重なるとき）。
+                            !force && inputs == loadingInputs -> loading
+                            // 読み込み済みで入力も同じなら、読み直さない。
+                            !force && loading == null && inputs == loadedInputs -> null
+                            else -> {
+                                // 前の読み込みは取り消し、新しい入力で読み直す。
+                                loading?.cancel()
+                                GlobalScope.async(Dispatchers.IO) { loadFilters(context, abpDao, manager) }.also {
+                                    loading = it
+                                    loadingInputs = inputs
+                                }
+                            }
+                        }
+                    } ?: return@launch
+                    val loaded = try {
+                        pending.await()
+                    } catch (error: Throwable) {
+                        synchronized(lock) {
+                            if (loading === pending) {
+                                loading = null
+                                loadingInputs = null
+                            }
+                        }
+                        // 取り消されたのは、新しい読み込みに替わったとき。それ以外の失敗は、今のフィルタのまま次の機会に読み直す。
+                        if (error !is CancellationException) ErrorReport.printAndWriteLog(error)
+                        return@launch
+                    }
+                    // 公開するのは、最後に始めた読み込みの結果だけ。同じ読み込みを待つ依頼が複数あれば、先に終わった方が公開する。
+                    // 公開と「読み込み済み」の印を同じ鍵の中で行い、印があるのに結果が公開されていない間を作らない。
+                    synchronized(lock) {
+                        if (loading === pending) {
+                            adBlocker = loaded.blocker
+                            elementBlocker = loaded.cosmetic
+                            loading = null
+                            loadingInputs = null
+                            loadedInputs = inputs
+                        }
+                    }
+                } finally {
+                    loadGate.finish(ticket)
+                }
+            }
+        }
+
+        /**
+         * フィルタの読み込みの入力を、比べられる文字列にする。購読（有効・取得元・更新の時刻）、
+         * 除外ページの一覧の更新の時刻、要素の非表示の設定のどれかが変われば、違う値になる。
+         */
+        private suspend fun filterInputs(abpDao: AbpDao, manager: AdBlockManager): String = buildString {
+            abpDao.getAll().sortedBy { it.entityId }.forEach {
+                append(it.entityId).append(' ').append(it.enabled).append(' ').append(it.lastLocalUpdate).append(' ')
+                    .append(it.lastModified).append(' ').append(it.url).append('\n')
+            }
+            append("allowPage ").append(manager.listUpdateTime(AdBlockManager.ALLOW_PAGE_TABLE_NAME)).append('\n')
+            append("elementHide ").append(AppPrefs.isAbpUseElementHide.get())
+        }
+
+        private suspend fun loadFilters(context: Context, abpDao: AbpDao, manager: AdBlockManager): LoadedFilters {
+            loads.incrementAndGet()
+            return AbpLoader(context.getFilterDir(), abpDao.getAll()).use { abpLoader ->
                 // 子の読込処理がすべて完了・取消されてから ZIP のファイル記述子を閉じる。
                 coroutineScope {
                     val network = async { abpLoader.loadNetworkRules() }
@@ -72,6 +172,8 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
                             val css = ElementContainer()
                             val scriptlets = ElementContainer()
                             abpLoader.loadAllElementFilter().forEach {
+                                // 新しい読み込みに替わったら、途中でやめる。
+                                ensureActive()
                                 if (Scriptlets.isStored(it.selector)) scriptlets += it else css += it
                             }
                             css to scriptlets
@@ -83,6 +185,7 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
                     LoadedFilters(Blocker(allowPage.await(), rules.allow, rules.deny, rules.important, rules.redirectRules, rules.navigation), cosmetic)
                 }
             }
+        }
     }
 
     private class LoadedFilters(val blocker: Blocker, val cosmetic: CosmeticFiltering?)
@@ -91,31 +194,13 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
     private val silentAudio: ByteArray by lazy { IOUtils.readByte(context.resources.assets.open("adblock/noop-0.1s.mp3")) }
     private val dummy = WebResourceResponse("text/plain", "UTF-8", EmptyInputStream())
 
-    private val manager: AdBlockManager = AdBlockManager(context)
-    @Volatile private var adBlocker: Blocker? = null
-    @Volatile private var elementBlocker: CosmeticFiltering? = null
-    private val loadGate = AdBlockLoadGate()
-
     init {
-        update()
+        refresh(context, abpDao, force = false)
     }
 
+    /** 購読の中身や除外ページを変えたときに呼び、入力が変わっていなくても読み直す。 */
     fun update() {
-        val ticket = loadGate.begin()
-        val pending = takePreloaded()
-        GlobalScope.launch(Dispatchers.IO) {
-            try {
-                // 起動時に読み始めた分があれば使う。失敗していたら、ここで読み直す。
-                val loaded = pending?.let { runCatching { it.await() }.getOrNull() }
-                    ?: loadFilters(context, abpDao, manager)
-                loadGate.publish(ticket) {
-                    adBlocker = loaded.blocker
-                    elementBlocker = loaded.cosmetic
-                }
-            } finally {
-                loadGate.finish(ticket)
-            }
-        }
+        refresh(context, abpDao, force = true)
     }
 
     fun isWhitePage(pageUrl: Uri): Boolean {
