@@ -1,19 +1,20 @@
 # ロードマップ（要望の候補）
 
-更新日: 2026-12-04（開いている Issue をすべて見直し、進める順番と、対応する Android の下限の段階を決めた）。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
+更新日: 2026-12-10（1.1.0 の範囲を、安全性の修正とデータの保全に絞った）。2026-12-04 に開いている Issue をすべて見直し、進める順番と、対応する Android の下限の段階を決めた。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
 
 各候補は GitHub の Issue に登録しました（2026-11-20）。表の番号の右の # が Issue の番号です。議論や優先度の変更は Issue で行います。
 
-## 方向性と進める順番（2026-12-04 見直し）
+## 方向性と進める順番（2026-12-10 見直し）
 
 Yuzu Browser の後継として「自分好みに組み替えられるブラウザ」を軸にします（拡張機能を使える Gecko 版も視野に残す）。Yuzu の操作感を損なわないよう、既定の動きは変えずに、設定で選べる形を基本にします。進める順番は [#30](https://github.com/ajichama/CitrusBrowser/issues/30) にもまとめています。
 
-2026-11-28 以降は、利用者から届いた不具合と要望を優先して直してきました（1.0.10〜1.0.13）。その間、2026-11-26 に決めた順番の 3) から先が手つかずになっていたため、開いている Issue をすべて見直しました。
+2026-11-28 以降は、利用者から届いた不具合と要望を優先して直してきました（1.0.10〜1.0.16）。1.0.16 の後は、安全性の修正と、変更のたびに動く自動テスト（CI）の整備を進めました。これらを早く届けるため、1.1.0 の範囲は安全性の修正とデータの保全に絞り、機能の追加は次の版へ回します。
 
 ### 進め方
 
 - **版番号**: 大きな仕様の変更や大きな機能の追加はメジャー（2.0.0 など）、新しい機能・改善・中規模の更新はマイナー（1.1.0 など）、修正だけはパッチ（1.0.14 など）にします。
-- **報告された不具合はパッチの版で随時直し、新しい機能と改善は次のマイナーの版にまとめます。** マイナーの版ごとに下の順番を先頭から進め、新しい要望ばかりを先に進めて、前からある Issue が取り残されないようにします。
+- **急ぐ不具合はパッチの版で直し、そのほかの不具合と、新しい機能・改善は次のマイナーの版にまとめます。** マイナーの版ごとに下の順番を先頭から進め、新しい要望ばかりを先に進めて、前からある Issue が取り残されないようにします。
+- **版の範囲は GitHub の Milestone で決めます。** 範囲を決めた後に届いた報告は、安全性・データの消失・その版の変更による退行を除いて、次の版で扱います。
 - 報告者の返事を待つ Issue は、返事がないまま2週間たったら閉じます（情報が届いたら開き直します）。
 - 作業の重さは、小＝1つの画面や数個のファイル、中＝複数の画面やモジュールにまたがるか実機での確認が要る、大＝保存の形式やアプリ全体に及ぶ、です。
 
@@ -33,23 +34,27 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 
 ### 順番
 
-1. **起動とタブの不具合・安全網**（不具合はパッチの版、#69・#23 は 1.1.0）
-   - [#55](https://github.com/ajichama/CitrusBrowser/issues/55) 起動から最後のページが出るまでが遅い（中。直した版の実機での計測が残り）
-   - [#44](https://github.com/ajichama/CitrusBrowser/issues/44) 起動時に、ほかのタブのアイコンが読み込み中のように見える（中。いちばん左のタブも読み込まれる）
+1. **1.1.0: 安全性の修正とデータの保全、下限を Android 8.0 へ**（[Milestone 1.1.0](https://github.com/ajichama/CitrusBrowser/milestone/1)）
+   - 済んだもの（未公開）: 安全性の修正、画面を作り直すたびのメモリの増加（[#93](https://github.com/ajichama/CitrusBrowser/issues/93)）、設定から戻るたびのフィルタの読み直し（[#96](https://github.com/ajichama/CitrusBrowser/issues/96)）、除外したページの要素の非表示（[#103](https://github.com/ajichama/CitrusBrowser/issues/103)）、プライベートタブで開いたサイトのアイコンとカメラ・マイクの許可を残さない
+   - [#55](https://github.com/ajichama/CitrusBrowser/issues/55) 起動から最後のページが出るまでが遅い（中。フィルタの読み込みの改善と、配布する版での計測）
+   - データ: [#62](https://github.com/ajichama/CitrusBrowser/issues/62) Yuzu の設定の取り込みに失敗する・[#98](https://github.com/ajichama/CitrusBrowser/issues/98)・[#99](https://github.com/ajichama/CitrusBrowser/issues/99)・[#100](https://github.com/ajichama/CitrusBrowser/issues/100)・[#102](https://github.com/ajichama/CitrusBrowser/issues/102)（再現から）
+   - [#23](https://github.com/ajichama/CitrusBrowser/issues/23) 主要な操作の自動テストの続き（中。タブの保存と復元、バックアップの往復、前の版からの更新。下限を上げる前の安全網）
+   - [#71](https://github.com/ajichama/CitrusBrowser/issues/71) 下限を Android 8.0 へ（前の版から上書きで更新しても、設定・タブ・ブックマークが残ることを確かめる）
+2. **1.1.0 の次のマイナーの版**
+   - 表示と操作の不具合: [#88](https://github.com/ajichama/CitrusBrowser/issues/88)・[#89](https://github.com/ajichama/CitrusBrowser/issues/89)・[#90](https://github.com/ajichama/CitrusBrowser/issues/90) ツールバーの配置・[#54](https://github.com/ajichama/CitrusBrowser/issues/54) 選んだ文字のウェブ検索
    - [#69](https://github.com/ajichama/CitrusBrowser/issues/69) 起動し直した後も、タブごとのスクリプト・画像の切り替えを保つ（中）
-   - [#23](https://github.com/ajichama/CitrusBrowser/issues/23) 主要な操作の自動テストの続き（中。下限を上げる前の安全網）
-2. **軽くて効果のある機能**（1.1.0）: [#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）→ [#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（小）→ [#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート（小）→ [#2](https://github.com/ajichama/CitrusBrowser/issues/2) PiP（小〜中）
-3. **1.1.0: 下限を Android 8.0 へ**（[#71](https://github.com/ajichama/CitrusBrowser/issues/71)）
-4. **Yuzu の利用者からの要望**（1.1.0 の後のマイナーの版で、少しずつ）
+   - 不具合の報告に使う情報（版・Android・設定）のコピー
+   - 軽くて効果のある機能: [#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）→ [#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（小）→ [#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート（小）→ [#2](https://github.com/ajichama/CitrusBrowser/issues/2) PiP（小〜中）
+3. **Yuzu の利用者からの要望**（その後のマイナーの版で、少しずつ）
    - 操作の設定: [#66](https://github.com/ajichama/CitrusBrowser/issues/66) 細かな改善（まとめ）・[#45](https://github.com/ajichama/CitrusBrowser/issues/45) 長押しで有効・無効と名前の変更（中）・[#48](https://github.com/ajichama/CitrusBrowser/issues/48) 操作のアイコンを選ぶ（小〜中）・[#49](https://github.com/ajichama/CitrusBrowser/issues/49) 確認のダイアログを出してから実行（小）・[#67](https://github.com/ajichama/CitrusBrowser/issues/67) クイックコントロールの左右で別の操作（中）
    - タブ: [#65](https://github.com/ajichama/CitrusBrowser/issues/65) タブを開く位置（中）・[#47](https://github.com/ajichama/CitrusBrowser/issues/47) タブのすぐ上に閉じるボタン（中）・[#51](https://github.com/ajichama/CitrusBrowser/issues/51) タブの一覧の強化（まとめ、大）
    - 表示: [#52](https://github.com/ajichama/CitrusBrowser/issues/52) フローティングツールバーの見た目（小〜中）・[#57](https://github.com/ajichama/CitrusBrowser/issues/57) ページ内検索のバーの位置（小）・[#68](https://github.com/ajichama/CitrusBrowser/issues/68) 暗いテーマのプライベートタブのアイコン（小）・[#46](https://github.com/ajichama/CitrusBrowser/issues/46) 並べ替えの最中のボタンの見た目（小）
-   - そのほか: [#54](https://github.com/ajichama/CitrusBrowser/issues/54) 選んだ文字のウェブ検索（小）・[#50](https://github.com/ajichama/CitrusBrowser/issues/50) ブックマークの画面から追加・インポート・エクスポート（小）・[#41](https://github.com/ajichama/CitrusBrowser/issues/41) 長押しの並べ替えをほかの一覧へ（中）・[#70](https://github.com/ajichama/CitrusBrowser/issues/70) リソース割り込み（中）
-5. **計測と中くらいの機能**（マイナーの版）: [#24](https://github.com/ajichama/CitrusBrowser/issues/24) 性能の計測（中）の後に、[#1](https://github.com/ajichama/CitrusBrowser/issues/1) HTTPS 優先・[#4](https://github.com/ajichama/CitrusBrowser/issues/4) メディア通知・[#9](https://github.com/ajichama/CitrusBrowser/issues/9) の小さな候補から選ぶ
-6. **1.2.0: 下限を Android 10 へ**。あわせて [#28](https://github.com/ajichama/CitrusBrowser/issues/28) コードの近代化（大）を進める
-7. **大きな作業**: [#29](https://github.com/ajichama/CitrusBrowser/issues/29) Material 3 の統一（大、議論の後）・[#6](https://github.com/ajichama/CitrusBrowser/issues/6) タブグループ（大）・[#5](https://github.com/ajichama/CitrusBrowser/issues/5) Cookie の分離（大）・[#56](https://github.com/ajichama/CitrusBrowser/issues/56) URL 欄のアイコンからサイトの情報と設定（大）
+   - そのほか: [#50](https://github.com/ajichama/CitrusBrowser/issues/50) ブックマークの画面から追加・インポート・エクスポート（小）・[#41](https://github.com/ajichama/CitrusBrowser/issues/41) 長押しの並べ替えをほかの一覧へ（中）・[#70](https://github.com/ajichama/CitrusBrowser/issues/70) リソース割り込み（中）
+4. **計測と中くらいの機能**（マイナーの版）: [#24](https://github.com/ajichama/CitrusBrowser/issues/24) 性能の計測（中）の後に、[#1](https://github.com/ajichama/CitrusBrowser/issues/1) HTTPS 優先・[#4](https://github.com/ajichama/CitrusBrowser/issues/4) メディア通知・[#9](https://github.com/ajichama/CitrusBrowser/issues/9) の小さな候補から選ぶ
+5. **1.2.0: 下限を Android 10 へ**。あわせて [#28](https://github.com/ajichama/CitrusBrowser/issues/28) コードの近代化（大）を始める。一度に全体を書き換えず、機能の領域（タブ、ツールバーと設定、ブックマークとダウンロードなど）ごとに、守る動作のテストを先に置いてから整理し、その領域の不具合と要望に進む
+6. **大きな作業**: [#29](https://github.com/ajichama/CitrusBrowser/issues/29) Material 3 の統一（大、議論の後）・[#6](https://github.com/ajichama/CitrusBrowser/issues/6) タブグループ（大）・[#5](https://github.com/ajichama/CitrusBrowser/issues/5) Cookie の分離（大）・[#56](https://github.com/ajichama/CitrusBrowser/issues/56) URL 欄のアイコンからサイトの情報と設定（大）
 
-報告者の返事を待っているもの: [#62](https://github.com/ajichama/CitrusBrowser/issues/62) Yuzu の設定の取り込み・[#64](https://github.com/ajichama/CitrusBrowser/issues/64) ページの画像が出ない。
+報告者の返事を待っているもの: [#64](https://github.com/ajichama/CitrusBrowser/issues/64) ページの画像が出ない。
 
 Google Play の公開は並行して進めます。
 
