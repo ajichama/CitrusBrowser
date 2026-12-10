@@ -71,12 +71,12 @@ run_group() {
   if ! grep -q '^OK (' "$log" || grep -q 'FAILURES!!!' "$log" || [ "$failures" -ne 0 ]; then
     echo "::error::計測テストの失敗: $name（通過 $passed 件、失敗 $failures 件）"
     failed=1
-  elif [ "$passed" -eq 0 ]; then
-    echo "::error::計測テストが1件も動いていません: $name"
-    failed=1
   elif [ "$skipped" -ne 0 ]; then
     echo "::error::飛ばした計測テストがあります: $name（通過 $passed 件、飛ばした $skipped 件）"
     awk '/^INSTRUMENTATION_STATUS: class=/ { c = substr($0, 31) } /^INSTRUMENTATION_STATUS: test=/ { t = substr($0, 30) } /^INSTRUMENTATION_STATUS_CODE: -[34]$/ { print "  飛ばした: " c "#" t }' "$log"
+    failed=1
+  elif [ "$passed" -eq 0 ]; then
+    echo "::error::計測テストが1件も動いていません: $name"
     failed=1
   else
     echo "通過: $name（$passed 件）"
