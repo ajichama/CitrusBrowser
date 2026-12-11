@@ -38,6 +38,20 @@ import javax.inject.Inject
 class ClearBrowserDataAlertDialog @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : CustomDialogPreference(context, attrs) {
     override fun crateCustomDialog(): CustomDialogFragment = ClearDialog()
 
+    /** 履歴を消したことを、ダイアログを出した画面に知らせる（画面が持つ閉じたタブの一覧も消すため。#98）。 */
+    interface OnBrowsingHistoryClearedListener {
+        fun onBrowsingHistoryCleared()
+    }
+
+    companion object {
+        /**
+         * このプロセスで履歴を消した回数。設定の画面で消したときに、ブラウザの画面が前面に戻ったときに気づくため（#98）。
+         * ファイルに残さない閉じたタブ（プライベートタブ）の一覧も、これで消す。
+         */
+        @JvmStatic
+        val historyClears = java.util.concurrent.atomic.AtomicInteger()
+    }
+
     @AndroidEntryPoint
     class ClearDialog : CustomDialogFragment() {
         private var mSelected = 0
@@ -104,6 +118,8 @@ class ClearBrowserDataAlertDialog @JvmOverloads constructor(context: Context, at
                     BrowserHistoryManager.getInstance(con.applicationContext).deleteAll()
                     // 閉じたタブの記録（browser の ClosedTabs.FILE_NAME）も履歴として消す。
                     java.io.File(con.applicationContext.filesDir, "closed_tabs.json").delete()
+                    historyClears.incrementAndGet()
+                    (activity as? OnBrowsingHistoryClearedListener)?.onBrowsingHistoryCleared()
                 }
                 7 -> con.applicationContext.contentResolver.delete(
                     (con.applicationContext as BrowserApplication).providerManager.suggestProvider.uriLocal, null, null)

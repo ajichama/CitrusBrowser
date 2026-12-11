@@ -69,6 +69,8 @@ public class BackupManager {
             case "app_tabs":
             case "app_favicon":
             case "instant-run":
+            // バックアップしない約束の場所（Android の no_backup）。WebView の計測や WorkManager の記録がある（#99）。
+            case "no_backup":
                 return false;
             default:
                 return true;
@@ -80,7 +82,14 @@ public class BackupManager {
         if (name.endsWith(".db-journal") || name.endsWith(".db-shm") || name.endsWith(".db-wal")) {
             return false;
         }
+        // WebView が内部で使う設定（プロファイルごとの設定など）は、取り込みでも使わない（#99）。
+        if (name.startsWith("WebViewProfilePrefs")) {
+            return false;
+        }
         switch (file.getName()) {
+            // 閉じたタブの記録（URL とタイトル）と、WebView の訪れたサイトの記録は、閲覧の記録なので書き出さない（#99）。
+            case "closed_tabs.json":
+            case "AwOriginVisitLoggerPrefs.xml":
             case "WebViewChromiumPrefs.xml":
             case "permission.xml":
             case "last_url_2.dat":
