@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 設定の項目（値を持つもの） | 172 | 39 | 23% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 35 | 31% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
 | 画面 | 45 | 9 | 20% |
 | メニューの項目 | 61 | 0 | 0% |
 
@@ -91,7 +91,7 @@
 | ブラウザ設定 | タブを高頻度で保存する | 設定 | `save_tabs_for_crash` | — |
 | ブラウザ設定 | 終了時にタブを保存 | 設定 | `save_last_tabs` | — |
 | ブラウザ設定 | 終了時にピン留めタブを保存 | 設定 | `save_pinned_tabs` | — |
-| ブラウザ設定 | 閉じたタブを保存 | 設定 | `save_closed_tab` | `BrowserTabSmokeTest`、`PortableImportTest` |
+| ブラウザ設定 | 閉じたタブを保存 | 設定 | `save_closed_tab` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`PortableImportTest` |
 | ブラウザ設定 | タブを閉じた時に左のタブに移動 | 設定 | `move_to_left_tab` | — |
 | ブラウザ設定 | タブを閉じた時に親タブに移動 | 設定 | `move_to_parent` | — |
 | ブラウザ設定 | 新規タブ設定 | 入口 | `ps_new_tab_settings` | — |
@@ -307,7 +307,7 @@
 | 5300 | ページの翻訳 | `TRANSLATE_PAGE` | `TranslatePageSingleActionTest` |
 | 10000 | 新規タブ | `NEW_TAB` | `QuickControlDefaultsTest` |
 | 10030 | 新しいプライベートタブ | `NEW_PRIVATE_TAB` | — |
-| 10001 | タブを閉じる | `CLOSE_TAB` | `BrowserTabSmokeTest`、`CloseTabSingleActionTest`、`QuickControlDefaultsTest` |
+| 10001 | タブを閉じる | `CLOSE_TAB` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`CloseTabSingleActionTest`、`QuickControlDefaultsTest` |
 | 10002 | すべてのタブを閉じる | `CLOSE_ALL` | — |
 | 10003 | 他のタブをすべて閉じる | `CLOSE_OTHERS` | — |
 | 10005 | 左のタブへ移動 | `LEFT_TAB` | `BrowserTabSmokeTest` |
@@ -317,7 +317,7 @@
 | 10010 | タブ一覧 | `TAB_LIST` | `QuickControlDefaultsTest`、`TabListSingleActionTest` |
 | 10015 | 左のタブをすべて閉じる | `CLOSE_ALL_LEFT` | — |
 | 10016 | 右のタブをすべて閉じる | `CLOSE_ALL_RIGHT` | — |
-| 10020 | タブの復元 | `RESTORE_TAB` | `BrowserTabSmokeTest`、`QuickControlDefaultsTest` |
+| 10020 | タブの復元 | `RESTORE_TAB` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`QuickControlDefaultsTest` |
 | 10021 | タブの複製 | `REPLICATE_TAB` | — |
 | 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `ShowSearchBoxActionTest` |
 | 35001 | 検索バーへ貼り付け | `PASTE_SEARCHBOX` | `PasteSearchBoxActionTest` |
@@ -332,7 +332,7 @@
 | 35022 | パターンマッチに追加 | `ADD_PATTERN` | — |
 | 35023 | ホーム画面へ追加 | `ADD_TO_HOME` | — |
 | 35031 | サブジェスチャー | `SUB_GESTURE` | — |
-| 35300 | データ消去 | `CLEAR_DATA` | — |
+| 35300 | データ消去 | `CLEAR_DATA` | `BrowsingRecordsTest` |
 | 35301 | Proxy設定 | `SHOW_PROXY_SETTING` | — |
 | 35302 | 画面の向きの設定 | `ORIENTATION_SETTING` | — |
 | 35304 | リンクを開くときの設定 | `OPEN_LINK_SETTING` | — |

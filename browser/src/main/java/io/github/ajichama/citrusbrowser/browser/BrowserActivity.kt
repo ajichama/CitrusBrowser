@@ -75,6 +75,7 @@ import io.github.ajichama.citrusbrowser.download.ui.FastDownloadActivity
 import io.github.ajichama.citrusbrowser.download.ui.fragment.SaveWebArchiveDialog
 import io.github.ajichama.citrusbrowser.favicon.FaviconManager
 import io.github.ajichama.citrusbrowser.history.repository.BrowserHistoryManager
+import io.github.ajichama.citrusbrowser.legacy.settings.preference.ClearBrowserDataAlertDialog
 import io.github.ajichama.citrusbrowser.legacy.Constants
 import io.github.ajichama.citrusbrowser.legacy.action.Action
 import io.github.ajichama.citrusbrowser.legacy.action.ActionNameMap
@@ -132,7 +133,8 @@ import javax.inject.Inject
 import kotlin.random.Random
 
 @AndroidEntryPoint
-class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDialog.OnFinishDialogCallBack, AddAdBlockDialog.OnAdBlockListUpdateListener, WebRtcRequest, SaveWebArchiveDialog.OnSaveWebViewListener, WebViewProvider {
+class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDialog.OnFinishDialogCallBack, AddAdBlockDialog.OnAdBlockListUpdateListener, WebRtcRequest, SaveWebArchiveDialog.OnSaveWebViewListener, WebViewProvider,
+    ClearBrowserDataAlertDialog.OnBrowsingHistoryClearedListener {
 
     private lateinit var asyncPermissions: AsyncPermissions
     private val handler = Handler(Looper.getMainLooper())
@@ -416,10 +418,24 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         }
     }
 
+    /** 前面に戻ったときに、ほかの画面で履歴が消されたかを見るための回数（#98）。 */
+    private var seenHistoryClears = ClearBrowserDataAlertDialog.historyClears.get()
+
+    /** この画面から出した「データの消去」で履歴を消したときに、閉じたタブの一覧も消す（#98）。 */
+    override fun onBrowsingHistoryCleared() {
+        seenHistoryClears = ClearBrowserDataAlertDialog.historyClears.get()
+        closedTabs.clear()
+    }
+
     override fun onResume() {
         super.onResume()
         isResumed = true
-        // 設定画面で履歴を消したときは、閉じたタブの記録も消す。
+        // 設定画面で履歴を消したときは、閉じたタブの記録も消す（ファイルに残さないプライベートタブの分も。#98）。
+        val historyClears = ClearBrowserDataAlertDialog.historyClears.get()
+        if (historyClears != seenHistoryClears) {
+            seenHistoryClears = historyClears
+            closedTabs.clear()
+        }
         closedTabs.dropIfFileDeleted()
     }
 
@@ -1293,6 +1309,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         if (finish_clear and 0x20 != 0) {
             val manager = BrowserHistoryManager.getInstance(this)
             manager.deleteAll()
+            // 閉じたタブの記録も履歴として消す（#98）。
+            closedTabs.clear()
         }
         if (finish_clear and 0x40 != 0) {
             contentResolver.delete((applicationContext as BrowserApplication).providerManager.suggestProvider.uriLocal, null, null)
