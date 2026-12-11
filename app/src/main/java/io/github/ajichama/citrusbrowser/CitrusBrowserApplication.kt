@@ -52,6 +52,8 @@ class CitrusBrowserApplication : Application(), BrowserApplication {
 
     override fun onCreate() {
         super.onCreate()
+        // キャッシュの消去で頼まれた、サイトの Service Worker の保存の削除は、WebView を使い始める前に行う（#118）。
+        if (isMainProcess()) io.github.ajichama.citrusbrowser.webview.ServiceWorkerStorage.clearIfRequested(this)
         registerDownloadNotification()
         registerAdBlockNotification()
 

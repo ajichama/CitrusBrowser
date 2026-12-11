@@ -21,6 +21,7 @@ import android.webkit.GeolocationPermissions;
 import android.webkit.WebStorage;
 
 import io.github.ajichama.citrusbrowser.core.utility.utils.FileUtils;
+import io.github.ajichama.citrusbrowser.webview.ServiceWorkerStorage;
 
 public class BrowserManager {
     //same as pref_newtab_values
@@ -41,6 +42,8 @@ public class BrowserManager {
 
     public static void clearCache(Context context) {
         FileUtils.deleteDirectoryContents(context.getCacheDir());
+        // サイトの Service Worker の保存は WebView が使っている間は消せないので、次の起動の最初に消す（#118）。
+        ServiceWorkerStorage.requestClear(context);
     }
 
     public static void clearGeolocation() {
