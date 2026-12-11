@@ -127,14 +127,10 @@ internal class PortableImport private constructor(
                 if ((!useScripts || scripts == null) && values.remove("userjs_enable") != null) ignored++
                 if (!useGestures) listOf("gesture_enable_web", "multi_finger_gesture").forEach { if (values.remove(it) != null) ignored++ }
                 if (useSettings) {
-                    // 取り込んだ設定にも、CitrusBrowser で変えた初期値（閉じたタブ・ポップアップ）を次の起動で反映する。
-                    io.github.ajichama.citrusbrowser.legacy.settings.data.DefaultsMigration.resetAfterImport(context)
                     actionFiles.forEach { (path, bytes) ->
                         val encoded = ImportActions.validate(path, bytes, remap)
                         if (encoded == null) ignored++ else changes[target(path)] = encoded
                     }
-                    // 取り込んだ長押しメニューにも、後から加えた項目（画像をコピー）を次の起動で足す。
-                    if (actionFiles.isNotEmpty()) io.github.ajichama.citrusbrowser.legacy.action.manager.LongPressMenuMigration.resetAfterImport(context)
                     if (search != null) {
                         val current = readCurrent(SearchImport.PATH, 2 * 1024 * 1024)?.let { SearchImport.decode(it, moshi) }
                             ?: SearchSettings(0, 0, emptyList())
@@ -218,6 +214,12 @@ internal class PortableImport private constructor(
             // 正常完了時だけ、その処理が作った退避を削除する。
             runCatching { recovery.deleteRecursively() }
             recoveryDirectory = null
+            // 取り込んだ設定にも、CitrusBrowser で変えた初期値（閉じたタブ・ポップアップ）と、後から加えた長押しメニューの項目
+            // （画像をコピー）を次の起動で反映する。保存が失敗したときに今の設定へ反映し直さないよう、成功した後にだけ行う（#100）。
+            if (useSettings) {
+                io.github.ajichama.citrusbrowser.legacy.settings.data.DefaultsMigration.resetAfterImport(context)
+                if (actionFiles.isNotEmpty()) io.github.ajichama.citrusbrowser.legacy.action.manager.LongPressMenuMigration.resetAfterImport(context)
+            }
             if (useDial && result.speedDialAdded > 0) runCatching { SpeedDialHtml.clearCache(context) }
             // 後で読むの一覧はプロバイダーがメモリに持つ。読み直さないと、次の保存で取り込んだ分を上書きしてしまう。
             if (result.readItLaterAdded > 0) runCatching {

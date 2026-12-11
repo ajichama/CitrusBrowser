@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 38 | 22% |
+| 設定の項目（値を持つもの） | 172 | 39 | 23% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
 | 画面 | 45 | 9 | 20% |
@@ -91,7 +91,7 @@
 | ブラウザ設定 | タブを高頻度で保存する | 設定 | `save_tabs_for_crash` | — |
 | ブラウザ設定 | 終了時にタブを保存 | 設定 | `save_last_tabs` | — |
 | ブラウザ設定 | 終了時にピン留めタブを保存 | 設定 | `save_pinned_tabs` | — |
-| ブラウザ設定 | 閉じたタブを保存 | 設定 | `save_closed_tab` | `BrowserTabSmokeTest`、`BrowsingRecordsTest` |
+| ブラウザ設定 | 閉じたタブを保存 | 設定 | `save_closed_tab` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`PortableImportTest` |
 | ブラウザ設定 | タブを閉じた時に左のタブに移動 | 設定 | `move_to_left_tab` | — |
 | ブラウザ設定 | タブを閉じた時に親タブに移動 | 設定 | `move_to_parent` | — |
 | ブラウザ設定 | 新規タブ設定 | 入口 | `ps_new_tab_settings` | — |
@@ -137,7 +137,7 @@
 | ページ設定 | JavaScriptを有効にする | 設定 | `javascript` | `BrowserTabSmokeTest` |
 | ページ設定 | ページを全体表示で開く | 設定 | `load_overview` | — |
 | ページ設定 | ページを常に広域表示する | 設定 | `web_wideview` | — |
-| ページ設定 | ページのポップアップを許可する | 設定 | `web_popup` | — |
+| ページ設定 | ページのポップアップを許可する | 設定 | `web_popup` | `PortableImportTest` |
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
