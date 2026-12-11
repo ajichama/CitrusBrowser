@@ -42,6 +42,7 @@ import io.github.ajichama.citrusbrowser.search.repository.SearchImport
 import okio.Buffer
 import io.github.ajichama.citrusbrowser.bookmark.repository.BookmarkManager
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
+import io.github.ajichama.citrusbrowser.legacy.settings.data.DefaultsMigration
 import io.github.ajichama.citrusbrowser.legacy.action.manager.SingleActionFile
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDial
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDialManager
@@ -256,6 +257,40 @@ class PortableImportTest {
         }
         assertEquals("after", prefs.getString("user_agent", null))
         assertTrue(f.context.filesDir.listFiles()!!.any { it.name.startsWith("import-recovery-") })
+    }
+
+    /** #100: 設定の取り込みの保存に失敗しても、次の起動で今の設定（閉じたタブ・ポップアップ）が初期値に戻らない。 */
+    @Test fun failedSettingsImportDoesNotReapplyCitrusDefaultsOnNextStart() = fixture { f ->
+        val prefs = AppPrefs.getPreference(f.context)
+        // 初期値の反映は済んでいて、その後で利用者が逆の値にした状態。
+        DefaultsMigration.migrate(f.context)
+        val longPress = f.context.getSharedPreferences("long_press_menu_migration", Context.MODE_PRIVATE)
+        longPress.edit().putBoolean("copy_image_added", true).commit()
+        prefs.edit().putBoolean("save_closed_tab", false).putBoolean("web_popup", true).commit()
+        val input = f.zip(mapOf(ImportArchive.PREFERENCES to "<map><boolean name='javascript' value='false'/></map>".toByteArray(),
+            "app_action1_hbtn/1.dat" to "[[1020,null]]".toByteArray()))
+        PortableImport.prepare(f.context, Uri.fromFile(input)).use { plan ->
+            f.context.failNextPreferenceCommit = true
+            assertThrows(Exception::class.java) { plan.apply(setOf(ImportCategory.Settings), "unused") }
+        }
+        // 次の起動と同じ処理を通す。
+        DefaultsMigration.migrate(f.context)
+        assertFalse("閉じたタブを保存する設定が初期値に変わりました", prefs.getBoolean("save_closed_tab", true))
+        assertTrue("ポップアップの設定が初期値に変わりました", prefs.getBoolean("web_popup", false))
+        assertTrue("長押しメニューに項目を足し直す状態になりました", longPress.getBoolean("copy_image_added", false))
+    }
+
+    /** #100 の裏: 取り込みが成功したときは、取り込んだ設定にも次の起動で CitrusBrowser の初期値を1回だけ反映する。 */
+    @Test fun successfulSettingsImportReappliesCitrusDefaultsOnNextStart() = fixture { f ->
+        val prefs = AppPrefs.getPreference(f.context)
+        DefaultsMigration.migrate(f.context)
+        val input = f.zip(mapOf(ImportArchive.PREFERENCES to
+            "<map><boolean name='save_closed_tab' value='false'/><boolean name='web_popup' value='true'/></map>".toByteArray()))
+        PortableImport.prepare(f.context, Uri.fromFile(input)).use { plan -> plan.apply(setOf(ImportCategory.Settings), "unused") }
+        assertFalse("取り込んだ値が保存されていません", prefs.getBoolean("save_closed_tab", true))
+        DefaultsMigration.migrate(f.context)
+        assertTrue("取り込んだ設定に、閉じたタブの初期値が反映されていません", prefs.getBoolean("save_closed_tab", false))
+        assertFalse("取り込んだ設定に、ポップアップの初期値が反映されていません", prefs.getBoolean("web_popup", true))
     }
 
     private fun intentAction(intent: Intent): ByteArray = Buffer().also { buffer -> JsonWriter.of(buffer).use { writer ->
