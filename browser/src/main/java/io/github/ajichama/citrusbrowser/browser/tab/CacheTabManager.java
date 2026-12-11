@@ -298,11 +298,20 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
 
     @Override
     public void clearExceptPinnedTab() {
-        mTabStorage.clearExceptPinnedTab((index, id) -> {
+        // 終了時は読み込み済みの選択を、起動時（読み込む前）は保存した選択を、残ったタブでの位置に直す（#102）。
+        boolean loaded = mCurrentNo >= 0;
+        int current = loaded ? mCurrentNo : mTabStorage.loadCurrentTab();
+        int next = mTabStorage.clearExceptPinnedTab(current, (index, id) -> {
             synchronized (mTabCache) {
                 mTabCache.remove(id);
             }
         });
+        if (loaded) {
+            mCurrentNo = next;
+            if (next >= 0) currentId = mTabStorage.getIndexData(next).getId();
+        } else {
+            mTabStorage.saveCurrentTab(next);
+        }
     }
 
     @Override

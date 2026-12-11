@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 39 | 23% |
+| 設定の項目（値を持つもの） | 172 | 41 | 24% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
 | 画面 | 45 | 9 | 20% |
@@ -89,8 +89,8 @@
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 履歴を表示 | 設定 | `search_suggest_histories` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | ブックマークを表示 | 設定 | `search_suggest_bookmarks` | — |
 | ブラウザ設定 | タブを高頻度で保存する | 設定 | `save_tabs_for_crash` | — |
-| ブラウザ設定 | 終了時にタブを保存 | 設定 | `save_last_tabs` | — |
-| ブラウザ設定 | 終了時にピン留めタブを保存 | 設定 | `save_pinned_tabs` | — |
+| ブラウザ設定 | 終了時にタブを保存 | 設定 | `save_last_tabs` | `PinnedTabsAfterExitTest` |
+| ブラウザ設定 | 終了時にピン留めタブを保存 | 設定 | `save_pinned_tabs` | `PinnedTabsAfterExitTest` |
 | ブラウザ設定 | 閉じたタブを保存 | 設定 | `save_closed_tab` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`PortableImportTest` |
 | ブラウザ設定 | タブを閉じた時に左のタブに移動 | 設定 | `move_to_left_tab` | — |
 | ブラウザ設定 | タブを閉じた時に親タブに移動 | 設定 | `move_to_parent` | — |
@@ -396,7 +396,7 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |
