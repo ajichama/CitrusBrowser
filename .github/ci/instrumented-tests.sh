@@ -99,6 +99,11 @@ done
 install_apk module/adblock/build/outputs/apk/androidTest/debug/adblock-debug-androidTest.apk
 run_group "広告ブロック（モジュール）" "$PKG.adblock.test/androidx.test.runner.AndroidJUnitRunner"
 
+# 旧来の構成のモジュール（legacy）の計測テスト。データの取り込みと、バックアップの往復（書き出し → 取り込み）を、
+# 本体のデータとは分けた場所で確かめる。
+install_apk legacy/build/outputs/apk/androidTest/debug/legacy-debug-androidTest.apk
+run_group "データの取り込みとバックアップ（legacy モジュール）" "$PKG.legacy.test/androidx.test.runner.AndroidJUnitRunner"
+
 # 失敗したときの調べ物のために、端末のログを残す。
 # 組み合わせの試験が残した、成り立たなかった組み合わせの画面も取り出す。
 if [ "$failed" -ne 0 ]; then

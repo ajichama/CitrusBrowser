@@ -104,7 +104,7 @@ jobs:
 
       - name: 本体と計測テストの APK を作る
         run: >
-          bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :module:adblock:assembleDebugAndroidTest --stacktrace
+          bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :module:adblock:assembleDebugAndroidTest :legacy:assembleDebugAndroidTest --stacktrace
           -Pkotlin.project.persistent.dir=${{ runner.temp }}/kotlin
 
       # エミュレーターのハードウェア加速（KVM）を使えるようにする。

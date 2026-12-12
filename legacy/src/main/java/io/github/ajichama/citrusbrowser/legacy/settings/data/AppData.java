@@ -62,7 +62,7 @@ public class AppData {
     public static void settingInitialValue(Context context, SharedPreferences shared_preference, Moshi moshi, AbpDatabase abpDatabase) {
         boolean modified = false;
         int lastLaunch = AppPrefs.lastLaunchVersion.get();
-        if (lastLaunch < 0) {
+        if (LaunchUpgrade.isFirstLaunch(lastLaunch)) {
             Logger.d(TAG, "is first launch");
 
 
@@ -234,18 +234,18 @@ public class AppData {
 
         int prefVersionCode = AppPrefs.lastLaunchPrefVersion.get();
 
-        if (lastLaunch >= 0 && (lastLaunch < 410010 || prefVersionCode < PREF_VERSION)) {
+        if (LaunchUpgrade.runsLegacyUpgrade(lastLaunch, prefVersionCode, PREF_VERSION)) {
             //version up code
-            if (lastLaunch < 410010) {
+            if (LaunchUpgrade.resetsAdBlockFilters(lastLaunch)) {
                 AdBlockInitSupportKt.initAbpFilter(context, abpDatabase);
                 AdBlockInitSupportKt.disableCitrusList(abpDatabase);
             }
 
-            if (lastLaunch <= 410013) {
+            if (LaunchUpgrade.updatesAllFilters(lastLaunch)) {
                 AbpUpdateService.Companion.updateAll(context, true);
             }
 
-            if (lastLaunch <= 410015) {
+            if (LaunchUpgrade.movesClassicDownloadFolder(lastLaunch)) {
                 //noinspection deprecation
                 String classicDownloadUri = "file://" + Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();
                 if (AppPrefs.download_folder.get().equals(classicDownloadUri)) {
@@ -259,8 +259,8 @@ public class AppData {
 
         int versionCode = (int) ContextExtensionsKt.getVersionCode(context);
 
-        if (versionCode > lastLaunch) {
-            if (lastLaunch > -1) {
+        if (LaunchUpgrade.isNewerVersion(lastLaunch, versionCode)) {
+            if (LaunchUpgrade.upgradesUserAgents(lastLaunch, versionCode)) {
                 UserAgentList list = new UserAgentList();
                 list.read(context, moshi);
                 UserAgentUpdaterKt.upgrade(list);
