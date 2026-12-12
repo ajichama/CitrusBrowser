@@ -78,8 +78,8 @@
 - **証明書エラーの警告**: 決定ボタンを「戻る」にし、「詳細」の先にだけ「それでも進む」を置く2段階にしました（#12）。
 
 ### Android の対応範囲
-- 今は minSdk 24（Android 7.0）、targetSdk・compileSdk は 37 です。
-- 下限は段階的に上げます。1.1.0 で Android 8.0（API 26）、1.2.0 で Android 10（API 29）の予定です（理由は [ROADMAP.md](ROADMAP.md) の「対応する Android の下限」）。
+- 1.1.0 から minSdk 26（Android 8.0）、targetSdk・compileSdk は 37 です（1.0.x は minSdk 24）。
+- 下限は段階的に上げます。1.2.0 で Android 10（API 29）の予定です（理由は [ROADMAP.md](ROADMAP.md) の「対応する Android の下限」）。
 
 ## 4. 設計の意図と、決めた方針
 

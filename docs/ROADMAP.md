@@ -24,8 +24,8 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 
 | 版 | 下限 | 理由 |
 |---|---|---|
-| 1.0.x（今） | Android 7.0（API 24） | |
-| 1.1.0 | Android 8.0（API 26） | Android 7 の WebView は 2023年の版で更新が止まっている。GeckoView の下限とも揃う |
+| 1.0.x | Android 7.0（API 24） | |
+| 1.1.0（今） | Android 8.0（API 26） | Android 7 の WebView は 2023年の版で更新が止まっている。GeckoView の下限とも揃う |
 | 1.2.0 | Android 10（API 29） | Android 8・9 の WebView も更新が止まっている。WebView が更新され続ける端末だけにする |
 
 - 下限を上げる1つ前の版のリリースノートで、次の版から対象外になる Android の版を予告します。対象外になった端末でも、それまでの版はそのまま使えます（GitHub Releases に残します）。
@@ -67,7 +67,7 @@ Google Play の公開は並行して進めます。
 
 ## 候補
 
-本体は minSdk 24 です（2026-11-20 に 23 から変更。1.1.0 で 26、1.2.0 で 29 へ上げる予定は上の「対応する Android の下限」）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
+本体は minSdk 26 です（2026-11-20 に 23 から 24 へ、1.1.0 で 26 へ変更。1.2.0 で 29 へ上げる予定は上の「対応する Android の下限」）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
 
 | 番号 | 機能 | 内容 | WebView での実現性 | 実装量 | 利便性への影響 |
 |---|---|---|---|---|---|
