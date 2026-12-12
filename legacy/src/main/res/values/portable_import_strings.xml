@@ -21,6 +21,7 @@
     <string name="legacy_import_normalization_warning">Some settings could not be refreshed immediately. Restart the app and check your settings.</string>
     <string name="legacy_import_invalid">The export could not be read or validated. No data was imported. Check the format, file size and free storage space.</string>
     <string name="legacy_import_apply_failed">Import failed. The previous data was restored. Keep the original export and try again after checking free storage space.</string>
+    <string name="legacy_import_failure_detail">Reason: %1$s</string>
     <string name="legacy_import_recovery">Import and recovery could not be completed. Recovery copies have been kept in the app. Keep your original export, stop making changes and check your saved data before retrying.</string>
     <string name="legacy_import_merge_dial">Add or merge exported speed dial</string>
     <string name="legacy_import_result_config">Added %1$d configuration entries, %2$d scripts and %3$d gestures. Kept %4$d duplicates; skipped %5$d unsupported or unresolved items.</string>
@@ -28,6 +29,7 @@
     <string name="legacy_import_gestures">Gestures: %1$d items. Keep existing actions for matching strokes/finger traces; remap internal IDs</string>
     <string name="legacy_import_scripts">User scripts: %1$d items. Keep existing code and enabled state with the same name/namespace. Trust the code before selecting</string>
     <string name="legacy_import_read_later">Read it later: add %1$d saved pages. Keep existing matching pages</string>
+    <string name="legacy_import_broken_files">These files could not be read and will not be imported. The rest can still be imported.\n%1$s</string>
     <string name="legacy_import_skipped_files">%1$,d files in the backup (page cache, browsing history, internal app data, etc.) are not part of the migration and will not be read.</string>
     <string name="legacy_import_excluded_items">%1$,d items in the backup data cannot be used by Citrus (unsupported actions, empty URL patterns, etc.) and will be skipped.</string>
     <string name="legacy_import_result_read_later">Added %1$d read-it-later pages.</string>

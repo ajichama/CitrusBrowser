@@ -100,6 +100,15 @@ class ImportArchiveTest {
         assertThrows(IOException::class.java) { ImportArchive.stage(ByteArrayInputStream(bytes), directory, ImportArchive.Limits(entries = 512)) }
         assertTrue(directory.listFiles()!!.isEmpty())
     }
+    @Test fun unrelatedEntriesWithUnusualNamesAreSkippedInsteadOfFailingTheWholeImport() {
+        // Yuzu の書き出しはデータ領域のファイルを名前のまま入れる。取り込まないファイルの名前が変わっていても、
+        // 名前のとおりに書き出すことはないので、全体を失敗にせず読み飛ばす（#62）。
+        val names = listOf("files/odd\\name", "app_x:y/data", "files/ctl\u0001", "files//empty", "../outside", "/absolute")
+        val bytes = archive(ImportArchive.PREFERENCES to "<map/>".toByteArray(), *names.map { it to "x".toByteArray() }.toTypedArray())
+        val result = stage(bytes)
+        assertEquals(setOf(ImportArchive.PREFERENCES), result.files.keys)
+        assertEquals(names.size, result.ignored)
+    }
     @Test fun crcMismatchAndJavaBinaryAreRejected() {
         val body = "unique-marker".toByteArray()
         val bytes = ByteArrayOutputStream().also { output -> ZipOutputStream(output).use { zip ->

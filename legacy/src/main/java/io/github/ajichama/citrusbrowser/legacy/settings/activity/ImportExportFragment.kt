@@ -135,7 +135,9 @@ class ImportExportFragment : CitrusPreferenceFragment() {
                             portableModel.acknowledge()
                         }
                         is PortableImportState.Failed -> {
-                            val message = when { state.recovery -> R.string.legacy_import_recovery; state.applying -> R.string.legacy_import_apply_failed; else -> R.string.legacy_import_invalid }
+                            val base = when { state.recovery -> R.string.legacy_import_recovery; state.applying -> R.string.legacy_import_apply_failed; else -> R.string.legacy_import_invalid }
+                            // 止まった理由を添える（#62）。
+                            val message = getString(base) + (state.detail?.let { "\n\n" + getString(R.string.legacy_import_failure_detail, it) } ?: "")
                             AlertDialog.Builder(requireContext()).setTitle(R.string.failed).setMessage(message)
                                 .setPositiveButton(android.R.string.ok, null).show()
                             portableModel.acknowledge()

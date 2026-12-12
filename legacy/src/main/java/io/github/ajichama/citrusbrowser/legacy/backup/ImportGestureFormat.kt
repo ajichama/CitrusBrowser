@@ -77,9 +77,12 @@ internal object ImportGestureFormat {
     fun shape(sample: Sample): List<List<Pair<Float, Float>>> = sample.strokes.map { stroke -> stroke.points.map { it.x to it.y } }
 
     fun requirePairs(paths: Set<String>) {
-        for (id in 0..1) {
-            val base = "app_gestures1/$id"
-            if (("$base.lib.dat" in paths) != ("$base.list.dat" in paths)) throw IOException("ジェスチャーの線と操作の組が欠けています。")
-        }
+        for (id in 0..1) requirePair(paths, id)
+    }
+
+    /** 手書きジェスチャー [id] の線と操作が、そろっているか、どちらも無いことを確かめる。 */
+    fun requirePair(paths: Set<String>, id: Int) {
+        val base = "app_gestures1/$id"
+        if (("$base.lib.dat" in paths) != ("$base.list.dat" in paths)) throw IOException("ジェスチャーの線と操作の組が欠けています。")
     }
 }

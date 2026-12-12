@@ -115,8 +115,9 @@ internal object ImportArchive {
                             output.write(buffer, 0, count)
                         }
                     }
+                    // 名前の比較は元の名前で行う。取り込まないファイルの名前は検査で止めない（#62）。
                     val centralNames = ZipFile(archive).use { zip ->
-                        val list = zip.entries().asSequence().take(limits.entries + 1).map { checkedPath(it.name) }.toList()
+                        val list = zip.entries().asSequence().take(limits.entries + 1).map { it.name.removeSuffix("/") }.toList()
                         if (list.size > limits.entries || list.toSet().size != list.size) throw IOException("ZIP の構成が不正です。")
                         list.toSet()
                     }
@@ -126,8 +127,8 @@ internal object ImportArchive {
                     while (true) {
                         val entry = zip.nextEntry ?: break
                         if (++entries > limits.entries) throw IOException("バックアップ内のファイル数が上限を超えています。")
-                        val path = checkedPath(entry.name)
-                        if (!names.add(path)) throw IOException("バックアップ内に重複したファイルがあります。")
+                        if (!names.add(entry.name.removeSuffix("/"))) throw IOException("バックアップ内に重複したファイルがあります。")
+                        val path = safePath(entry.name)
                         if (entry.isDirectory) {
                             // directory 名の圧縮 payload も上限を通してから閉じる。
                             val before = skipped
@@ -137,7 +138,8 @@ internal object ImportArchive {
                             zip.closeEntry()
                             continue
                         }
-                        val logical = logicalName(path)
+                        // 安全でない名前は、取り込む対象の名前にならないので読み飛ばす（中身は上限と CRC の確認のために読む）。
+                        val logical = path?.let(::logicalName)
                         if (logical != null && files.containsKey(logical)) throw IOException("同じ取込対象が複数あります。")
                         copy(zip, logical)
                         zip.closeEntry()
@@ -163,13 +165,17 @@ internal object ImportArchive {
         return Staged(files, ignored)
     }
 
-    private fun checkedPath(value: String): String {
+    /**
+     * 取り込む対象として扱える名前なら、末尾の「/」を除いた名前を返す。扱えない名前は null。
+     * 名前のとおりに書き出すことはない。Yuzu の書き出しはデータ領域のファイルを名前のまま入れるので、
+     * 取り込まないファイルの名前が変わっていても全体を失敗にせず、読み飛ばす（#62）。
+     */
+    private fun safePath(value: String): String? {
         val path = value.removeSuffix("/")
-        // 名前のとおりに書き出すことはない。Yuzu のデータ領域には「:」を含むファイル名があるため、
-        // ドライブ名・スキームに見える先頭の区切りだけを拒否する。
+        // ドライブ名・スキームに見える先頭の区切り、親への移動、空の区切り、制御文字を含む名前は扱わない。
         if (path.isEmpty() || path.startsWith('/') || path.contains('\\') || path.substringBefore('/').contains(':') ||
             path.split('/').any { it.isEmpty() || it == "." || it == ".." } || path.any { it.code < 32 }) {
-            throw IOException("バックアップ内のパスが不正です。")
+            return null
         }
         return path
     }
