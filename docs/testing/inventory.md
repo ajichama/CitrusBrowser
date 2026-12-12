@@ -8,10 +8,10 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 41 | 24% |
+| 設定の項目（値を持つもの） | 172 | 43 | 25% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
-| 画面 | 45 | 9 | 20% |
+| 画面 | 45 | 10 | 22% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -84,7 +84,7 @@
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest` |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索バーに切り替えアイコンを表示 | 設定 | `search_url_show_icon` | — |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジンの切り替えを保存する | 設定 | `search_url_save_switching` | — |
-| ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | — |
+| ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | `SearchFromSearchBoxTest` |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストエンジン | 設定 | `search_suggest_engine` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 履歴を表示 | 設定 | `search_suggest_histories` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | ブックマークを表示 | 設定 | `search_suggest_bookmarks` | — |
@@ -164,7 +164,7 @@
 | プライバシー設定 | サイトの設定 | 入口 | `contentSettings` | — |
 | プライバシー設定 | キャッシュ設定 | 設定 | `web_cache` | — |
 | プライバシー設定 | 履歴設定 | 入口 | `ps_history` | — |
-| プライバシー設定 › 履歴設定 | 履歴の保存 | 設定 | `save_history` | — |
+| プライバシー設定 › 履歴設定 | 履歴の保存 | 設定 | `save_history` | `SearchFromSearchBoxTest` |
 | プライバシー設定 › 履歴設定 | 履歴を保持する期間 (日) | 設定 | `history_max_day` | — |
 | プライバシー設定 › 履歴設定 | 最大履歴件数 | 設定 | `history_max_count` | — |
 | プライバシー設定 | セキュリティ設定 | 入口 | `ps_security` | — |
@@ -319,7 +319,7 @@
 | 10016 | 右のタブをすべて閉じる | `CLOSE_ALL_RIGHT` | — |
 | 10020 | タブの復元 | `RESTORE_TAB` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`QuickControlDefaultsTest` |
 | 10021 | タブの複製 | `REPLICATE_TAB` | — |
-| 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `ShowSearchBoxActionTest` |
+| 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `SearchFromSearchBoxTest`、`ShowSearchBoxActionTest` |
 | 35001 | 検索バーへ貼り付け | `PASTE_SEARCHBOX` | `PasteSearchBoxActionTest` |
 | 35002 | クリップボードのテキストを開く | `PASTE_GO` | `PasteGoSingleActionTest` |
 | 35010 | ブックマーク | `SHOW_BOOKMARK` | — |
@@ -417,7 +417,7 @@
 | あとで読む | `ReadItLaterActivity` | — |
 | リソース割り込みの管理 | `ResourceBlockListActivity` | — |
 | RestartActivity | `RestartActivity` | — |
-| SearchActivity | `SearchActivity` | — |
+| SearchActivity | `SearchActivity` | `SearchFromSearchBoxTest` |
 | 検索エンジン設定 | `SearchUrlListActivity` | — |
 | CitrusBrowserで開く | `ShareActivity` | — |
 | SoftButtonActionActivity | `SoftButtonActionActivity` | — |

@@ -38,7 +38,7 @@ TEST_GROUPS=(
   # 終わりに画面の切り欠きの模擬を外すと、その反映（アプリの資源の更新と画面の作り直し）が遅れて届き、
   # 同じプロセスで次に動くテストの最中に画面が作り直されることがあるので、単独で動かす。
   "全画面と画面の切り欠き:FullscreenCutoutInsetsTest"
-  "スピードダイヤルとタブの色と固定したタブ:SpeedDialScreenLinkTest,TabColorsAfterRestartTest,PinnedTabsAfterExitTest"
+  "スピードダイヤルとタブの色と固定したタブと検索:SpeedDialScreenLinkTest,TabColorsAfterRestartTest,PinnedTabsAfterExitTest,SearchFromSearchBoxTest"
   "アイコンの色と公開の API とライセンスの画面:ImageTintLayoutsTest,PublicApiReplacementTest,LicensesInsetsTest"
   "広告ブロックの購読と設定の画面:AbpHttpSubscriptionIntegrationTest,AbpUpdateIntegrationTest,AdBlockSettingsRoutingTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
