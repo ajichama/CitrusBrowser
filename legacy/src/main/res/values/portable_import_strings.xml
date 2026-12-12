@@ -21,6 +21,7 @@
     <string name="legacy_import_normalization_warning">Some settings could not be refreshed immediately. Restart the app and check your settings.</string>
     <string name="legacy_import_invalid">The export could not be read or validated. No data was imported. Check the format, file size and free storage space.</string>
     <string name="legacy_import_apply_failed">Import failed. The previous data was restored. Keep the original export and try again after checking free storage space.</string>
+    <string name="legacy_import_failure_detail">Reason: %1$s</string>
     <string name="legacy_import_recovery">Import and recovery could not be completed. Recovery copies have been kept in the app. Keep your original export, stop making changes and check your saved data before retrying.</string>
     <string name="legacy_import_merge_dial">Add or merge exported speed dial</string>
     <string name="legacy_import_result_config">Added %1$d configuration entries, %2$d scripts and %3$d gestures. Kept %4$d duplicates; skipped %5$d unsupported or unresolved items.</string>

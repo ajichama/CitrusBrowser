@@ -295,30 +295,37 @@ internal class PortableImport private constructor(
             try {
                 val archive = (app.contentResolver.openInputStream(uri) ?: throw IOException("文書を開けません。"))
                     .use { ImportArchive.stage(it, staging) }
-                val preferences = archive.files[ImportArchive.PREFERENCES]?.readBytes()?.let(ImportPreferences::parse)?.let(ImportPreferences::known)
+                // 失敗したときに、どのファイルで止まったかを画面に出せるよう、読むファイルの名前を添える（#62）。
+                val preferences = archive.files[ImportArchive.PREFERENCES]?.let { file ->
+                    ImportFailure.reading(ImportArchive.PREFERENCES) { ImportPreferences.known(ImportPreferences.parse(file.readBytes())) }
+                }
                 var ignored = preferences?.ignored ?: 0
                 val actions = linkedMapOf<String, ByteArray>()
                 archive.files.filterKeys { it.startsWith("app_action1_") }.forEach { (path, file) ->
-                    val validated = ImportActions.validate(path, file.readBytes())
+                    val validated = ImportFailure.reading(path) { ImportActions.validate(path, file.readBytes()) }
                     if (validated == null) ignored++ else actions[path] = validated
                 }
-                val bookmarks = archive.files[ImportArchive.BOOKMARK]?.readBytes()?.let(BookmarkImport::json)
-                    ?: archive.files[ImportArchive.HTML]?.readBytes()?.let(BookmarkImport::html)
-                val dial = archive.files[ImportArchive.DIAL]?.let(SpeedDialImport::read)
+                val bookmarks = archive.files[ImportArchive.BOOKMARK]?.let { ImportFailure.reading(ImportArchive.BOOKMARK) { BookmarkImport.json(it.readBytes()) } }
+                    ?: archive.files[ImportArchive.HTML]?.let { ImportFailure.reading(ImportArchive.HTML) { BookmarkImport.html(it.readBytes()) } }
+                val dial = archive.files[ImportArchive.DIAL]?.let { ImportFailure.reading(ImportArchive.DIAL) { SpeedDialImport.read(it) } }
                 val moshi = (app as? BrowserApplication)?.moshi ?: Moshi.Builder().build()
-                val search = archive.files[SearchImport.PATH]?.readBytes()?.let { SearchImport.decode(it, moshi) }
-                val userSettings = archive.files.filterKeys { it in ImportUserSettings.paths }.map { (path, file) -> ImportUserSettings.validate(path, file.readBytes()) }
+                val search = archive.files[SearchImport.PATH]?.let { ImportFailure.reading(SearchImport.PATH) { SearchImport.decode(it.readBytes(), moshi) } }
+                val userSettings = archive.files.filterKeys { it in ImportUserSettings.paths }.map { (path, file) ->
+                    ImportFailure.reading(path) { ImportUserSettings.validate(path, file.readBytes()) }
+                }
                 ignored += userSettings.sumOf { it.ignored }
-                val scripts = archive.files[ImportScript.PATH]?.let(ImportScript::read)
+                val scripts = archive.files[ImportScript.PATH]?.let { ImportFailure.reading(ImportScript.PATH) { ImportScript.read(it) } }
                 ImportGestureFormat.requirePairs(archive.files.keys)
                 val gestures = (0..1).mapNotNull { id ->
-                    archive.files["app_gestures1/$id.lib.dat"]?.let { lib -> ImportGestures.pair(id, lib.readBytes(), archive.files.getValue("app_gestures1/$id.list.dat")) }
+                    archive.files["app_gestures1/$id.lib.dat"]?.let { lib ->
+                        ImportFailure.reading("app_gestures1/$id.lib.dat") { ImportGestures.pair(id, lib.readBytes(), archive.files.getValue("app_gestures1/$id.list.dat")) }
+                    }
                 }
                 ignored += gestures.sumOf { it.ignored }
                 val multi = archive.files[ImportGestures.MULTI]?.readBytes()
-                val parsedMulti = multi?.let { ImportGestures.multi(it) }
+                val parsedMulti = multi?.let { ImportFailure.reading(ImportGestures.MULTI) { ImportGestures.multi(it) } }
                 ignored += parsedMulti?.second ?: 0
-                val readItLater = ImportReadItLater.prepare(archive.files[ImportReadItLater.INDEX]?.readBytes(), archive.files)
+                val readItLater = ImportFailure.reading(ImportReadItLater.INDEX) { ImportReadItLater.prepare(archive.files[ImportReadItLater.INDEX]?.readBytes(), archive.files) }
                 ignored += readItLater.ignored
                 val categories = buildSet {
                     if (!preferences?.values.isNullOrEmpty() || actions.isNotEmpty() || search != null || userSettings.isNotEmpty()) add(ImportCategory.Settings)

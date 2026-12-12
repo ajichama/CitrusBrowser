@@ -37,7 +37,8 @@ internal sealed class PortableImportState {
     data class Ready(val preview: ImportPreview) : PortableImportState()
     data object Applying : PortableImportState()
     data class Complete(val result: ImportResult) : PortableImportState()
-    data class Failed(val applying: Boolean, val recovery: Boolean) : PortableImportState()
+    /** [detail] は失敗の画面に添える理由（どのファイル・どの検査で止まったか。#62）。 */
+    data class Failed(val applying: Boolean, val recovery: Boolean, val detail: String? = null) : PortableImportState()
 }
 
 /** SAF の選択後に private cache へ staging し、画面回転では計画を保持する。 */
@@ -59,9 +60,9 @@ internal class PortableImportViewModel(application: Application) : AndroidViewMo
                 candidate = null
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
-                // 画面には失敗した段階だけを示すので、理由はログに残す（例外の文は固定で、取り込むデータの中身を含まない）。
+                // 画面には失敗した段階と、取り込むデータの中身を含まない理由を示す（#62）。詳しい経過はログに残す。
                 Log.w(TAG, "取り込みの準備に失敗しました", error)
-                mutableState.value = PortableImportState.Failed(applying = false, recovery = false)
+                mutableState.value = PortableImportState.Failed(applying = false, recovery = false, detail = ImportFailure.describe(error))
             }
             finally { candidate?.close() }
         }
@@ -93,7 +94,7 @@ internal class PortableImportViewModel(application: Application) : AndroidViewMo
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 Log.w(TAG, "取り込みの適用に失敗しました", error)
-                mutableState.value = PortableImportState.Failed(applying = true, recovery = prepared.recoveryRequired)
+                mutableState.value = PortableImportState.Failed(applying = true, recovery = prepared.recoveryRequired, detail = ImportFailure.describe(error))
             }
             finally { prepared.close() }
         }

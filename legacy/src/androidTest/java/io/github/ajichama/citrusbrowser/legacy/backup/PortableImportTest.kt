@@ -236,6 +236,14 @@ class PortableImportTest {
         assertEquals(201L, Intent.parseUri(releaseResult, Intent.URI_INTENT_SCHEME).getLongExtra("id", -1))
     }
 
+    @Test fun failedPreparationNamesTheFileAndKindWithoutImportedData() = fixture { f ->
+        // 失敗の画面に添える理由に、止まったファイルの名前と例外の種類が入り、壊れた中身は入らない（#62）。
+        val input = f.zip(mapOf(ImportArchive.PREFERENCES to "<map/>".toByteArray(), SearchImport.PATH to "{private-broken".toByteArray()))
+        val error = assertThrows(Exception::class.java) { PortableImport.prepare(f.context, Uri.fromFile(input)).close() }
+        val detail = ImportFailure.describe(error)
+        assertTrue(detail, detail.startsWith("${SearchImport.PATH}: "))
+        assertFalse(detail, detail.contains("private-broken"))
+    }
     @Test fun corruptCurrentSearchSettingsAbortWithoutReplacingAnyOtherConfiguration() = fixture { f ->
         val current = File(f.context.filesDir, "searchUrl.json").apply { writeText("broken-current") }
         val prefs = AppPrefs.getPreference(f.context); prefs.edit().putBoolean("javascript", true).commit()
