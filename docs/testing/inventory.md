@@ -11,7 +11,7 @@
 | 設定の項目（値を持つもの） | 172 | 43 | 25% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
-| 画面 | 45 | 10 | 22% |
+| 画面 | 45 | 11 | 24% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -255,7 +255,7 @@
 | 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
-| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`ToolbarLayoutMatrixTest` |
+| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
 | 広告ブロック設定 | ブロックリスト | 入口 | `black_list` | — |
 | 広告ブロック設定 | 許可リスト | 入口 | `white_list` | — |
@@ -386,13 +386,13 @@
 
 | 画面 | クラス | テスト |
 |---|---|---|
-| 広告ブロックフィルタ | `AbpActivity` | — |
+| 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest` |
 | 設定 | `ActionActivity` | — |
 | ActionListActivity | `ActionListActivity` | — |
 | ActionListManagerActivity | `ActionListManagerActivity` | — |
 | ActionStringActivity | `ActionStringActivity` | — |
 | ActivityListActivity | `ActivityListActivity` | — |
-| 広告ブロック設定 | `AdBlockActivity` | `AdBlockSettingsRoutingTest` |
+| 広告ブロック設定 | `AdBlockActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest` |
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
@@ -409,7 +409,7 @@
 | GestureTestActivity | `GestureTestActivity` | — |
 | HandleIntentActivity | `HandleIntentActivity` | — |
 | オープンソースライセンス | `LicensesActivity` | `LicensesInsetsTest` |
-| 設定 | `MainSettingsActivity` | `AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
+| 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
 | マルチタッチジェスチャ設定 | `MultiFingerSettingsActivity` | — |
 | パターンマッチ | `PatternUrlActivity` | — |
 | QrScanActivity | `QrScanActivity` | — |
