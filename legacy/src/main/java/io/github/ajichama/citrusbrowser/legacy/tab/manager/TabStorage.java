@@ -97,7 +97,14 @@ public class TabStorage {
         return data;
     }
 
-    public void clearExceptPinnedTab(OnClearExceptPinnedTabListener listener) {
+    /**
+     * 固定していないタブを消す。{@code current} は消す前に選んでいたタブの位置で、
+     * 残ったタブの中で選ぶ位置を返す（残らなければ -1。#102）。
+     */
+    public int clearExceptPinnedTab(int current, OnClearExceptPinnedTabListener listener) {
+        boolean[] kept = new boolean[mTabIndexDataList.size()];
+        for (int i = 0; i < kept.length; i++) kept[i] = mTabIndexDataList.get(i).isPinning();
+        int next = PinnedTabSelection.indexAfterClear(kept, current);
         int index = 0;
         Iterator<TabIndexData> itr = mTabIndexDataList.iterator();
         while (itr.hasNext()) {
@@ -110,6 +117,7 @@ public class TabStorage {
             index++;
         }
         saveIndexData();
+        return next;
     }
 
     public interface OnClearExceptPinnedTabListener {
