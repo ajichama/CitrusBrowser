@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 43 | 25% |
+| 設定の項目（値を持つもの） | 172 | 44 | 26% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
 | 画面 | 45 | 11 | 24% |
@@ -135,7 +135,7 @@
 | ページ設定 › テキストエンコーディング | デフォルトエンコード | 設定 | `default_encoding` | `BrowserTabSmokeTest` |
 | ページ設定 › テキストエンコーディング | テキストエンコード設定 | 入口 | `web_encode_list` | — |
 | ページ設定 | JavaScriptを有効にする | 設定 | `javascript` | `BrowserTabSmokeTest` |
-| ページ設定 | ページを全体表示で開く | 設定 | `load_overview` | — |
+| ページ設定 | ページを全体表示で開く | 設定 | `load_overview` | `PortableImportTest` |
 | ページ設定 | ページを常に広域表示する | 設定 | `web_wideview` | — |
 | ページ設定 | ページのポップアップを許可する | 設定 | `web_popup` | `PortableImportTest` |
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
@@ -363,7 +363,7 @@
 | 50005 | Activityを開く | `START_ACTIVITY` | `PortableImportTest` |
 | 50100 | フルスクリーン | `TOGGLE_FULL_SCREEN` | — |
 | 50120 | メインメニューを開く | `OPEN_OPTIONS_MENU` | `OpenOptionsMenuActionTest` |
-| 80000 | カスタムメニュー | `CUSTOM_MENU` | `CustomMenuSingleActionTest` |
+| 80000 | カスタムメニュー | `CUSTOM_MENU` | `CustomMenuSingleActionTest`、`LongPressMenuMigrationTest` |
 | 90001 | 終了 | `FINISH` | `FinishSingleActionTest` |
 | 90005 | 最小化 | `MINIMIZE` | — |
 | 100000 | カスタムアクション | `CUSTOM_ACTION` | `ImportActionsTest` |

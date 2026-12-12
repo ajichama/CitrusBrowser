@@ -47,6 +47,7 @@ import io.github.ajichama.citrusbrowser.legacy.action.manager.SingleActionFile
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDial
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDialManager
 import io.github.ajichama.citrusbrowser.legacy.speeddial.io.SpeedDialImport
+import io.github.ajichama.citrusbrowser.legacy.speeddial.io.backupSpeedDial
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import io.github.ajichama.citrusbrowser.ui.utils.SearchTemplates
 import org.junit.Assert.*
@@ -314,6 +315,61 @@ class PortableImportTest {
         DefaultsMigration.migrate(f.context)
         assertTrue("取り込んだ設定に、閉じたタブの初期値が反映されていません", prefs.getBoolean("save_closed_tab", false))
         assertFalse("取り込んだ設定に、ポップアップの初期値が反映されていません", prefs.getBoolean("web_popup", true))
+    }
+
+    /**
+     * 設定のバックアップの往復（#23）: 設定の画面の「設定のバックアップ」と同じ処理で書き出し、その後に設定と
+     * ブックマークを変えても、書き出したファイルを取り込めば、書き出した時点の値とデータが戻る。
+     * スピードダイヤルは、この書き出しには入れない作り（別の「スピードダイヤルのバックアップ」で書き出す）。
+     */
+    @Test fun exportedSettingsBackupRestoresSettingsAndBookmarksAfterTheyChange() = fixture { f ->
+        val prefs = AppPrefs.getPreference(f.context)
+        assertTrue(prefs.edit().putBoolean("javascript", false).putBoolean("load_overview", true).commit())
+        val bookmarks = BookmarkManager.getInstance(f.context)
+        bookmarks.root.add(BookmarkSite("backed-up", "https://backed-up.invalid/", 100)); assertTrue(bookmarks.save())
+        // fixture の設定は分けた名前で保存されるので、端末と同じく、書き出す場所（データの場所の shared_prefs）へ写す。
+        val prefsFile = File(InstrumentationRegistry.getInstrumentation().targetContext.applicationInfo.dataDir,
+            "shared_prefs/${f.context.prefsNames.single { it.endsWith(AppPrefs.PREFERENCE_NAME) }}.xml")
+        File(f.context.root, ImportArchive.PREFERENCES).apply { parentFile!!.mkdirs(); writeBytes(prefsFile.readBytes()) }
+        val exported = File(f.context.cacheDir, "round-trip.citrusbackup")
+        assertTrue("書き出しに失敗しました", BackupManager(f.context).backup(f.context, Uri.fromFile(exported)))
+
+        // 書き出した後に、設定を変え、ブックマークを消す。
+        assertTrue(prefs.edit().putBoolean("javascript", true).putBoolean("load_overview", false).commit())
+        bookmarks.removeAll("https://backed-up.invalid/"); assertTrue(bookmarks.save())
+        assertFalse(bookmarks.isBookmarked("https://backed-up.invalid/"))
+
+        PortableImport.prepare(f.context, Uri.fromFile(exported)).use { plan ->
+            val wanted = setOf(ImportCategory.Settings, ImportCategory.Bookmarks)
+            assertTrue("書き出したファイルに、設定とブックマークが入っていません: ${plan.preview.categories}",
+                plan.preview.categories.containsAll(wanted))
+            assertEquals(1, plan.apply(wanted, "restored").bookmarks)
+        }
+        assertFalse("取り込んでも設定が戻りません", prefs.getBoolean("javascript", true))
+        assertTrue("取り込んでも設定が戻りません", prefs.getBoolean("load_overview", false))
+        assertTrue("取り込んでもブックマークが戻りません", bookmarks.isBookmarked("https://backed-up.invalid/"))
+    }
+
+    /**
+     * スピードダイヤルのバックアップの往復（#23）: 足した直後に「スピードダイヤルのバックアップ」と同じ処理で書き出し、
+     * その後に消しても、書き出したファイルを取り込めば戻る。
+     */
+    @Test fun exportedSpeedDialBackupRestoresDialsAddedJustBeforeExport() = fixture { f ->
+        val dials = SpeedDialManager(f.context)
+        dials.update(SpeedDial("https://dial.invalid/", "backed-up-dial", null, false))
+        val exported = File(f.context.cacheDir, "round-trip.citrusdial")
+        assertTrue("書き出しに失敗しました", f.context.backupSpeedDial(Uri.fromFile(exported)))
+
+        dials.all.filter { it.url == "https://dial.invalid/" }.forEach { dials.delete(it.id) }
+        assertTrue(dials.all.none { it.url == "https://dial.invalid/" })
+
+        PortableImport.prepare(f.context, Uri.fromFile(exported)).use { plan ->
+            assertTrue("書き出したファイルに、スピードダイヤルが入っていません: ${plan.preview.categories}",
+                ImportCategory.SpeedDial in plan.preview.categories)
+            assertEquals("書き出したファイルから、足したスピードダイヤルを取り込めません", 1,
+                plan.apply(setOf(ImportCategory.SpeedDial), "unused").speedDialAdded)
+        }
+        assertEquals("取り込んでもスピードダイヤルが戻りません", "backed-up-dial", dials.all.single { it.url == "https://dial.invalid/" }.title)
     }
 
     private fun intentAction(intent: Intent): ByteArray = Buffer().also { buffer -> JsonWriter.of(buffer).use { writer ->
