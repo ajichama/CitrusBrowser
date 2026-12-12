@@ -108,11 +108,11 @@ internal class HttpSubscriptionFixture(
 }
 
 /** [extraRules] は購読の末尾に足す規則（既定は足さない）。 */
-internal suspend fun withHttpSubscription(extraRules: String = "", test: suspend (HttpSubscriptionFixture) -> Unit) {
+internal suspend fun withHttpSubscription(extraRules: String = "", adImage: Boolean = false, test: suspend (HttpSubscriptionFixture) -> Unit) {
     val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     assertTrue(context is CitrusBrowserApplication)
     val dao = (context as CitrusBrowserApplication).abpDatabase.abpDao()
-    val server = LoopbackFilterServer(extraRules)
+    val server = LoopbackFilterServer(extraRules, adImage)
     var fixture: HttpSubscriptionFixture? = null
     var row: AbpEntity? = null
     var failure: Throwable? = null
@@ -149,8 +149,9 @@ internal suspend fun withHttpSubscription(extraRules: String = "", test: suspend
 /**
  * [extraRules] は購読の末尾に足す規則。[pageUrl] は、同じホストで要素を1つ置いたページ（規則がページに効くかを確かめる）。
  * ページには、WebView が取るファビコン（rel="icon"）と、スピードダイヤルのためにアプリが取るアイコン（rel="apple-touch-icon"）も置く。
+ * [adImage] が true なら、遮断の規則を当てる画像（id="ad"、名前は [adImageName]）もページに置く。
  */
-internal class LoopbackFilterServer(private val extraRules: String = "") : AutoCloseable {
+internal class LoopbackFilterServer(private val extraRules: String = "", adImage: Boolean = false) : AutoCloseable {
     data class Exchange(val path: String, val headers: Map<String, String>, val status: Int)
     private val token = UUID.randomUUID().toString()
     val host = "http-fixture-$token.invalid"
@@ -164,9 +165,15 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
     val pageUrl = "http://127.0.0.1:${socket.localPort}$pagePath"
     private val iconPath = "/pages/$token-icon.png"
     private val touchIconPath = "/pages/$token-touch.png"
+    /** 遮断の規則に書く、画像のファイルの名前（ほかの要求に当たらない固有の名前）。 */
+    val adImageName = "$token-ad.png"
+    private val adImagePath = "/pages/$adImageName"
+    /** 画像を置くテストは、ページを何度も読み込んで遮断を確かめるので、要求の数の上限を広げる。 */
+    private val maxExchanges = if (adImage) 256 else 32
     private val pageHtml = "<!doctype html><html><head><title>citrus-hide</title>" +
         "<link rel=\"icon\" href=\"$iconPath\"><link rel=\"apple-touch-icon\" href=\"$touchIconPath\"></head>" +
-        "<body><div id=\"target\" class=\"citrus-hide\">target</div></body></html>"
+        "<body><div id=\"target\" class=\"citrus-hide\">target</div>" +
+        (if (adImage) "<img id=\"ad\" src=\"$adImagePath\">" else "") + "</body></html>"
     private val iconPng: ByteArray by lazy {
         val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
         ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
@@ -199,9 +206,9 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
                             if (++count > 128 || ':' !in header) throw IOException("HTTP ヘッダーの構造が不正です。")
                             headers[header.substringBefore(':').lowercase(Locale.ROOT)] = header.substringAfter(':').trim()
                         }
-                        if (exchanges.size >= 32) throw IOException("テストの HTTP 要求数が上限を超えました。")
+                        if (exchanges.size >= maxExchanges) throw IOException("テストの HTTP 要求数が上限を超えました。")
                         val isPage = parts[1] == pagePath
-                        val isIcon = parts[1] == iconPath || parts[1] == touchIconPath
+                        val isIcon = parts[1] == iconPath || parts[1] == touchIconPath || parts[1] == adImagePath
                         val status = when {
                             isPage || isIcon -> 200
                             parts[1] != path -> 404
@@ -250,6 +257,9 @@ internal class LoopbackFilterServer(private val extraRules: String = "") : AutoC
 
     /** スピードダイヤルのためにアプリが取るアイコン（rel="apple-touch-icon"）への要求の数。 */
     fun touchIconRequests(): Int = exchanges.count { it.path == touchIconPath }
+
+    /** ページに置いた画像（id="ad"）への要求の数。遮断されたら増えない。 */
+    fun adImageRequests(): Int = exchanges.count { it.path == adImagePath }
 
     fun assertHealthy() { failure.get()?.let { throw AssertionError("端末内 HTTP サーバーが失敗しました。", it) } }
 
