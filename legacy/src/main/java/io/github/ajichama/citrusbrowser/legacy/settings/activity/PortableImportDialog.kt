@@ -56,8 +56,9 @@ internal class PortableImportDialog : DialogFragment() {
         } }.toTypedArray()
         val choices = savedInstanceState?.getBooleanArray("selected") ?: BooleanArray(categories.size)
         selected = choices
-        // 読み込まないファイル（キャッシュ等）と、取り込むデータの中で除外する項目を分けて、一覧の下に説明する。
+        // 読めないため外したファイル（#62）、読み込まないファイル（キャッシュ等）、取り込むデータの中で除外する項目を分けて、一覧の下に説明する。
         val notes = listOfNotNull(
+            args.getStringArrayList("broken")?.takeIf { it.isNotEmpty() }?.let { getString(R.string.legacy_import_broken_files, it.joinToString("\n")) },
             args.getInt("skippedFiles").takeIf { it > 0 }?.let { getString(R.string.legacy_import_skipped_files, it) },
             args.getInt("ignored").takeIf { it > 0 }?.let { getString(R.string.legacy_import_excluded_items, it) },
         )
@@ -90,6 +91,7 @@ internal class PortableImportDialog : DialogFragment() {
                 putInt("prefs", value.preferences); putInt("actions", value.actions); putInt("bookmarks", value.bookmarks)
                 putInt("dial", value.speedDial); putInt("ignored", value.ignored)
                 putInt("readLater", value.readItLater); putInt("skippedFiles", value.skippedFiles)
+                putStringArrayList("broken", ArrayList(value.broken))
                 putInt("configs", value.configurations); putInt("scripts", value.scripts); putInt("gestures", value.gestures)
             }
         }

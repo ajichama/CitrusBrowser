@@ -236,9 +236,24 @@ class PortableImportTest {
         assertEquals(201L, Intent.parseUri(releaseResult, Intent.URI_INTENT_SCHEME).getLongExtra("id", -1))
     }
 
+    @Test fun aBrokenFileIsLeftOutAndTheRestIsImported() = fixture { f ->
+        // 検索の設定のファイルだけが壊れていても、そのファイルだけを外して、残りの設定を取り込む（#62）。
+        val prefs = AppPrefs.getPreference(f.context); prefs.edit().putBoolean("javascript", true).commit()
+        val input = f.zip(mapOf(ImportArchive.PREFERENCES to "<map><boolean name='javascript' value='false'/></map>".toByteArray(),
+            SearchImport.PATH to "{private-broken".toByteArray()))
+        PortableImport.prepare(f.context, Uri.fromFile(input)).use { plan ->
+            assertTrue(ImportCategory.Settings in plan.preview.categories)
+            // 外したファイルは、確認の画面に名前と理由（壊れた中身は含めない）で示す。
+            val broken = plan.preview.broken.single()
+            assertTrue(broken, broken.startsWith("${SearchImport.PATH}: "))
+            assertFalse(broken, broken.contains("private-broken"))
+            plan.apply(setOf(ImportCategory.Settings), "unused")
+        }
+        assertFalse("壊れていない設定を取り込めていません", prefs.getBoolean("javascript", true))
+    }
     @Test fun failedPreparationNamesTheFileAndKindWithoutImportedData() = fixture { f ->
-        // 失敗の画面に添える理由に、止まったファイルの名前と例外の種類が入り、壊れた中身は入らない（#62）。
-        val input = f.zip(mapOf(ImportArchive.PREFERENCES to "<map/>".toByteArray(), SearchImport.PATH to "{private-broken".toByteArray()))
+        // 取り込めるものが1つもないときは失敗にし、理由に止まったファイルの名前と例外の種類を入れ、壊れた中身は入れない（#62）。
+        val input = f.zip(mapOf(SearchImport.PATH to "{private-broken".toByteArray()))
         val error = assertThrows(Exception::class.java) { PortableImport.prepare(f.context, Uri.fromFile(input)).close() }
         val detail = ImportFailure.describe(error)
         assertTrue(detail, detail.startsWith("${SearchImport.PATH}: "))

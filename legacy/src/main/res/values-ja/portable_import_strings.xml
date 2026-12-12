@@ -29,6 +29,7 @@
     <string name="legacy_import_gestures">ジェスチャー: %1$d 件。同じ線・指の軌跡の既存操作を保持し追加。内部 ID は付け替え</string>
     <string name="legacy_import_scripts">ユーザースクリプト: %1$d 件。同じ名前と名前空間の既存コード・有効状態を保持。信頼するコードのみ選択</string>
     <string name="legacy_import_read_later">後で読む: %1$d 件の保存ページを追加。同じページは既存を保持</string>
+    <string name="legacy_import_broken_files">次のファイルは読めないため取り込みません。ほかのデータは取り込めます。\n%1$s</string>
     <string name="legacy_import_skipped_files">書き出しの中の %1$,d 個のファイル（ページのキャッシュ・閲覧履歴・アプリの内部データなど）は、移行の対象ではないため読み込みません。</string>
     <string name="legacy_import_excluded_items">書き出しのデータのうち、Citrus で使えない %1$,d 件の項目（未対応の操作・空の URL パターンなど）は取り込みません。</string>
     <string name="legacy_import_result_read_later">後で読む %1$d 件を追加しました。</string>

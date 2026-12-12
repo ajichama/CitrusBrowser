@@ -46,7 +46,9 @@ internal enum class ImportCategory { Settings, Bookmarks, SpeedDial, Scripts, Ge
 internal data class ImportPreview(val preferences: Int, val actions: Int, val bookmarks: Int, val speedDial: Int, val ignored: Int,
     val categories: Set<ImportCategory>, val configurations: Int = 0, val scripts: Int = 0, val gestures: Int = 0,
     // ignored は取り込むデータの中で除外する項目。skippedFiles はキャッシュ・履歴など、移行の対象外として読み込まないファイル。
-    val readItLater: Int = 0, val skippedFiles: Int = 0)
+    val readItLater: Int = 0, val skippedFiles: Int = 0,
+    // 読めなかったため外したファイルと理由（#62）。
+    val broken: List<String> = emptyList())
 internal data class ImportResult(val bookmarks: Int, val speedDialAdded: Int, val speedDialDuplicates: Int, val restart: Boolean,
     val normalizationWarning: Boolean = false, val settingsAdded: Int = 0, val scriptsAdded: Int = 0,
     val gesturesAdded: Int = 0, val preserved: Int = 0, val ignored: Int = 0, val readItLaterAdded: Int = 0)
@@ -295,37 +297,44 @@ internal class PortableImport private constructor(
             try {
                 val archive = (app.contentResolver.openInputStream(uri) ?: throw IOException("文書を開けません。"))
                     .use { ImportArchive.stage(it, staging) }
-                // 失敗したときに、どのファイルで止まったかを画面に出せるよう、読むファイルの名前を添える（#62）。
+                // 読めないファイルは、その分だけ外して残りを取り込み、確認の画面に理由と一緒に示す（#62）。
+                val problems = ImportProblems()
                 val preferences = archive.files[ImportArchive.PREFERENCES]?.let { file ->
-                    ImportFailure.reading(ImportArchive.PREFERENCES) { ImportPreferences.known(ImportPreferences.parse(file.readBytes())) }
+                    problems.readOrSkip(ImportArchive.PREFERENCES) { ImportPreferences.known(ImportPreferences.parse(file.readBytes())) }
                 }
                 var ignored = preferences?.ignored ?: 0
                 val actions = linkedMapOf<String, ByteArray>()
                 archive.files.filterKeys { it.startsWith("app_action1_") }.forEach { (path, file) ->
-                    val validated = ImportFailure.reading(path) { ImportActions.validate(path, file.readBytes()) }
-                    if (validated == null) ignored++ else actions[path] = validated
+                    val before = problems.broken.size
+                    val validated = problems.readOrSkip(path) { ImportActions.validate(path, file.readBytes()) }
+                    // 中身が使えない操作は除外の数に、読めなかったファイルは外したファイルに数える。
+                    if (validated != null) actions[path] = validated else if (problems.broken.size == before) ignored++
                 }
-                val bookmarks = archive.files[ImportArchive.BOOKMARK]?.let { ImportFailure.reading(ImportArchive.BOOKMARK) { BookmarkImport.json(it.readBytes()) } }
-                    ?: archive.files[ImportArchive.HTML]?.let { ImportFailure.reading(ImportArchive.HTML) { BookmarkImport.html(it.readBytes()) } }
-                val dial = archive.files[ImportArchive.DIAL]?.let { ImportFailure.reading(ImportArchive.DIAL) { SpeedDialImport.read(it) } }
+                val bookmarks = archive.files[ImportArchive.BOOKMARK]?.let { problems.readOrSkip(ImportArchive.BOOKMARK) { BookmarkImport.json(it.readBytes()) } }
+                    ?: archive.files[ImportArchive.HTML]?.let { problems.readOrSkip(ImportArchive.HTML) { BookmarkImport.html(it.readBytes()) } }
+                val dial = archive.files[ImportArchive.DIAL]?.let { problems.readOrSkip(ImportArchive.DIAL) { SpeedDialImport.read(it) } }
                 val moshi = (app as? BrowserApplication)?.moshi ?: Moshi.Builder().build()
-                val search = archive.files[SearchImport.PATH]?.let { ImportFailure.reading(SearchImport.PATH) { SearchImport.decode(it.readBytes(), moshi) } }
-                val userSettings = archive.files.filterKeys { it in ImportUserSettings.paths }.map { (path, file) ->
-                    ImportFailure.reading(path) { ImportUserSettings.validate(path, file.readBytes()) }
+                val search = archive.files[SearchImport.PATH]?.let { problems.readOrSkip(SearchImport.PATH) { SearchImport.decode(it.readBytes(), moshi) } }
+                val userSettings = archive.files.filterKeys { it in ImportUserSettings.paths }.mapNotNull { (path, file) ->
+                    problems.readOrSkip(path) { ImportUserSettings.validate(path, file.readBytes()) }
                 }
                 ignored += userSettings.sumOf { it.ignored }
-                val scripts = archive.files[ImportScript.PATH]?.let { ImportFailure.reading(ImportScript.PATH) { ImportScript.read(it) } }
-                ImportGestureFormat.requirePairs(archive.files.keys)
+                val scripts = archive.files[ImportScript.PATH]?.let { problems.readOrSkip(ImportScript.PATH) { ImportScript.read(it) } }
                 val gestures = (0..1).mapNotNull { id ->
-                    archive.files["app_gestures1/$id.lib.dat"]?.let { lib ->
-                        ImportFailure.reading("app_gestures1/$id.lib.dat") { ImportGestures.pair(id, lib.readBytes(), archive.files.getValue("app_gestures1/$id.list.dat")) }
+                    val lib = "app_gestures1/$id.lib.dat"
+                    // 線と操作の組が欠けていれば、その組だけを外す。
+                    problems.readOrSkip(lib) {
+                        ImportGestureFormat.requirePair(archive.files.keys, id)
+                        archive.files[lib]?.let { ImportGestures.pair(id, it.readBytes(), archive.files.getValue("app_gestures1/$id.list.dat")) }
                     }
                 }
                 ignored += gestures.sumOf { it.ignored }
-                val multi = archive.files[ImportGestures.MULTI]?.readBytes()
-                val parsedMulti = multi?.let { ImportFailure.reading(ImportGestures.MULTI) { ImportGestures.multi(it) } }
+                val multiBytes = archive.files[ImportGestures.MULTI]?.readBytes()
+                val parsedMulti = multiBytes?.let { problems.readOrSkip(ImportGestures.MULTI) { ImportGestures.multi(it) } }
+                val multi = multiBytes?.takeIf { parsedMulti != null }
                 ignored += parsedMulti?.second ?: 0
-                val readItLater = ImportFailure.reading(ImportReadItLater.INDEX) { ImportReadItLater.prepare(archive.files[ImportReadItLater.INDEX]?.readBytes(), archive.files) }
+                val readItLater = problems.readOrSkip(ImportReadItLater.INDEX) { ImportReadItLater.prepare(archive.files[ImportReadItLater.INDEX]?.readBytes(), archive.files) }
+                    ?: ImportReadItLater.prepare(null, archive.files)
                 ignored += readItLater.ignored
                 val categories = buildSet {
                     if (!preferences?.values.isNullOrEmpty() || actions.isNotEmpty() || search != null || userSettings.isNotEmpty()) add(ImportCategory.Settings)
@@ -335,13 +344,14 @@ internal class PortableImport private constructor(
                     if (gestures.isNotEmpty() || multi != null) add(ImportCategory.Gestures)
                     if (readItLater.items.isNotEmpty()) add(ImportCategory.ReadItLater)
                 }
-                if (categories.isEmpty()) throw IOException("対応する取込対象がありません。")
+                // 取り込めるものが1つも無いときは、読めなかったファイルがあればその理由で失敗にする。
+                if (categories.isEmpty()) throw problems.first ?: IOException("対応する取込対象がありません。")
                 return PortableImport(app, staging, preferences?.values, actions, bookmarks, dial, search, userSettings, scripts, gestures, multi,
                     readItLater.takeIf { it.items.isNotEmpty() },
                     ImportPreview(preferences?.values?.size ?: 0, actions.size, bookmarks?.let(BookmarkImport::count) ?: 0, dial?.size ?: 0, ignored, categories,
                         (search?.items?.size ?: 0) + userSettings.sumOf { it.count }, scripts?.size ?: 0,
                         gestures.sumOf { it.entries.sumOf { entry -> entry.samples.size } } + (parsedMulti?.first?.size ?: 0),
-                        readItLater = readItLater.items.size, skippedFiles = archive.ignored))
+                        readItLater = readItLater.items.size, skippedFiles = archive.ignored, broken = problems.broken))
             } catch (error: Throwable) { staging.deleteRecursively(); throw error }
         }
     }
