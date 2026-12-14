@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 設定の項目（値を持つもの） | 172 | 44 | 26% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 36 | 32% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 39 | 35% |
 | 画面 | 45 | 11 | 24% |
 | メニューの項目 | 61 | 0 | 0% |
 
@@ -354,9 +354,9 @@
 | 38102 | クイックコントロールの切替 | `TOGGLE_QUICK_CONTROL` | — |
 | 38103 | マルチタッチジェスチャの切替 | `TOGGLE_MULTI_FINGER_GESTURE` | — |
 | 38200 | 広告ブロックの切替 | `TOGGLE_AD_BLOCK` | — |
-| 38210 | ブロックリストを開く | `OPEN_BLACK_LIST` | — |
-| 38211 | 許可リストを開く | `OPEN_WHITE_LIST` | — |
-| 38212 | 信頼するページ一覧を開く | `OPEN_WHITE_PATE_LIST` | — |
+| 38210 | ブロックリストを開く | `OPEN_BLACK_LIST` | `AdBlockScreenTest` |
+| 38211 | 許可リストを開く | `OPEN_WHITE_LIST` | `AdBlockScreenTest` |
+| 38212 | 信頼するページ一覧を開く | `OPEN_WHITE_PATE_LIST` | `AdBlockScreenTest` |
 | 38220 | 信頼するページに追加 | `ADD_WHITE_LIST_PAGE` | — |
 | 50000 | ページの共有 | `SHARE_WEB` | — |
 | 50001 | 他のアプリで開く | `OPEN_OTHER` | — |

@@ -107,12 +107,13 @@ internal class HttpSubscriptionFixture(
     }
 }
 
-/** [extraRules] は購読の末尾に足す規則（既定は足さない）。 */
-internal suspend fun withHttpSubscription(extraRules: String = "", adImage: Boolean = false, test: suspend (HttpSubscriptionFixture) -> Unit) {
+/** [extraRules] は購読の末尾に足す規則（既定は足さない）。[adImageTag] は画像の名前に挟む文字（[LoopbackFilterServer]）。 */
+internal suspend fun withHttpSubscription(extraRules: String = "", adImage: Boolean = false, adImageTag: String = "",
+                                          test: suspend (HttpSubscriptionFixture) -> Unit) {
     val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     assertTrue(context is CitrusBrowserApplication)
     val dao = (context as CitrusBrowserApplication).abpDatabase.abpDao()
-    val server = LoopbackFilterServer(extraRules, adImage)
+    val server = LoopbackFilterServer(extraRules, adImage, adImageTag)
     var fixture: HttpSubscriptionFixture? = null
     var row: AbpEntity? = null
     var failure: Throwable? = null
@@ -150,8 +151,9 @@ internal suspend fun withHttpSubscription(extraRules: String = "", adImage: Bool
  * [extraRules] は購読の末尾に足す規則。[pageUrl] は、同じホストで要素を1つ置いたページ（規則がページに効くかを確かめる）。
  * ページには、WebView が取るファビコン（rel="icon"）と、スピードダイヤルのためにアプリが取るアイコン（rel="apple-touch-icon"）も置く。
  * [adImage] が true なら、遮断の規則を当てる画像（id="ad"、名前は [adImageName]）もページに置く。
+ * [adImageTag] は画像の名前の途中に挟む文字（URL の一部に当たる許可の項目を確かめるときに使う）。名前は「-ad.png」で終わる。
  */
-internal class LoopbackFilterServer(private val extraRules: String = "", adImage: Boolean = false) : AutoCloseable {
+internal class LoopbackFilterServer(private val extraRules: String = "", adImage: Boolean = false, adImageTag: String = "") : AutoCloseable {
     data class Exchange(val path: String, val headers: Map<String, String>, val status: Int)
     private val token = UUID.randomUUID().toString()
     val host = "http-fixture-$token.invalid"
@@ -166,7 +168,7 @@ internal class LoopbackFilterServer(private val extraRules: String = "", adImage
     private val iconPath = "/pages/$token-icon.png"
     private val touchIconPath = "/pages/$token-touch.png"
     /** 遮断の規則に書く、画像のファイルの名前（ほかの要求に当たらない固有の名前）。 */
-    val adImageName = "$token-ad.png"
+    val adImageName = "$token$adImageTag-ad.png"
     private val adImagePath = "/pages/$adImageName"
     /** 画像を置くテストは、ページを何度も読み込んで遮断を確かめるので、要求の数の上限を広げる。 */
     private val maxExchanges = if (adImage) 256 else 32

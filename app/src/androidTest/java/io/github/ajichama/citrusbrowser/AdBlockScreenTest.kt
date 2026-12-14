@@ -38,6 +38,7 @@ import io.github.ajichama.citrusbrowser.adblock.ui.abp.AbpEntityAdapter
 import io.github.ajichama.citrusbrowser.adblock.ui.original.AdBlockActivity
 import io.github.ajichama.citrusbrowser.adblock.ui.original.AdBlockFragment
 import io.github.ajichama.citrusbrowser.adblock.ui.original.AdBlockMainFragment
+import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
 import io.github.ajichama.citrusbrowser.legacy.browser.BrowserController
 import io.github.ajichama.citrusbrowser.legacy.settings.activity.MainSettingsActivity
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
@@ -65,7 +66,62 @@ class AdBlockScreenTest {
     private val lifecycle = ActivityLifecycleMonitorRegistry.getInstance()
 
     @Test(timeout = 300_000)
-    fun allowPageListChangedOnScreenAppliesToThePage() = withBlockingRule { fixture, server, id ->
+    fun denyListFromActionBlocksTheImageOnReturn() = withImagePage(blockedBySubscription = false) { fixture, server, id ->
+        checkListAction(fixture, server, id, SingleAction.OPEN_BLACK_LIST, AdBlockManager.TYPE_DENY_TABLE,
+            server.adImageName, requestedAfterAdd = false)
+    }
+
+    /**
+     * 初めから許可リストに入っている項目（解析の通信・URL に .css を含む通信など）は無効にしてあり、
+     * 購読の規則が止める通信を通さない（効くのは利用者が足した・有効にした項目だけ）。画像の URL に2つの項目の文字を含める。
+     */
+    @Test(timeout = 300_000)
+    fun shippedAllowItemsDoNotUnblockSubscriptionRules() {
+        val allows = AdBlockManager.getProvider(app, AdBlockManager.TYPE_ALLOW_TABLE).allItems.map { it.match }
+        assertTrue("初めから入っている許可の項目が一覧にありません（テストの前提）: $allows",
+            allows.containsAll(listOf(".css", "google-analytics.com")))
+        withImagePage(adImageTag = "-google-analytics.com.css", checkBefore = false) { fixture, server, id ->
+            assertTrue("初めから入っている許可の項目が、購読の規則が止める画像を通しています",
+                awaitImage(fixture, server, id, requested = false))
+        }
+    }
+
+    @Test(timeout = 300_000)
+    fun allowListFromActionAllowsTheImageOnReturn() = withImagePage { fixture, server, id ->
+        checkListAction(fixture, server, id, SingleAction.OPEN_WHITE_LIST, AdBlockManager.TYPE_ALLOW_TABLE,
+            server.adImageName, requestedAfterAdd = true)
+    }
+
+    @Test(timeout = 300_000)
+    fun allowPageFromActionAllowsTheImageOnReturn() = withImagePage { fixture, server, id ->
+        checkListAction(fixture, server, id, SingleAction.OPEN_WHITE_PATE_LIST, AdBlockManager.TYPE_ALLOW_PAGE_TABLE,
+            server.pageUrl, requestedAfterAdd = true)
+    }
+
+    /** 操作から一覧へ足した後と、同じ操作からその項目を消した後の画像の通信を確かめる。 */
+    private fun checkListAction(fixture: WebViewEngineNavigationFixture, server: LoopbackFilterServer, id: Long,
+                                action: Int, table: Int, match: String, requestedAfterAdd: Boolean) {
+        val list = AdBlockManager.getProvider(app, table)
+        assertFalse("テスト用の項目が既にあります", list.allItems.any { it.match == match })
+        fun editList(edit: (FragmentActivity) -> Unit) {
+            fixture.run(id, SingleAction.makeInstance(action))
+            val screen = awaitResumed(fixture, AdBlockActivity::class.java)
+            edit(screen)
+            fixture.ui { screen.finish() }
+            fixture.await("ブラウザへ戻る") { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
+        }
+        try {
+            editList { addOnList(fixture, it, match) }
+            assertTrue("一覧へ足した項目が画像の通信に反映されません", awaitImage(fixture, server, id, requestedAfterAdd))
+            editList { deleteOnList(fixture, it, match) }
+            assertTrue("一覧から消した項目が画像の通信に効いたままです", awaitImage(fixture, server, id, !requestedAfterAdd))
+        } finally {
+            list.allItems.filter { it.match == match }.forEach { list.delete(it.id) }
+        }
+    }
+
+    @Test(timeout = 300_000)
+    fun allowPageListChangedOnScreenAppliesToThePage() = withImagePage { fixture, server, id ->
         val allowPages = AdBlockManager.getProvider(app, AdBlockManager.TYPE_ALLOW_PAGE_TABLE)
         // 除外ページの一覧を控えて、最後に戻す。
         val saved = allowPages.allItems.map { AdBlock(it.match).apply { isEnable = it.isEnable } }
@@ -90,7 +146,7 @@ class AdBlockScreenTest {
     }
 
     @Test(timeout = 300_000)
-    fun adBlockSwitchOnScreenAppliesToThePage() = withBlockingRule { fixture, server, id ->
+    fun adBlockSwitchOnScreenAppliesToThePage() = withImagePage { fixture, server, id ->
         for (enabled in listOf(false, true)) {
             fromSettings(fixture, Intent(app, AdBlockActivity::class.java)) { screen ->
                 val main = awaitFragment(fixture, screen, AdBlockMainFragment::class.java)
@@ -108,7 +164,7 @@ class AdBlockScreenTest {
     }
 
     @Test(timeout = 300_000)
-    fun subscriptionToggledOnScreenAppliesToThePage() = withBlockingRule { fixture, server, id ->
+    fun subscriptionToggledOnScreenAppliesToThePage() = withImagePage { fixture, server, id ->
         for (enabled in listOf(false, true)) {
             fromSettings(fixture, Intent(app, AbpActivity::class.java)) { screen ->
                 var list: RecyclerView? = null
@@ -134,10 +190,11 @@ class AdBlockScreenTest {
     }
 
     /**
-     * 購読に画像を遮断する規則を入れ、広告ブロックを入れた状態で、遮断されることを確かめてから [test] を動かす。
+     * 広告ブロックを入れ、購読の規則に応じた画像の通信を確かめてから [test] を動かす。
      * 設定の画面から戻ると保存の値を読み直すので、広告ブロックの入切は保存の値も「入」にし、最後に元へ戻す。
      */
-    private fun withBlockingRule(test: (WebViewEngineNavigationFixture, LoopbackFilterServer, Long) -> Unit) = runBlocking {
+    private fun withImagePage(blockedBySubscription: Boolean = true, adImageTag: String = "", checkBefore: Boolean = true,
+                              test: (WebViewEngineNavigationFixture, LoopbackFilterServer, Long) -> Unit) = runBlocking {
         val preferences = AppPrefs.getPreference(app)
         val hadAdBlock = preferences.contains("ad_block")
         val savedAdBlock = preferences.getBoolean("ad_block", false)
@@ -145,7 +202,7 @@ class AdBlockScreenTest {
         assertTrue(preferences.edit().putBoolean("ad_block", true).commit())
         AppPrefs.ad_block.set(true)
         try {
-            withHttpSubscription(extraRules = "-ad.png\n", adImage = true) { subscription ->
+            withHttpSubscription(extraRules = if (blockedBySubscription) "-ad.png\n" else "", adImage = true, adImageTag = adImageTag) { subscription ->
                 assertEquals(WorkInfo.State.SUCCEEDED, subscription.awaitFinished(subscription.enqueueManual()).state)
                 val server = subscription.server
                 withEngineNavigationFixture { fixture ->
@@ -153,7 +210,9 @@ class AdBlockScreenTest {
                         fixture.reapplyPreferences()
                         fixture.onActivity { it.onAdBlockListUpdate() }
                         val id = fixture.newTab()
-                        assertTrue("購読の規則に当たる画像が遮断されません（テストの前提）", awaitImage(fixture, server, id, requested = false))
+                        if (checkBefore) {
+                            assertTrue("編集前の画像の通信が期待と違います", awaitImage(fixture, server, id, requested = !blockedBySubscription))
+                        }
                         test(fixture, server, id)
                     } finally {
                         // 補助の後始末で「保存の値を変えていない」ことを確かめる前に、画面で変えた値を戻す。
