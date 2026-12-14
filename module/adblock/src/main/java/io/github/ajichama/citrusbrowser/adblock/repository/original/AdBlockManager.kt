@@ -151,7 +151,7 @@ class AdBlockManager internal constructor(private val context: Context) {
         updateListTime(table)
     }
 
-    fun getCachedMatcherList(table: String): Sequence<UnifiedFilter> {
+    fun getCachedMatcherList(table: String): List<UnifiedFilter> {
         val listTime = getListUpdateTime(table)
         val cacheTime = getCacheUpdateTime(table)
         if (listTime <= cacheTime) {
@@ -159,7 +159,7 @@ class AdBlockManager internal constructor(private val context: Context) {
                 getFilterFile(table).inputStream().use {
                     val reader = FilterReader(it)
                     if (reader.checkHeader()) {
-                        return reader.readAll()
+                        return reader.readAll().toList()
                     }
                 }
             } catch (e: IOException) {
@@ -171,7 +171,7 @@ class AdBlockManager internal constructor(private val context: Context) {
             writeFilter(getFilterFile(table), list)
             updateCacheTime(table)
         }
-        return list.asSequence()
+        return list
     }
 
     private fun getMatcherList(table: String): List<UnifiedFilter> {

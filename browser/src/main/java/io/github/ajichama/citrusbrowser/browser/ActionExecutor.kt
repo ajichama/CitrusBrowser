@@ -982,15 +982,9 @@ class ActionExecutor(
                             Toast.LENGTH_SHORT).show()
                 }
             }
-            SingleAction.OPEN_BLACK_LIST -> startActivity(
-                    Intent(controller.activity, AdBlockActivity::class.java)
-                            .setAction(AdBlockActivity.ACTION_OPEN_BLACK))
-            SingleAction.OPEN_WHITE_LIST -> startActivity(
-                    Intent(controller.activity, AdBlockActivity::class.java)
-                            .setAction(AdBlockActivity.ACTION_OPEN_WHITE))
-            SingleAction.OPEN_WHITE_PATE_LIST -> startActivity(
-                    Intent(controller.activity, AdBlockActivity::class.java)
-                            .setAction(AdBlockActivity.ACTION_OPEN_WHITE_PAGE))
+            SingleAction.OPEN_BLACK_LIST -> openAdBlockList(AdBlockActivity.ACTION_OPEN_BLACK)
+            SingleAction.OPEN_WHITE_LIST -> openAdBlockList(AdBlockActivity.ACTION_OPEN_WHITE)
+            SingleAction.OPEN_WHITE_PATE_LIST -> openAdBlockList(AdBlockActivity.ACTION_OPEN_WHITE_PAGE)
             SingleAction.ADD_WHITE_LIST_PAGE -> AddAdBlockDialog.addWhitePageListInstance(controller.getTab(actionTarget).url)
                     .show(controller.activity.supportFragmentManager, "add white page")
             SingleAction.SHARE_WEB -> {
@@ -1222,6 +1216,11 @@ class ActionExecutor(
     private fun getString(id: Int): String = controller.activity.getString(id)
 
     private fun startActivity(intent: Intent) = controller.activity.startActivity(intent)
+
+    private fun openAdBlockList(action: String) {
+        val intent = Intent(controller.activity, AdBlockActivity::class.java).setAction(action)
+        controller.startActivity(intent, BrowserController.REQUEST_SETTING)
+    }
 
     private fun createShortCut(tab: MainTabData, iconUrl: String) = ui {
         val bitmap = if (iconUrl.isEmpty() || iconUrl == "null") {

@@ -144,13 +144,15 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
 
         /**
          * フィルタの読み込みの入力を、比べられる文字列にする。購読（有効・取得元・更新の時刻）、
-         * 除外ページの一覧の更新の時刻、要素の非表示の設定のどれかが変われば、違う値になる。
+         * ブロックリスト・許可リスト・除外ページの更新の時刻、要素の非表示の設定のどれかが変われば、違う値になる。
          */
         private suspend fun filterInputs(abpDao: AbpDao, manager: AdBlockManager): String = buildString {
             abpDao.getAll().sortedBy { it.entityId }.forEach {
                 append(it.entityId).append(' ').append(it.enabled).append(' ').append(it.lastLocalUpdate).append(' ')
                     .append(it.lastModified).append(' ').append(it.url).append('\n')
             }
+            append("deny ").append(manager.listUpdateTime(AdBlockManager.DENY_TABLE_NAME)).append('\n')
+            append("allow ").append(manager.listUpdateTime(AdBlockManager.ALLOW_TABLE_NAME)).append('\n')
             append("allowPage ").append(manager.listUpdateTime(AdBlockManager.ALLOW_PAGE_TABLE_NAME)).append('\n')
             append("elementHide ").append(AppPrefs.isAbpUseElementHide.get())
         }
@@ -182,6 +184,8 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
                         CosmeticFiltering(network.await().cosmetic, css, scriptlets)
                     } else null
                     val rules = network.await()
+                    manager.getCachedMatcherList(AdBlockManager.DENY_TABLE_NAME).forEach(rules.deny::plusAssign)
+                    manager.getCachedMatcherList(AdBlockManager.ALLOW_TABLE_NAME).forEach(rules.allow::plusAssign)
                     LoadedFilters(Blocker(allowPage.await(), rules.allow, rules.deny, rules.important, rules.redirectRules, rules.navigation), cosmetic)
                 }
             }
