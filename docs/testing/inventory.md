@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 44 | 26% |
+| 設定の項目（値を持つもの） | 172 | 45 | 26% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 39 | 35% |
 | 画面 | 45 | 11 | 24% |
@@ -216,7 +216,7 @@
 | 表示設定 › ツールバー設定 › URLバー | 表示設定 | 設定 | `toolbar_visibility_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 › ツールバー設定 › URLバー | バーサイズ | 設定 | `toolbar_size_url` | — |
 | 表示設定 › ツールバー設定 › URLバー | テキストサイズ | 設定 | `toolbar_text_size_url` | — |
-| 表示設定 › ツールバー設定 › URLバー | URLボックスを表示 | 設定 | `toolbar_url_box` | — |
+| 表示設定 › ツールバー設定 › URLバー | URLボックスを表示 | 設定 | `toolbar_url_box` | `UrlBoxSettingTest` |
 | 表示設定 › ツールバー設定 › URLバー | 常にURLを表示する | 設定 | `toolbar_always_show_url` | — |
 | 表示設定 › ツールバー設定 | プログレスバー | 入口 | `ps_toolbar_progress` | — |
 | 表示設定 › ツールバー設定 › プログレスバー | 位置 (縦画面) | 設定 | `toolbar_location_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
