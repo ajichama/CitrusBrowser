@@ -39,7 +39,7 @@ TEST_GROUPS=(
   # 同じプロセスで次に動くテストの最中に画面が作り直されることがあるので、単独で動かす。
   "全画面と画面の切り欠き:FullscreenCutoutInsetsTest"
   "スピードダイヤルとタブの色と固定したタブと検索:SpeedDialScreenLinkTest,TabColorsAfterRestartTest,PinnedTabsAfterExitTest,SearchFromSearchBoxTest"
-  "アイコンの色と公開の API とライセンスの画面と文字の処理のアプリと URL 欄の枠:ImageTintLayoutsTest,PublicApiReplacementTest,LicensesInsetsTest,TextProcessingAppsVisibleTest,UrlBoxSettingTest"
+  "アイコンの色と公開の API とライセンスの画面と文字の処理のアプリと URL 欄の枠とタブの題:ImageTintLayoutsTest,PublicApiReplacementTest,LicensesInsetsTest,TextProcessingAppsVisibleTest,UrlBoxSettingTest,TabTitleEllipsisTest"
   "広告ブロックの購読と設定の画面:AbpHttpSubscriptionIntegrationTest,AbpUpdateIntegrationTest,AdBlockSettingsRoutingTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
