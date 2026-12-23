@@ -66,7 +66,6 @@ open class BrowserToolbarManager(
     override val progressBar = ProgressToolBar(context, requestCallback)
     override val customBar = CustomToolbar(context, controller, iconManager, requestCallback)
     private val floatingToolbar = FloatingToolbar(context, controller, iconManager)
-    private var mIsWebToolbarCombined = false
 
     override val findOnPage: View
         get() = binding.find.root
@@ -294,23 +293,16 @@ open class BrowserToolbarManager(
     }
 
     override fun setWebViewTitleBar(web: CustomWebView, combine: Boolean) {
-        if (fixedWebToolbarLayout.parent is ViewGroup) {
-            (fixedWebToolbarLayout.parent as ViewGroup).removeView(fixedWebToolbarLayout)
+        // 「Webバー」のツールバーは、読み込みの間は上部のツールバーに、読み込みの後はページの上（固定の Webバー）に置く。
+        // 置き場所はフラグではなく、今の親で判断する。最初はどこにも付いていないので、フラグだけでは付かなかった（#89）。
+        val target: ViewGroup = if (combine) fixedWebToolbarLayout else binding.topToolbar
+        if (webToolbarLayout.parent !== target) {
+            (webToolbarLayout.parent as? ViewGroup)?.removeView(webToolbarLayout)
+            if (combine) fixedWebToolbarLayout.addView(webToolbarLayout, 0) else target.addView(webToolbarLayout)
         }
-        if (combine) {
-            if (!mIsWebToolbarCombined) {
-                binding.topToolbar.removeView(webToolbarLayout)
-                fixedWebToolbarLayout.addView(webToolbarLayout, 0)
-            }
-            web.setEmbeddedTitleBarMethod(fixedWebToolbarLayout)
-        } else {
-            if (mIsWebToolbarCombined) {
-                fixedWebToolbarLayout.removeView(webToolbarLayout)
-                binding.topToolbar.addView(webToolbarLayout)
-            }
-            web.setEmbeddedTitleBarMethod(fixedWebToolbarLayout)
-        }
-        mIsWebToolbarCombined = combine
+        // 固定の Webバーは、表示中のページにだけ付ける。毎回外してから付け直すと、同じ部品を付け直さない作りのため
+        // 2回目から外れたままになり、URL バーが表示されなかった（#88）。
+        web.setEmbeddedTitleBarMethod(fixedWebToolbarLayout)
     }
 
     override fun setOnTabClickListener(l: TabLayout.OnTabClickListener) {

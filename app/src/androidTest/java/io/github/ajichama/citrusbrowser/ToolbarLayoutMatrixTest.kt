@@ -550,13 +550,9 @@ class ToolbarLayoutMatrixTest {
 
         /** 登録済みの不具合（直したら外す）。 */
         val KNOWN_ISSUES = listOf(
-            // Webバー (固定) で URL バーが出ない。
-            KnownIssue(88) { row, message -> row.urlLocation == 3 && message.contains("URL バー") && isNotDrawn(message) },
-            // Webバー で起動の後に URL バーが出ない。
-            KnownIssue(89) { row, message -> row.urlLocation == 2 && message.contains("URL バー") && isNotDrawn(message) },
+            // 「Webバー」「Webバー (固定)」のツールバーが、ページの先頭に重なる（ページの中身を下げる仕組みがない）。
+            KnownIssue(154) { row, message -> row.urlLocation.let { it == 2 || it == 3 } && message.contains("ページの先頭が隠れています") },
         )
-
-        private fun isNotDrawn(message: String) = message.contains("が表示されていません") || message.contains("ツールバーではなくページが見えています")
 
         /** URL バーの表示の条件（ToolbarVisibilityContainer のビット）。 */
         val VISIBILITIES = listOf(0x01, 0x01 or 0x02, 0x01 or 0x04)
