@@ -386,7 +386,7 @@
 
 | 画面 | クラス | テスト |
 |---|---|---|
-| 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest` |
+| 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest`、`ListFabOverlapTest` |
 | 設定 | `ActionActivity` | — |
 | ActionListActivity | `ActionListActivity` | — |
 | ActionListManagerActivity | `ActionListManagerActivity` | — |

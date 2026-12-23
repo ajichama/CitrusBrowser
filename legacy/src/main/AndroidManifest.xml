@@ -79,6 +79,12 @@
         <intent>
             <action android:name="android.media.action.VIDEO_CAPTURE" />
         </intent>
+        <!-- ページの文字を選んだときのメニューに、ほかのアプリの文字の処理（翻訳など）を並べる。
+             WebView はこのアプリの権限で探すので、ランチャーのアイコンを持たないアプリも見えるようにする（#147）。 -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
     </queries>
 
     <uses-feature
