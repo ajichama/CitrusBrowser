@@ -554,8 +554,6 @@ class ToolbarLayoutMatrixTest {
             KnownIssue(88) { row, message -> row.urlLocation == 3 && message.contains("URL バー") && isNotDrawn(message) },
             // Webバー で起動の後に URL バーが出ない。
             KnownIssue(89) { row, message -> row.urlLocation == 2 && message.contains("URL バー") && isNotDrawn(message) },
-            // 全画面でステータスバーを隠したとき、上に表示したままのツールバーが切り欠きに重なる。
-            KnownIssue(90) { row, message -> row.fullscreenMode.let { it == 0 || it == 2 } && message.contains("が切り欠き と重なっています") },
         )
 
         private fun isNotDrawn(message: String) = message.contains("が表示されていません") || message.contains("ツールバーではなくページが見えています")
