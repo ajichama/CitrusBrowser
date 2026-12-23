@@ -151,7 +151,8 @@ internal class NormalWebView private constructor(
     }
 
     override fun setEmbeddedTitleBarMethod(view: View?): Boolean {
-        if (titleBar !== view) {
+        // 同じ部品でも、ほかの所へ移されて外れていれば付け直す（#88）。
+        if (titleBar !== view || (view != null && view.parent !== this)) {
             if (titleBar != null) {
                 removeView(titleBar)
             }
