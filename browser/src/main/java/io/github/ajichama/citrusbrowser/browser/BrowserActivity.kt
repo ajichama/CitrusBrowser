@@ -40,6 +40,9 @@ import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.documentfile.provider.DocumentFile
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -340,6 +343,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
         binding.webViewFastScroller.attachAppBarLayout(binding.coordinator, binding.appbar)
         binding.webGestureOverlayView.setWebFrame(binding.appbar)
+        keepTopToolbarsBelowCutout()
 
         onPreferenceReset()
 
@@ -515,6 +519,27 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus)
             setFullscreenIfEnable()
+    }
+
+    /**
+     * 全画面でステータスバーを隠しているとき、上に表示したままのツールバーは、画面の切り欠きの下に置く（#90）。
+     * 上のツールバーが隠れていてページだけのときは、今までどおり切り欠きの横まで使う（#75。帯を残さない）。
+     */
+    private fun keepTopToolbarsBelowCutout() {
+        val appbar = binding.appbar
+        ViewCompat.setOnApplyWindowInsetsListener(appbar) { view, insets ->
+            val statusBarShown = insets.isVisible(WindowInsetsCompat.Type.statusBars())
+            val cutoutTop = insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+            val hasTopToolbar = binding.topToolbar.height > 0 || binding.topAlwaysToolbar.height > 0
+            view.updatePadding(top = if (!statusBarShown && hasTopToolbar) cutoutTop else 0)
+            insets
+        }
+        // ツールバーの表示が切り替わって、上のツールバーの有無が変わったら当て直す。
+        val reapply = View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if ((bottom > top) != (oldBottom > oldTop)) ViewCompat.requestApplyInsets(appbar)
+        }
+        binding.topToolbar.addOnLayoutChangeListener(reapply)
+        binding.topAlwaysToolbar.addOnLayoutChangeListener(reapply)
     }
 
     private fun setFullscreenIfEnable() {
