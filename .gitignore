@@ -4,6 +4,8 @@
 
 # ビルド済みAPK・出力ディレクトリ
 *.apk
+# 計測テストの資材（マニフェストだけの確認用のアプリ。#147）
+!app/src/androidTest/assets/process-text-probe.apk
 *.aab
 *.ap_
 app/release/
