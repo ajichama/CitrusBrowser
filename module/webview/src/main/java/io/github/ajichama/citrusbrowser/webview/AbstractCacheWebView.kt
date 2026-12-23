@@ -517,6 +517,7 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         toSetting.loadsImagesAutomatically = fromSetting.loadsImagesAutomatically
         toSetting.databaseEnabled = fromSetting.databaseEnabled
         toSetting.domStorageEnabled = fromSetting.domStorageEnabled
+        toSetting.backForwardCacheEnabled = fromSetting.backForwardCacheEnabled
 
         toSetting.allowContentAccess = fromSetting.allowContentAccess
         toSetting.mixedContentMode = fromSetting.mixedContentMode

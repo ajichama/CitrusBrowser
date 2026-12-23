@@ -337,6 +337,8 @@ class WebClient(
         setting.useWideViewPort = AppPrefs.web_wideview.get()
         setting.displayZoomButtons = AppPrefs.show_zoom_button.get()
         setting.cacheMode = AppPrefs.web_cache.get()
+        // 戻る・進むで、前のページを状態ごと保持する（#125）。
+        setting.backForwardCacheEnabled = true
         // ポップアップは onCreateWindow で判定する（ブロックしたことを知らせ、その場で許可できるようにするため）。
         setting.javaScriptCanOpenWindowsAutomatically = true
         setting.layoutAlgorithm = WebSettings.LayoutAlgorithm.valueOf(AppPrefs.layout_algorithm.get())
