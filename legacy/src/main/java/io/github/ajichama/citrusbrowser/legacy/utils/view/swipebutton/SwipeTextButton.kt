@@ -84,9 +84,10 @@ open class SwipeTextButton @JvmOverloads constructor(context: Context, attrs: At
         return false
     }
 
+    // URL 欄の枠は、設定「URLボックスを表示」がオンのときの URL バー（WhiteSwipeTextButton）だけが描く。
+    // オフのときの URL 欄は、ほかのボタンと同じ枠のない背景にする（#106）。
     protected open fun onSetNormalBackground() {
-        // アドレス欄だけ形状を更新し、他のカスタムボタンとジェスチャーは従来どおり扱う。
-        setBackgroundResource(if (id == R.id.centerUrlButton) R.drawable.toolbar_url_box else R.drawable.swipebtn_text_background_normal)
+        setBackgroundResource(R.drawable.swipebtn_text_background_normal)
     }
 
     protected open fun onSetPressedBackground() {
@@ -94,7 +95,7 @@ open class SwipeTextButton @JvmOverloads constructor(context: Context, attrs: At
         if (theme?.toolbarTextButtonBackgroundPress != null) {
             background = theme.toolbarTextButtonBackgroundPress
         } else {
-            setBackgroundResource(if (id == R.id.centerUrlButton) R.drawable.toolbar_url_box_pressed else R.drawable.swipebtn_text_background_pressed)
+            setBackgroundResource(R.drawable.swipebtn_text_background_pressed)
         }
     }
 
