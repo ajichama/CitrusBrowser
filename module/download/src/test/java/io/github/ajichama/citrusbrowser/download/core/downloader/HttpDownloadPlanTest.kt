@@ -7,6 +7,20 @@ import org.junit.Test
 
 class HttpDownloadPlanTest {
     @Test
+    fun scopedStorageDownloadIsNeverResumableEvenIfTheServerAcceptsRanges() {
+        // 既定の保存先では、一時停止で途中のファイルを消すので、一時停止できるようにしない（#101）。
+        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = true, serverAcceptsRanges = true))
+        assertEquals(false, resumableAfterResponse(current = true, scopedStorage = true, serverAcceptsRanges = true))
+    }
+
+    @Test
+    fun folderDownloadIsResumableWhenTheServerAcceptsRanges() {
+        assertEquals(true, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = true))
+        assertEquals(true, resumableAfterResponse(current = true, scopedStorage = false, serverAcceptsRanges = false))
+        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = false))
+    }
+
+    @Test
     fun freshDownloadCannotAppendToAnUnrelatedTemporaryFile() {
         val offset = httpResumeOffset(isResume = false, resumable = true, partialFileSize = 3)
         assertEquals(0L, offset)

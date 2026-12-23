@@ -9,6 +9,14 @@ internal data class HttpDownloadPlan(val append: Boolean, val offset: Long, val 
 internal fun httpResumeOffset(isResume: Boolean, resumable: Boolean, partialFileSize: Long): Long =
     if (isResume && resumable && partialFileSize > 0) partialFileSize else 0
 
+/**
+ * サーバーの応答を受けた後に、一時停止して再開できる（resumable）かを決める。
+ * 既定の保存先（scoped storage）では、一時停止で途中のファイルを消すので再開できない。サーバーが途中からの取得に
+ * 対応していても、再開できるにしない（一時停止のボタンを出さない。#101）。
+ */
+internal fun resumableAfterResponse(current: Boolean, scopedStorage: Boolean, serverAcceptsRanges: Boolean): Boolean =
+    !scopedStorage && (current || serverAcceptsRanges)
+
 /** HTTP 応答を検証し、既存ファイルへの追記可否と進捗の起点を決める。 */
 internal fun httpDownloadPlan(
     code: Int,
