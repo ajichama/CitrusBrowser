@@ -25,7 +25,9 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent"
+        android:paddingBottom="88dp"
+        android:clipToPadding="false"/>
 
     <com.turingtechnologies.materialscrollbar.TouchScrollBar
         android:id="@+id/touchScrollBar"
