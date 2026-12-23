@@ -108,7 +108,7 @@ class AdBlockScreenTest {
             val screen = awaitResumed(fixture, AdBlockActivity::class.java)
             edit(screen)
             fixture.ui { screen.finish() }
-            fixture.await("ブラウザへ戻る") { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
+            fixture.await("ブラウザへ戻る", timeout = BACK_TO_BROWSER_TIMEOUT) { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
         }
         try {
             editList { addOnList(fixture, it, match) }
@@ -241,7 +241,7 @@ class AdBlockScreenTest {
         fixture.ui { opened.finish() }
         fixture.await("設定の画面へ戻る") { fixture.ui { lifecycle.getLifecycleStageOf(settings) == Stage.RESUMED } }
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        fixture.await("ブラウザへ戻る") { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
+        fixture.await("ブラウザへ戻る", timeout = BACK_TO_BROWSER_TIMEOUT) { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
     }
 
     /** 一覧の右下のボタン → 入力 → OK で項目を足す。 */
@@ -340,5 +340,10 @@ class AdBlockScreenTest {
             Thread.sleep(100)
         }
         return false
+    }
+
+    private companion object {
+        /** 設定の画面を閉じてブラウザが前面に戻るまでの待ち。CI のエミュレーターでは既定の10秒を超えることがあった（#150・#153）。 */
+        const val BACK_TO_BROWSER_TIMEOUT = 30_000L
     }
 }
