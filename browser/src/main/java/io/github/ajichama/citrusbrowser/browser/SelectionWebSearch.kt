@@ -32,16 +32,18 @@ import android.webkit.WebView
  * - 「検索」: このアプリの新しいタブで、設定した検索エンジンで検索する。
  * - 「他のアプリで検索」: WebView のもとの項目。アプリの選択の画面から、このアプリ自身を除く。
  *
- * 「検索」は、WebView のもとの項目を代わりに押して、WebView が出すウェブ検索の依頼を
+ * どちらも、WebView のもとの項目を代わりに押して、WebView が出すウェブ検索の依頼を
  * [intercept] で受け取る。選んだ文字は WebView が渡すので、iframe の中の選択にも効く。
+ *
+ * WebView がメニューを作り直すと、2つに分ける前の「ウェブ検索」に戻りうる。
+ * それが押されたときは「検索」と同じくこのアプリで検索し、アプリの選択の画面は「他のアプリで検索」でだけ出す。
  */
 class SelectionWebSearch(private val activity: Activity, private val searchInApp: (String) -> Unit) {
 
-    private var searchInAppRequested = false
+    private var otherAppsRequested = false
 
     /**
-     * 選択メニューが出た直後に項目を整える。選択の範囲を変えて WebView がメニューを作り直すと
-     * 元の「ウェブ検索」に戻ることがあるが、その場合も [intercept] でこのアプリ自身を選択肢から除く。
+     * 選択メニューが出た直後に項目を整える。
      */
     fun onActionModeStarted(mode: ActionMode) {
         if (mode.type != ActionMode.TYPE_FLOATING) return
@@ -56,22 +58,27 @@ class SelectionWebSearch(private val activity: Activity, private val searchInApp
         val groupId = webSearch.groupId
         val order = webSearch.order
 
-        // 「検索」を先に並べるため、もとの項目を外して後ろに付け直す。押したときは同じ id で WebView が処理する。
-        menu.removeItem(webSearchId)
+        // もとの項目は、2つの項目から代わりに押せるよう、隠して残す。
+        webSearch.isVisible = false
         menu.add(groupId, R.id.selection_search_in_app, order, R.string.selection_search_in_app)
             .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
             .setOnMenuItemClickListener {
-                searchInAppRequested = true
+                menu.performIdentifierAction(webSearchId, 0)
+                mode.finish()
+                true
+            }
+        menu.add(groupId, R.id.selection_search_other_apps, order, R.string.selection_search_other_apps)
+            .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
+            .setOnMenuItemClickListener {
+                otherAppsRequested = true
                 try {
                     menu.performIdentifierAction(webSearchId, 0)
                 } finally {
-                    searchInAppRequested = false
+                    otherAppsRequested = false
                 }
                 mode.finish()
                 true
             }
-        menu.add(groupId, webSearchId, order, R.string.selection_search_other_apps)
-            .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
     }
 
     /**
@@ -82,7 +89,7 @@ class SelectionWebSearch(private val activity: Activity, private val searchInApp
         if (intent.getStringExtra(Browser.EXTRA_APPLICATION_ID) != activity.packageName) return false
 
         val query = intent.getStringExtra(SearchManager.QUERY)
-        if (searchInAppRequested) {
+        if (!otherAppsRequested) {
             if (!query.isNullOrEmpty()) searchInApp(query)
             return true
         }

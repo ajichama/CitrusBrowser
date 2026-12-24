@@ -173,7 +173,7 @@ class DownloadDialog : DialogFragment() {
         operator fun invoke(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, contentLength: Long, referrer: String?): DownloadDialog {
             return invoke(DownloadDialogRequest(
                 url,
-                DownloadRequest(referrer, userAgent, null),
+                DownloadRequest(referrer, userAgent, null, mimeType = mimeType),
                 NameResolver(url, contentDisposition, mimeType, contentLength)
             ))
         }

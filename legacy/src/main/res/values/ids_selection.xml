@@ -2,4 +2,5 @@
 <resources>
     <!-- ページの文字の選択メニューに足す「検索」の項目（#54） -->
     <item name="selection_search_in_app" type="id" />
+    <item name="selection_search_other_apps" type="id" />
 </resources>

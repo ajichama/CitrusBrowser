@@ -30,10 +30,7 @@ import io.github.ajichama.citrusbrowser.core.utility.extensions.ContextExtension
 import io.github.ajichama.citrusbrowser.core.utility.log.Logger;
 import io.github.ajichama.citrusbrowser.core.utility.storage.DocumentFileKt;
 import io.github.ajichama.citrusbrowser.legacy.R;
-import io.github.ajichama.citrusbrowser.legacy.action.ActionList;
-import io.github.ajichama.citrusbrowser.legacy.action.SingleAction;
-import io.github.ajichama.citrusbrowser.legacy.action.item.CustomMenuSingleAction;
-import io.github.ajichama.citrusbrowser.legacy.action.item.FinishSingleAction;
+import io.github.ajichama.citrusbrowser.legacy.action.manager.DefaultActions;
 import io.github.ajichama.citrusbrowser.legacy.action.manager.HardButtonActionManager;
 import io.github.ajichama.citrusbrowser.legacy.action.manager.LongPressActionManager;
 import io.github.ajichama.citrusbrowser.legacy.action.manager.MenuActionManager;
@@ -71,126 +68,37 @@ public class AppData {
                 throw new SecurityException("permission.myapp.signature is not derived from my package.");
             }
 
+            // 登録がすでにある操作には足さない（#144）
             SoftButtonActionManager softBtnManager = SoftButtonActionManager.getInstance(context);
-            softBtnManager.btn_url_center.press.add(SingleAction.makeInstance(SingleAction.SHOW_SEARCHBOX));
+            DefaultActions.fill(softBtnManager);
             softBtnManager.save(context);
 
             SoftButtonActionArrayManager softBtnAryManager = SoftButtonActionArrayManager.getInstance(context);
-            softBtnAryManager.btn_tab_right.add(SingleAction.makeInstance(SingleAction.NEW_TAB));
-            softBtnAryManager.btn_url_left.add(SingleAction.makeInstance(SingleAction.ADD_BOOKMARK));
-            softBtnAryManager.btn_url_right.add(SingleAction.makeInstance(SingleAction.WEB_RELOAD_STOP));
+            DefaultActions.fill(softBtnAryManager);
             softBtnAryManager.save(context);
 
             HardButtonActionManager hardBtnManager = HardButtonActionManager.getInstance(context);
-            hardBtnManager.back_press.action.add(SingleAction.makeInstance(SingleAction.GO_BACK));
-            hardBtnManager.search_press.action.add(SingleAction.makeInstance(SingleAction.FIND_ON_PAGE));
+            DefaultActions.fill(hardBtnManager);
             hardBtnManager.save(context);
 
             ToolbarActionManager toolbarManager = ToolbarActionManager.getInstance(context);
-            toolbarManager.custombar1.add(SingleAction.makeInstance(SingleAction.GO_BACK));
-            toolbarManager.custombar1.add(SingleAction.makeInstance(SingleAction.GO_FORWARD));
-            toolbarManager.custombar1.add(SingleAction.makeInstance(SingleAction.SHOW_BOOKMARK), SingleAction.makeInstance(SingleAction.SHOW_HISTORY));
-            toolbarManager.custombar1.add(SingleAction.makeInstance(SingleAction.TAB_LIST));
-            toolbarManager.custombar1.add(SingleAction.makeInstance(SingleAction.OPEN_OPTIONS_MENU));
+            DefaultActions.fill(toolbarManager);
             toolbarManager.save(context);
 
-            // クイックコントロールは有効にしてすぐ使えるよう、既定の項目を入れておく（#36）
             QuickControlActionManager qcManager = QuickControlActionManager.getInstance(context);
-            qcManager.setDefaultItems();
+            DefaultActions.fill(qcManager);
             qcManager.save(context);
 
             TabActionManager tabManager = TabActionManager.getInstance(context);
-            tabManager.tab_press.action.add(SingleAction.makeInstance(SingleAction.CLOSE_TAB));
+            DefaultActions.fill(tabManager);
             tabManager.save(context);
 
             MenuActionManager menuManager = MenuActionManager.getInstance(context);
-            {
-                ActionList list = menuManager.browser_activity.getList();
-                list.add(SingleAction.makeInstance(SingleAction.GO_HOME));
-                list.add(SingleAction.makeInstance(SingleAction.SHOW_BOOKMARK));
-                list.add(SingleAction.makeInstance(SingleAction.SHOW_HISTORY));
-                list.add(SingleAction.makeInstance(SingleAction.SHOW_DOWNLOADS));
-                list.add(SingleAction.makeInstance(SingleAction.RESTORE_TAB));
-                list.add(SingleAction.makeInstance(SingleAction.NEW_PRIVATE_TAB));
-                list.add(SingleAction.makeInstance(SingleAction.SHARE_WEB));
-                list.add(SingleAction.makeInstance(SingleAction.FIND_ON_PAGE));
-                list.add(SingleAction.makeInstance(SingleAction.PAGE_TOOLS));
-                list.add(SingleAction.makeInstance(SingleAction.READ_IT_LATER));
-                list.add(SingleAction.makeInstance(SingleAction.READ_IT_LATER_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.READER_MODE));
-                list.add(SingleAction.makeInstance(SingleAction.ALL_ACTION));
-                list.add(SingleAction.makeInstance(SingleAction.SHOW_SETTINGS));
-                list.add(new FinishSingleAction(SingleAction.FINISH, true, false));
-                menuManager.save(context);
-            }
+            DefaultActions.fill(menuManager);
+            menuManager.save(context);
 
             LongPressActionManager manager = LongPressActionManager.getInstance(context);
-            {
-                CustomMenuSingleAction action = (CustomMenuSingleAction) SingleAction.makeInstance(SingleAction.CUSTOM_MENU);
-                ActionList list = action.getActionList();
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_NEW));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_BG));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_PRIVATE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_OTHERS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_LINK_TEXT));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_PAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_PAGE_AS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_PATTERN_MATCH));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_BLACK_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_WHITE_LIST));
-                manager.link.action.add(action);
-            }
-            {
-                CustomMenuSingleAction action = (CustomMenuSingleAction) SingleAction.makeInstance(SingleAction.CUSTOM_MENU);
-                ActionList list = action.getActionList();
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_NEW));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_BG));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE_IMAGE_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_OTHERS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_IMAGE_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_IMAGE_AS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_GOOGLE_IMAGE_SEARCH));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_PATTERN_MATCH));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_IMAGE_BLACK_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_IMAGE_WHITE_LIST));
-                manager.image.action.add(action);
-            }
-            {
-                CustomMenuSingleAction action = (CustomMenuSingleAction) SingleAction.makeInstance(SingleAction.CUSTOM_MENU);
-                ActionList list = action.getActionList();
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_NEW));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_BG));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_PRIVATE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_OTHERS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_PAGE_AS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_BLACK_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_WHITE_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_NEW));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_BG));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SHARE_IMAGE_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_OPEN_IMAGE_OTHERS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_COPY_IMAGE_URL));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_IMAGE));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_SAVE_IMAGE_AS));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_GOOGLE_IMAGE_SEARCH));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_PATTERN_MATCH));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_IMAGE_BLACK_LIST));
-                list.add(SingleAction.makeInstance(SingleAction.LPRESS_ADD_IMAGE_WHITE_LIST));
-                manager.image_link.action.add(action);
-            }
+            DefaultActions.fill(manager);
             manager.save(context);
 
             AppPrefs.toolbar_progress.size.set(4);
@@ -199,21 +107,28 @@ public class AppData {
             AppPrefs.toolbar_custom1.location.set(ToolbarManager.LOCATION_BOTTOM);
             AppPrefs.toolbar_tab.visibility.setVisible(false);
 
+            // 一覧も、保存したものがあれば残す（#144）
             UserAgentList uaList = new UserAgentList();
-            UserAgentUpdaterKt.init(uaList);
-            uaList.write(context, moshi);
+            uaList.read(context, moshi);
+            if (uaList.isEmpty()) {
+                UserAgentUpdaterKt.init(uaList);
+                uaList.write(context, moshi);
+            }
 
             WebTextEncodeList encodes = new WebTextEncodeList();
-            encodes.add(new WebTextEncode("ISO-8859-1"));
-            encodes.add(new WebTextEncode("UTF-8"));
-            encodes.add(new WebTextEncode("UTF-16"));
-            encodes.add(new WebTextEncode("Shift_JIS"));
-            encodes.add(new WebTextEncode("EUC-JP"));
-            encodes.add(new WebTextEncode("ISO-2022-JP"));
-            encodes.write(context, moshi);
+            encodes.read(context, moshi);
+            if (encodes.isEmpty()) {
+                encodes.add(new WebTextEncode("ISO-8859-1"));
+                encodes.add(new WebTextEncode("UTF-8"));
+                encodes.add(new WebTextEncode("UTF-16"));
+                encodes.add(new WebTextEncode("Shift_JIS"));
+                encodes.add(new WebTextEncode("EUC-JP"));
+                encodes.add(new WebTextEncode("ISO-2022-JP"));
+                encodes.write(context, moshi);
+            }
 
-            {
-                SearchUrlManager urlManager = new SearchUrlManager(context, moshi);
+            SearchUrlManager urlManager = new SearchUrlManager(context, moshi);
+            if (urlManager.load().getItems().isEmpty()) {
                 String[] urls = context.getResources().getStringArray(R.array.default_search_url);
                 String[] titles = context.getResources().getStringArray(R.array.default_search_url_name);
                 int[] colors = context.getResources().getIntArray(R.array.default_search_url_color);

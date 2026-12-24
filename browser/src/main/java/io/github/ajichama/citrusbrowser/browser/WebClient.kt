@@ -187,6 +187,10 @@ class WebClient(
     /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */
     private var appliedTabSettings: TabWebSettings? = null
 
+    private val renderingSetting = SwitchableSetting<Int>()
+    private val adBlockSetting = SwitchableSetting<Boolean>()
+    private val userScriptSetting = SwitchableSetting<Boolean>()
+
     fun updateAdBlockList() {
         adBlockController?.update()
     }
@@ -207,7 +211,7 @@ class WebClient(
     fun onPreferenceReset() {
         patternManager.load(activity.applicationContext)
         webViewRenderingManager.onPreferenceReset(
-            AppPrefs.rendering.get(),
+            renderingSetting.resolve(AppPrefs.rendering.get(), webViewRenderingManager.defaultMode),
             AppPrefs.night_mode_color.get(),
             AppPrefs.night_mode_bright.get())
 
@@ -220,7 +224,7 @@ class WebClient(
         }
 
         // 作り直しても、読み込みの入力（購読・除外ページ・要素の非表示の設定）が前と同じなら、フィルタは読み直さない（#96）。
-        adBlockController = if (AppPrefs.ad_block.get()) {
+        adBlockController = if (adBlockSetting.resolve(AppPrefs.ad_block.get(), isEnableAdBlock)) {
             AdBlockController(activity.applicationContext, abpDatabase.abpDao())
         } else {
             AdBlockController.release()
@@ -271,7 +275,12 @@ class WebClient(
             it.mWebView.setAcceptThirdPartyCookies(cookieManager, thirdCookie)
         }
 
-        resetUserScript(AppPrefs.userjs_enable.get())
+        reloadUserScript()
+    }
+
+    /** ユーザースクリプトの一覧を読み直す。操作で切り替えた有効・無効は続ける（#164）。 */
+    fun reloadUserScript() {
+        resetUserScript(userScriptSetting.resolve(AppPrefs.userjs_enable.get(), isEnableUserScript))
     }
 
     /**
@@ -1341,7 +1350,7 @@ class WebClient(
         return false
     }
 
-    fun resetUserScript(enable: Boolean) {
+    private fun resetUserScript(enable: Boolean) {
         if (enable) {
             userScriptList = UserScriptDatabase(activity.applicationContext).enableJsDataList
         } else {
