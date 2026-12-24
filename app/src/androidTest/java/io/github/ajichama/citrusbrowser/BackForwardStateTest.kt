@@ -68,7 +68,94 @@ class BackForwardStateTest {
     fun userScriptsRunOnceForTheKeptPageWithFastBack() = checkUserScripts(fastBack = true)
 
     /** 残っていたページに、ユーザースクリプトを重ねて実行しない（ページに足したボタンなどが二重になる）。 */
-    private fun checkUserScripts(fastBack: Boolean) = withFastBack(fastBack, 5) {
+    private fun checkUserScripts(fastBack: Boolean) = withUserScripts(fastBack) { fixture, server, id ->
+        open(fixture, server, id, "/a", "A")
+        val runs = awaitUserScripts(fixture, id)
+        tapLink(fixture, id)
+        awaitPage(fixture, server, id, "/b", "B")
+        goBack(fixture, server, id)
+        Thread.sleep(1_000)
+        assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        assertEquals("戻ったときに、同じページへユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
+    }
+
+    /** 始まりが通知される前に読み込みが済む小さなページでも、読み込みの途中のページでも、3つの時点のスクリプトを1回ずつ実行する。 */
+    @Test(timeout = 60_000)
+    fun userScriptsRunAtEveryTimingOnSmallAndSlowPages() = withUserScripts(fastBack = false) { fixture, server, id ->
+        for ((path, title) in listOf("/slow" to "SLOW", "/a" to "A", "/b" to "B")) {
+            open(fixture, server, id, path, title)
+            val runs = awaitUserScripts(fixture, id)
+            for (timing in listOf("document-start", "document-end", "document-idle")) {
+                assertEquals("$path で、$timing のユーザースクリプトの実行が1回ではありません（$runs）", 2, runs.split("[$timing]").size)
+            }
+        }
+    }
+
+    /** 転送（リダイレクト）で開いた小さなページを、保持していたページと取り違えず、始まりのユーザースクリプトも実行する。 */
+    @Test(timeout = 90_000)
+    fun userScriptsRunOnRedirectedPages() = withUserScripts(fastBack = false) { fixture, server, id ->
+        val missed = (1..15).mapNotNull { count ->
+            open(fixture, server, id, "/a", "A")
+            open(fixture, server, id, "/go", "B", expectedPath = "/b")
+            val runs = awaitUserScripts(fixture, id)
+            if (runs.contains("document-start")) null else "${count}回目 $runs"
+        }
+        assertEquals("転送で開いたページで、始まりのユーザースクリプトが実行されていません", emptyList<String>(), missed)
+    }
+
+    /** 次のページの応答を待っている間に戻っても、保持していたページが読み込み中のままにならない。 */
+    @Test(timeout = 60_000)
+    fun goingBackWhileTheNextPageIsPendingShowsTheKeptPage() = withFastBack(false, 5) {
+        withPages { fixture, server, id ->
+            open(fixture, server, id, "/a", "A")
+            fixture.eval(id, "window.__kept='yes';1")
+            tapLink(fixture, id)
+            awaitPage(fixture, server, id, "/b", "B")
+            fixture.onActivity { it.loadUrl(fixture.tab(id), server.url("/wait"), false) }
+            fixture.await("次のページの要求") { server.hits("/wait") == 1 }
+            goBack(fixture, server, id)
+            assertEquals("戻った後に、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+            assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        }
+    }
+
+    /** ファストバックで戻った後に、裏に残ったページの読み込みが終わっても、表のページへ重ねて実行しない。 */
+    @Test(timeout = 60_000)
+    fun pageLeftLoadingDoesNotRunUserScriptsOnTheShownPage() = withUserScripts(fastBack = true) { fixture, server, id ->
+        open(fixture, server, id, "/s", "S")
+        val runs = awaitUserScripts(fixture, id)
+        tapLink(fixture, id)
+        fixture.await("次のページの読み込みの始まり") { server.hits("/slow") == 1 && fixture.ui { fixture.tab(id).url } == server.url("/slow") }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        Thread.sleep(4_000)
+        assertEquals("戻ったページではありません（テストの前提）", "S", fixture.eval(id, "document.title").trim('"'))
+        assertEquals("裏のページの読み込みの終わりで、表のページへユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
+    }
+
+    /** 同じページの中の移動（#）では、ファストバックでも別のページとして開かず、ページの状態を保つ。 */
+    @Test(timeout = 60_000)
+    fun linkInsideThePageKeepsTheSamePageWithFastBack() = withFastBack(true, 5) {
+        withPages { fixture, server, id ->
+            open(fixture, server, id, "/h", "H")
+            fixture.eval(id, "window.__kept='yes';1")
+            tapLink(fixture, id)
+            fixture.await("ページの中の移動") { fixture.eval(id, "location.hash").trim('"') == "#sec" }
+            Thread.sleep(500)
+            assertEquals("ページの中の移動で、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+            assertEquals("ページの中の移動で、ページを要求しています", 1, server.hits("/h"))
+        }
+    }
+
+    private fun userScriptRuns(fixture: WebViewEngineNavigationFixture, id: Long) = fixture.eval(id, "String(window.__runs)")
+
+    private fun awaitUserScripts(fixture: WebViewEngineNavigationFixture, id: Long): String {
+        fixture.await("ユーザースクリプトの実行") { userScriptRuns(fixture, id).contains("document-idle") }
+        Thread.sleep(300)
+        return userScriptRuns(fixture, id)
+    }
+
+    /** 3つの時点（始まり・終わり・落ち着いた後）で実行の記録を足すユーザースクリプトを入れて試す。 */
+    private fun withUserScripts(fastBack: Boolean, test: (WebViewEngineNavigationFixture, HtmlServer, Long) -> Unit) = withFastBack(fastBack, 5) {
         val database = UserScriptDatabase(instrumentation.targetContext.applicationContext)
         val savedEnabled = AppPrefs.userjs_enable.get()
         val scripts = listOf("document-start", "document-end", "document-idle").map { timing ->
@@ -80,16 +167,7 @@ class BackForwardStateTest {
             AppPrefs.userjs_enable.set(true)
             withPages { fixture, server, id ->
                 fixture.reapplyPreferences()
-                open(fixture, server, id, "/a", "A")
-                fixture.await("ユーザースクリプトの実行") { fixture.eval(id, "String(window.__runs)").contains("document-idle") }
-                Thread.sleep(500)
-                val runs = fixture.eval(id, "String(window.__runs)")
-                tapLink(fixture, id)
-                awaitPage(fixture, server, id, "/b", "B")
-                goBack(fixture, server, id)
-                Thread.sleep(1_000)
-                assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
-                assertEquals("戻ったときに、同じページへユーザースクリプトを重ねて実行しています", runs, fixture.eval(id, "String(window.__runs)"))
+                test(fixture, server, id)
             }
         } finally {
             scripts.forEach { database.delete(it) }
@@ -183,9 +261,9 @@ class BackForwardStateTest {
         }
     }
 
-    private fun open(fixture: WebViewEngineNavigationFixture, server: HtmlServer, id: Long, path: String, title: String) {
+    private fun open(fixture: WebViewEngineNavigationFixture, server: HtmlServer, id: Long, path: String, title: String, expectedPath: String = path) {
         fixture.onActivity { it.loadUrl(fixture.tab(id), server.url(path), false) }
-        awaitPage(fixture, server, id, path, title)
+        awaitPage(fixture, server, id, expectedPath, title)
     }
 
     /**
@@ -246,7 +324,8 @@ class BackForwardStateTest {
     private class HtmlServer : AutoCloseable {
         private val server = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
         private val counts = ConcurrentHashMap<String, AtomicInteger>()
-        private val pages = mapOf("/a" to page("A", "/b"), "/b" to page("B", "/a"))
+        private val pages = mapOf("/a" to page("A", "/b"), "/b" to page("B", "/a"), "/h" to page("H", "#sec"),
+            "/s" to page("S", "/slow"), "/slow" to page("SLOW", "/a"))
         private val listener = thread(isDaemon = true) {
             while (!server.isClosed) {
                 val socket = runCatching { server.accept() }.getOrNull() ?: break
@@ -261,9 +340,22 @@ class BackForwardStateTest {
                         val body = pages[path]?.toByteArray()
                         val status = if (body == null) "404 Not Found" else "200 OK"
                         it.getOutputStream().run {
+                            if (path == "/wait") Thread.sleep(5_000)
+                            if (path == "/go") {
+                                write("HTTP/1.1 302 Found\r\nLocation: /b\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                                return@use
+                            }
                             write(("HTTP/1.1 $status\r\nContent-Type: text/html; charset=utf-8\r\n" +
                                 "Content-Length: ${body?.size ?: 0}\r\nConnection: close\r\n\r\n").toByteArray())
-                            body?.let(::write)
+                            if (path == "/slow" && body != null) {
+                                // 読み込みの途中で戻れるように、残りを遅らせる。
+                                write(body, 0, body.size / 2)
+                                flush()
+                                Thread.sleep(2_000)
+                                write(body, body.size / 2, body.size - body.size / 2)
+                            } else {
+                                body?.let(::write)
+                            }
                             flush()
                         }
                     }

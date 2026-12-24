@@ -39,10 +39,19 @@ internal class WebViewCallback(
         }
     }
 
+    /**
+     * ページの始まりで差し込む。小さなページは、始まりが通知される前に読み込みが済み、DOMContentLoaded が過ぎている
+     * ことがあるので、そのときはすぐに知らせる。戻ったときに残っていたページ（back/forward cache）にも差し込まれるので、
+     * 1つのページで知らせるのは1回だけにする。
+     * すぐに知らせるのは、利用者が開くページだけにする。新しいタブの空のページ（about:blank）などから知らせると、
+     * 続けて開いたページに届き、そのページへ余分に当ててしまう。
+     */
     fun createInjectScript(): String {
-        return "(function() {var port = window.$INTERFACE_KEY; if (!port) return;" +
-            "document.addEventListener('DOMContentLoaded'," +
-            "function() {port.postMessage(\"$secretKey\")})}())"
+        return "(function() {var port = window.$INTERFACE_KEY; if (!port || port.installed) return;" +
+            "port.installed = true;" +
+            "var notify = function() {port.postMessage(\"$secretKey\")};" +
+            "if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notify);" +
+            "else if (/^(https?|file):$/.test(location.protocol)) notify()}())"
     }
 
     companion object {

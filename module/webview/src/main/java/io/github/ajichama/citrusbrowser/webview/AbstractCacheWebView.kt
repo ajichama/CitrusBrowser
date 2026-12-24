@@ -95,8 +95,10 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
      * WebView が呼ぶ、引数の最も多い shouldOverrideUrlLoading から呼ぶこと。引数の少ない入口は、中継の
      * [CustomWebViewClientWrapper] がアプリの処理へ直接渡すので、届かない（#125）。
      */
-    protected fun openInNextPage(web: CustomWebView, url: String, uri: Uri, isForMainFrame: Boolean, isRedirect: Boolean): Boolean {
+    protected fun openInNextPage(web: CustomWebView, url: String, uri: Uri, method: String?, isForMainFrame: Boolean, isRedirect: Boolean): Boolean {
         if (!isForMainFrame || isRedirect || web.isRedirect || web.url == null) return false
+        // 新しい WebView では GET で開き直すので、本文を持つ要求は移さない。
+        if (method != null && !method.equals("GET", ignoreCase = true)) return false
         // blob: など、開いた元のページの WebView でしか読めないものは、そのまま同じ WebView で開く。
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return false
