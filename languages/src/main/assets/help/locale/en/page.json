@@ -25,5 +25,5 @@
   "layout_algorithm": "Layout algorithm",
   "layout_algorithm_info": "You can change the layout algorithm",
   "night_mode": "Night mode settings",
-  "night_mode_info": "You can change the color temperature and brightness when the layout algorithm is in night mode."
+  "night_mode_info": "You can change the color temperature and brightness when the rendering mode is night mode."
 }

@@ -24,6 +24,5 @@
   "text_size_info": "Puoi cambiare la dimensione del carattere in base al 100%",
   "layout_algorithm": "Algoritmo di layout",
   "layout_algorithm_info": "È possibile modificare l'algoritmo di layout",
-  "night_mode": "Impostazioni modalità notturna",
-  "night_mode_info": "È possibile modificare la temperatura del colore e la luminosità quando il layout l'algoritmo è in modalità notte."
+  "night_mode": "Impostazioni modalità notturna"
 }

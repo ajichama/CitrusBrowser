@@ -20,10 +20,10 @@
   "rendering_info": "webページの表示色を変更します",
   "minimum_font": "最小フォントサイズ",
   "minimum_font_info": "webページの最小フォントサイズを変更します<br>※ポイント　サイズを1にしても大きい場合、レイアウトアルゴリズムをNormalにします",
-  "text_size": "フォントサイズ",
+  "text_size": "テキストサイズ",
   "text_size_info": "文字の大きさを100％を基準に変更できます",
   "layout_algorithm": "レイアウトアルゴリズム",
   "layout_algorithm_info": "レイアウトアルゴリズムを変更できます",
   "night_mode": "ナイトモード設定",
-  "night_mode_info": "レイアウトアルゴリズムがナイトモードの時の色温度と明るさを変更できます"
+  "night_mode_info": "レンダリングモードがナイトモードの時の色温度と明るさを変更できます"
 }
