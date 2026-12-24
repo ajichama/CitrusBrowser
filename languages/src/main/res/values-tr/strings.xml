@@ -326,7 +326,7 @@
     <string name="bookmarklet">Yer imi</string>
     <string name="accessibility_toolbar_multi_select">%1$d seçili</string>
     <string name="proxy_use_https_address">Https için başka bir vekil kullan</string>
-    <string name="proxy_https_mes">Https vekil adresi (Boş ise vekil kullanılmaz)</string>
+    <string name="proxy_https_mes">Https vekil adresi (Boş ise http ile aynı vekil kullanılır)</string>
     <string name="simple_display">basit ekran</string>
     <string name="last_update">Son güncelleme: %1$s</string>
     <string name="update_all">Tümünü güncelle</string>
