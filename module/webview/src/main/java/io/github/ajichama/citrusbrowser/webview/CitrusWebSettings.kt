@@ -334,6 +334,21 @@ class CitrusWebSettings(private val origin: WebSettings, private val onPageColor
         origin.setNeedInitialFocus(flag)
     }
 
+    /**
+     * 戻る・進むで、前のページを状態（開いた見出し・入力・スクロールなど）ごと保持して表示する（back/forward cache）。
+     * 保持しないと、戻るたびにページを読み込み直し、ページの中の状態が初めに戻る（#125）。WebView が対応しているときだけ効く。
+     */
+    @set:OptIn(WebSettingsCompat.ExperimentalBackForwardCacheSettings::class)
+    @get:OptIn(WebSettingsCompat.ExperimentalBackForwardCacheSettings::class)
+    var backForwardCacheEnabled: Boolean
+        get() = WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE) &&
+            WebSettingsCompat.getBackForwardCacheEnabled(origin)
+        set(value) {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+                WebSettingsCompat.setBackForwardCacheEnabled(origin, value)
+            }
+        }
+
     private fun setWebTheme() {
         // 現行の targetSdk では旧 Force Dark API が無効なため、端末 OS ではなく WebView の対応状況で判定する。
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {

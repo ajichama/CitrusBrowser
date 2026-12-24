@@ -337,6 +337,8 @@ class WebClient(
         setting.useWideViewPort = AppPrefs.web_wideview.get()
         setting.displayZoomButtons = AppPrefs.show_zoom_button.get()
         setting.cacheMode = AppPrefs.web_cache.get()
+        // 戻る・進むで、前のページを状態ごと保持する（#125）。
+        setting.backForwardCacheEnabled = true
         // ポップアップは onCreateWindow で判定する（ブロックしたことを知らせ、その場で許可できるようにするため）。
         setting.javaScriptCanOpenWindowsAutomatically = true
         setting.layoutAlgorithm = WebSettings.LayoutAlgorithm.valueOf(AppPrefs.layout_algorithm.get())
@@ -438,6 +440,20 @@ class WebClient(
     }
 
     private val lastRewrites = java.util.WeakHashMap<CustomWebView, Pair<String, Long>>()
+
+    /** 最後に要求した主文書の URL。通信の横取り（IO スレッド）で書き、ページの表示の始まりで読む。 */
+    private val mainFrameRequests = java.util.Collections.synchronizedMap(java.util.WeakHashMap<CustomWebView, String>())
+
+    /**
+     * 除外ページかどうかを決め直す。ふだんは主文書を要求したときに決めるが、戻る・進むで残していたページを
+     * 表示するときは要求しないので、移動先のページの扱いが残らないようにする（#125）。
+     */
+    private fun updateBlockState(web: CustomWebView, url: String) {
+        val uri = Uri.parse(url)
+        if (uri.host == null) return
+        adBlockController?.let { web.isBlock = !it.isWhitePage(uri) }
+        SiteData.resetBlocked(web)
+    }
 
     private val mWebViewClient = object : CustomWebViewClient() {
         override fun shouldOverrideUrlLoading(web: CustomWebView, url: String, uri: Uri, method: String?, isForMainFrame: Boolean, userGesture: Boolean, isRedirect: Boolean): Boolean {
@@ -543,6 +559,9 @@ class WebClient(
 
         override fun onPageStarted(web: CustomWebView, url: String, favicon: Bitmap?) {
             val data = controller.getTabOrNull(web) ?: return
+            // 戻る・進むで、保持していたページをそのまま表示したとき（back/forward cache）。読み込みの終わりの通知は来ない。
+            val restored = RestoredPage.isRestored(url, web.progress, mainFrameRequests.remove(web))
+            if (restored) updateBlockState(web, url)
 
             if (AppPrefs.toolbar_auto_open.get()) {
                 controller.expandToolbar()
@@ -553,7 +572,8 @@ class WebClient(
             }
             checkSettingsPatternMatch(data, url)
 
-            applyUserScript(web, url, UserScript.RunAt.START)
+            // 保持していたページには、前に表示したときに当てたものが残っているので、重ねて当てない。
+            if (!restored) applyUserScript(web, url, UserScript.RunAt.START)
 
             data.onPageStarted(url, favicon)
 
@@ -573,6 +593,13 @@ class WebClient(
                 controller.tabManager.saveData()
 
             controller.tabManager.removeThumbnailCache(url)
+
+            if (restored) {
+                data.isStartDocument = false
+                gestureNavigations.remove(web)
+                controller.onPageFinished()
+                onPageShown(data, web, url)
+            }
         }
 
         override fun onDomContentLoaded(web: CustomWebView) {
@@ -588,25 +615,7 @@ class WebClient(
             // DOMContentLoaded の橋渡しが間に合わなかったページでも要素フィルタを適用する。
             applyCosmeticFiltering(web, url)
             applyUserScript(web, url, UserScript.RunAt.IDLE)
-
-            if (controller.isActivityPaused) {
-                pauseWebViewTimers(data)
-            }
-
-            data.onPageFinished(web, url)
-
-            controller.requestAdjustWebView()
-
-            if (data === controller.currentTabData) {
-                controller.notifyChangeWebState(data)
-
-                web.view.postDelayed({ controller.adjustBrowserPadding(data) }, 50)
-            }
-
-            controller.tabManager.takeThumbnailIfNeeded(data)
-
-            if (AppPrefs.save_tabs_for_crash.get())
-                controller.tabManager.saveData()
+            onPageShown(data, web, url)
 
             // プライベートタブでは、スピードダイヤルのアイコンを取りに行かない（通常のタブの Cookie を使い、痕跡も残るため）。
             if (!web.isPrivate && speedDialManager.isNeedUpdate(data.originalUrl)) {
@@ -632,6 +641,28 @@ class WebClient(
                     }
                 }
             }
+        }
+
+        /** ページの表示が終わったときの、タブと画面の更新。保持していたページを表示したときも通る。 */
+        private fun onPageShown(data: MainTabData, web: CustomWebView, url: String) {
+            if (controller.isActivityPaused) {
+                pauseWebViewTimers(data)
+            }
+
+            data.onPageFinished(web, url)
+
+            controller.requestAdjustWebView()
+
+            if (data === controller.currentTabData) {
+                controller.notifyChangeWebState(data)
+
+                web.view.postDelayed({ controller.adjustBrowserPadding(data) }, 50)
+            }
+
+            controller.tabManager.takeThumbnailIfNeeded(data)
+
+            if (AppPrefs.save_tabs_for_crash.get())
+                controller.tabManager.saveData()
         }
 
         private fun applyJavascriptInjection(tab: MainTabData, web: CustomWebView, url: String) {
@@ -663,6 +694,8 @@ class WebClient(
                 }
                 checkSettingsPatternMatch(tab, url)
             }
+            // ファストバックで残していたページを表示したとき。
+            updateBlockState(web, url)
             if (controller.isEnableFindOnPage && controller.isFindOnPageAutoClose) {
                 controller.isEnableFindOnPage = false
             }
@@ -733,6 +766,8 @@ class WebClient(
 
             val tabIndexData = controller.tabManager.getIndexData(web.identityId) ?: return null
             val uri = request.getAdBlockPageUri(Uri.parse(tabIndexData.url ?: ""))
+
+            if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
 
             adBlockController?.run {
                 val host = uri.host

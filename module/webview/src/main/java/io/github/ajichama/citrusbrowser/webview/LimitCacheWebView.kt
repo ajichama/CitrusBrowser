@@ -96,16 +96,10 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
             super.onPageStarted(web, url, favicon)
         }
 
-        override fun shouldOverrideUrlLoading(web: CustomWebView, url: String, uri: Uri): Boolean {
+        override fun shouldOverrideUrlLoading(web: CustomWebView, url: String, uri: Uri, method: String?, isForMainFrame: Boolean, userGesture: Boolean, isRedirect: Boolean): Boolean {
             if (url.shouldLoadSameTabAuto()) return false
-            if (super.shouldOverrideUrlLoading(web, url, uri)) {
-                return true
-            } else {
-                if (web.isRedirect) return false
-                if (web.url == null) return false
-                newTab(url)
-                return true
-            }
+            return super.shouldOverrideUrlLoading(web, url, uri, method, isForMainFrame, userGesture, isRedirect) ||
+                openInNextPage(web, url, uri, isForMainFrame, isRedirect)
         }
 
         override fun onPageCommitVisible(web: CustomWebView, url: String) {
