@@ -3,7 +3,6 @@ package io.github.ajichama.citrusbrowser
 import android.graphics.Color
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -118,7 +117,7 @@ class FullscreenBarsTest {
             Thread.sleep(2_000)
             problems += check(fixture, "$label: 通知領域を閉じた後")
 
-            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            fixture.pressBack()
             fixture.await("$label: ページの全画面を閉じる") { pageFullscreen(fixture) == null }
             Thread.sleep(2_000)
             val status = !fullscreen || hideMode == 1

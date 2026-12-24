@@ -16,7 +16,6 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
@@ -240,7 +239,7 @@ class AdBlockScreenTest {
         action(opened)
         fixture.ui { opened.finish() }
         fixture.await("設定の画面へ戻る") { fixture.ui { lifecycle.getLifecycleStageOf(settings) == Stage.RESUMED } }
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        fixture.pressBack()
         fixture.await("ブラウザへ戻る", timeout = BACK_TO_BROWSER_TIMEOUT) { fixture.onActivity { lifecycle.getLifecycleStageOf(it) == Stage.RESUMED } }
     }
 
