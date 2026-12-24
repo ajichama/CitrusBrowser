@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 45 | 26% |
+| 設定の項目（値を持つもの） | 172 | 47 | 27% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 39 | 35% |
 | 画面 | 45 | 11 | 24% |
@@ -73,7 +73,7 @@
 | アプリケーション設定 | 共有にこのアプリを表示する | 設定 | `enable_share` | — |
 | ブラウザ設定 | ローカルネットワークへのアクセス | 入口 | `local_network_permission` | — |
 | ブラウザ設定 | UserScript設定 | 入口 | `ps_user_script` | — |
-| ブラウザ設定 › UserScript設定 | UserScriptを有効にする | 設定 | `userjs_enable` | `PortableImportTest` |
+| ブラウザ設定 › UserScript設定 | UserScriptを有効にする | 設定 | `userjs_enable` | `BackForwardStateTest`、`PortableImportTest` |
 | ブラウザ設定 | 広告ブロック設定 | 入口 | `ad_block_settings` | — |
 | ブラウザ設定 | リソース割り込み設定 | 入口 | `resblock_settings` | — |
 | ブラウザ設定 › リソース割り込み設定 | リソース割り込みを有効にする | 設定 | `resblock_enable` | — |
@@ -141,8 +141,8 @@
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
-| ページ設定 | ファストバック | 設定 | `fast_back` | — |
-| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | — |
+| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest` |
+| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | — |
 | ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest` |
 | ページ設定 | ナイトモード設定 | 設定 | `night_mode` | — |
@@ -255,7 +255,7 @@
 | 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
-| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`ToolbarLayoutMatrixTest` |
+| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
 | 広告ブロック設定 | ブロックリスト | 入口 | `black_list` | — |
 | 広告ブロック設定 | 許可リスト | 入口 | `white_list` | — |
