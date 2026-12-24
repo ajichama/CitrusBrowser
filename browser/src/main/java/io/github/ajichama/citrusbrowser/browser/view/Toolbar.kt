@@ -38,27 +38,26 @@ class Toolbar(
     private val actionController: ActionController,
     iconManager: ActionIconManager
 ) : BrowserToolbarManager(context, binding, actionController, iconManager, object : RequestCallback {
-    override fun shouldShowToolbar(visibility: ToolbarVisibilityContainer, tabData: MainTabData?, config: Configuration?): Boolean {
-        if (!visibility.isVisible)
-            return false
+    override fun hidingConditions(visibility: ToolbarVisibilityContainer, tabData: MainTabData?, config: Configuration?): Int {
+        var hiding = 0
+        if (visibility.isHideWhenFullscreen && controller.isFullscreenMode)
+            hiding = hiding or ToolbarVisibilityContainer.HIDE_WHEN_FULLSCREEN
 
-        if (controller.isFullscreenMode && visibility.isHideWhenFullscreen)
-            return false
-
-        val configuration = config ?: controller.resourcesByInfo.configuration
-        val orientation = configuration.orientation
+        val orientation = (config ?: controller.resourcesByInfo.configuration).orientation
         if (visibility.isHideWhenPortrait && orientation == Configuration.ORIENTATION_PORTRAIT)
-            return false
+            hiding = hiding or ToolbarVisibilityContainer.HIDE_WHEN_PORTRAIT
 
         if (visibility.isHideWhenLandscape && orientation == Configuration.ORIENTATION_LANDSCAPE)
-            return false
+            hiding = hiding or ToolbarVisibilityContainer.HIDE_WHEN_LANDSCAPE
 
         if (visibility.isHideWhenLayoutShrink && controller.isImeShown)
-            return false
+            hiding = hiding or ToolbarVisibilityContainer.HIDE_WHEN_LAYOUT_SHRINK
 
-        val tab = tabData ?: controller.currentTabData ?: return visibility.isVisible
+        val tab = tabData ?: controller.currentTabData
+        if (visibility.isHideWhenEndLoading && tab != null && !tab.isInPageLoad)
+            hiding = hiding or ToolbarVisibilityContainer.HIDE_WHEN_END_LOADING
 
-        return !(visibility.isHideWhenEndLoading && !tab.isInPageLoad)
+        return hiding
     }
 }), TabLayout.OnTabClickListener {
 

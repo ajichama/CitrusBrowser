@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 設定の項目（値を持つもの） | 172 | 47 | 27% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 39 | 35% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 44 | 39% |
 | 画面 | 45 | 11 | 24% |
 | メニューの項目 | 61 | 0 | 0% |
 
@@ -197,11 +197,11 @@
 | 表示設定 › ツールバー設定 | 長押し時のアイコンを表示 | 設定 | `toolbar_small_icon` | — |
 | 表示設定 › ツールバー設定 | 下部バーのアルファ値 | 設定 | `overlay_bottom_alpha` | — |
 | 表示設定 › ツールバー設定 | タブバー | 入口 | `ps_toolbar_tab` | — |
-| 表示設定 › ツールバー設定 › タブバー | 位置 (縦画面) | 設定 | `toolbar_location_tab` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_tab` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置 (横画面) | 設定 | `toolbar_location_l_tab` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_tab` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › タブバー | 表示設定 | 設定 | `toolbar_visibility_tab` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置 (縦画面) | 設定 | `toolbar_location_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置 (横画面) | 設定 | `toolbar_location_l_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › タブバー | 表示設定 | 設定 | `toolbar_visibility_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 › ツールバー設定 › タブバー | バーサイズ | 設定 | `toolbar_size_tab` | — |
 | 表示設定 › ツールバー設定 › タブバー | タブの種類 | 設定 | `tab_type` | — |
 | 表示設定 › ツールバー設定 › タブバー | タブの表示幅 | 設定 | `tab_size_x` | — |
@@ -209,28 +209,28 @@
 | 表示設定 › ツールバー設定 › タブバー | 区切り線表示 | 設定 | `show_tab_divider` | — |
 | 表示設定 › ツールバー設定 › タブバー | ファビコンを表示 | 設定 | `toolbar_show_favicon` | — |
 | 表示設定 › ツールバー設定 | URLバー | 入口 | `ps_toolbar_url` | — |
-| 表示設定 › ツールバー設定 › URLバー | 位置 (縦画面) | 設定 | `toolbar_location_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › URLバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › URLバー | 位置 (横画面) | 設定 | `toolbar_location_l_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › URLバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › URLバー | 表示設定 | 設定 | `toolbar_visibility_url` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › URLバー | 位置 (縦画面) | 設定 | `toolbar_location_url` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › URLバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_url` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › URLバー | 位置 (横画面) | 設定 | `toolbar_location_l_url` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › URLバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_url` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › URLバー | 表示設定 | 設定 | `toolbar_visibility_url` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 › ツールバー設定 › URLバー | バーサイズ | 設定 | `toolbar_size_url` | — |
 | 表示設定 › ツールバー設定 › URLバー | テキストサイズ | 設定 | `toolbar_text_size_url` | — |
 | 表示設定 › ツールバー設定 › URLバー | URLボックスを表示 | 設定 | `toolbar_url_box` | `UrlBoxSettingTest` |
 | 表示設定 › ツールバー設定 › URLバー | 常にURLを表示する | 設定 | `toolbar_always_show_url` | — |
 | 表示設定 › ツールバー設定 | プログレスバー | 入口 | `ps_toolbar_progress` | — |
-| 表示設定 › ツールバー設定 › プログレスバー | 位置 (縦画面) | 設定 | `toolbar_location_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › プログレスバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › プログレスバー | 位置 (横画面) | 設定 | `toolbar_location_l_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › プログレスバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › プログレスバー | 表示設定 | 設定 | `toolbar_visibility_progress` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › プログレスバー | 位置 (縦画面) | 設定 | `toolbar_location_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › プログレスバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › プログレスバー | 位置 (横画面) | 設定 | `toolbar_location_l_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › プログレスバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › プログレスバー | 表示設定 | 設定 | `toolbar_visibility_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 › ツールバー設定 › プログレスバー | バーサイズ | 設定 | `toolbar_size_progress` | — |
 | 表示設定 › ツールバー設定 | カスタムバー | 入口 | `ps_toolbar_custom` | — |
-| 表示設定 › ツールバー設定 › カスタムバー | 位置 (縦画面) | 設定 | `toolbar_location_custom1` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › カスタムバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_custom1` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › カスタムバー | 位置 (横画面) | 設定 | `toolbar_location_l_custom1` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › カスタムバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_custom1` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 › ツールバー設定 › カスタムバー | 表示設定 | 設定 | `toolbar_visibility_custom1` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › カスタムバー | 位置 (縦画面) | 設定 | `toolbar_location_custom1` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › カスタムバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_custom1` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › カスタムバー | 位置 (横画面) | 設定 | `toolbar_location_l_custom1` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › カスタムバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_custom1` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 › ツールバー設定 › カスタムバー | 表示設定 | 設定 | `toolbar_visibility_custom1` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 › ツールバー設定 › カスタムバー | バーサイズ | 設定 | `toolbar_size_custom1` | — |
 | 表示設定 › ツールバー設定 | フローティングツールバー | 入口 | `ps_toolbar_floating` | — |
 | 表示設定 › ツールバー設定 › フローティングツールバー | フローティングツールバーを表示 | 設定 | `floatbar_enable` | — |
@@ -252,8 +252,8 @@
 | 表示設定 › タッチスクロールバー設定 | ツールバーを動かさない | 設定 | `touch_scrollbar_fixed_toolbar` | — |
 | 表示設定 | 画面の向き | 設定 | `oritentation` | — |
 | 表示設定 | フルスクリーン動画の向き | 設定 | `web_customview_oritentation` | — |
-| 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
-| 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
+| 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
 | 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
@@ -344,10 +344,10 @@
 | 35308 | テキストエンコードの設定 | `WEB_ENCODE_SETTING` | — |
 | 35401 | レンダリング モード | `RENDER_SETTING` | — |
 | 35400 | レンダリング モード(全てのタブ) | `RENDER_ALL_SETTING` | — |
-| 38000 | タブバー表示の切替 | `TOGGLE_VISIBLE_TAB` | — |
-| 38001 | URLバー表示の切替 | `TOGGLE_VISIBLE_URL` | — |
-| 38002 | プログレスバー表示の切替 | `TOGGLE_VISIBLE_PROGRESS` | — |
-| 38003 | カスタムバー表示の切替 | `TOGGLE_VISIBLE_CUSTOM` | — |
+| 38000 | タブバー表示の切替 | `TOGGLE_VISIBLE_TAB` | `FullscreenBarsTest` |
+| 38001 | URLバー表示の切替 | `TOGGLE_VISIBLE_URL` | `FullscreenBarsTest` |
+| 38002 | プログレスバー表示の切替 | `TOGGLE_VISIBLE_PROGRESS` | `FullscreenBarsTest` |
+| 38003 | カスタムバー表示の切替 | `TOGGLE_VISIBLE_CUSTOM` | `FullscreenBarsTest` |
 | 38010 | Webタイトルバーの結合 | `TOGGLE_WEB_TITLEBAR` | — |
 | 38100 | Webジェスチャーの切替 | `TOGGLE_WEB_GESTURE` | — |
 | 38101 | フリックアクションの切替 | `TOGGLE_FLICK` | — |
@@ -361,7 +361,7 @@
 | 50000 | ページの共有 | `SHARE_WEB` | — |
 | 50001 | 他のアプリで開く | `OPEN_OTHER` | — |
 | 50005 | Activityを開く | `START_ACTIVITY` | `PortableImportTest` |
-| 50100 | フルスクリーン | `TOGGLE_FULL_SCREEN` | — |
+| 50100 | フルスクリーン | `TOGGLE_FULL_SCREEN` | `FullscreenBarsTest` |
 | 50120 | メインメニューを開く | `OPEN_OPTIONS_MENU` | `OpenOptionsMenuActionTest` |
 | 80000 | カスタムメニュー | `CUSTOM_MENU` | `CustomMenuSingleActionTest`、`LongPressMenuMigrationTest` |
 | 90001 | 終了 | `FINISH` | `FinishSingleActionTest` |
@@ -396,7 +396,7 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |

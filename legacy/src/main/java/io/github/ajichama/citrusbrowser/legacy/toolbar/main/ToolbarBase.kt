@@ -27,17 +27,19 @@ abstract class ToolbarBase(context: Context, preference: ToolbarContainer, reque
     val toolbarPreferences: ToolbarContainer = preference
     protected val mRequestCallback: RequestCallback = request_callback
 
+    private val display = ToolbarDisplay(preference.visibility)
+
     open fun onPreferenceReset() {
-        visibility = if (mRequestCallback.shouldShowToolbar(toolbarPreferences.visibility, null)) View.VISIBLE else View.GONE
+        display.reset()
+        updateVisibility(null)
     }
 
     open fun onFullscreenChanged(isFullscreen: Boolean) {
-        visibility = if (mRequestCallback.shouldShowToolbar(toolbarPreferences.visibility, null)) View.VISIBLE else View.GONE
+        updateVisibility(null)
     }
 
     open fun notifyChangeWebState(data: MainTabData?) {
-        if (data != null)
-            visibility = if (mRequestCallback.shouldShowToolbar(toolbarPreferences.visibility, data)) View.VISIBLE else View.GONE
+        if (data != null) updateVisibility(data)
     }
 
     open fun resetToolBar() {
@@ -45,12 +47,16 @@ abstract class ToolbarBase(context: Context, preference: ToolbarContainer, reque
     }
 
     fun toggleVisibility() {
-        val isVisible = visibility == View.VISIBLE
-        toolbarPreferences.visibility.setAlwaysVisible(!isVisible)
-        visibility = if (!isVisible) View.VISIBLE else View.GONE
+        display.toggle(visibility == View.VISIBLE, mRequestCallback.hidingConditions(toolbarPreferences.visibility, null))
+        updateVisibility(null)
     }
 
     fun onActivityConfigurationChanged(newConfig: Configuration) {
-        visibility = if (mRequestCallback.shouldShowToolbar(toolbarPreferences.visibility, null, newConfig)) View.VISIBLE else View.GONE
+        updateVisibility(null, newConfig)
+    }
+
+    private fun updateVisibility(data: MainTabData?, config: Configuration? = null) {
+        val hiding = mRequestCallback.hidingConditions(toolbarPreferences.visibility, data, config)
+        visibility = if (display.shouldShow(hiding)) View.VISIBLE else View.GONE
     }
 }

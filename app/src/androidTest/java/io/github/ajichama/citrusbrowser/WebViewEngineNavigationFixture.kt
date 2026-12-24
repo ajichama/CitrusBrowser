@@ -167,10 +167,21 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         await("設定の画面が前面") {
             ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it is MainSettingsActivity } }
         }
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        pressBack()
         await("ブラウザが前面に戻る") {
             ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it === activity } }
         }
+    }
+
+    /**
+     * 前面の画面で、端末の「戻る」を押す。画面が RESUMED になっても、窓がフォーカスを得る前に送ったキーは
+     * 捨てられて、いくら待っても戻らないので、フォーカスを待ってから送る。
+     */
+    fun pressBack() {
+        await("前面の画面がキーを受け取れる") {
+            ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it.hasWindowFocus() } }
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
     }
 
     /** 本体の Activity を main で読む（窓の余白などを確かめるため。状態は変えない）。 */
@@ -197,7 +208,7 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         await("${screen.simpleName} が前面") {
             ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { screen.isInstance(it) } }
         }
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        pressBack()
         await("ブラウザが前面に戻る") {
             ui { lifecycle.getActivitiesInStage(Stage.RESUMED).any { it === activity } }
         }
