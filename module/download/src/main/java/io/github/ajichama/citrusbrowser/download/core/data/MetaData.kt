@@ -22,6 +22,7 @@ import android.os.Parcelable
 import android.webkit.CookieManager
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_UNKNOWN
+import io.github.ajichama.citrusbrowser.download.core.downloader.downloadValidator
 import io.github.ajichama.citrusbrowser.download.core.utils.*
 import kotlinx.parcelize.Parcelize
 import okhttp3.OkHttpClient
@@ -50,14 +51,16 @@ class MetaData constructor(val name: String, val mineType: String, val size: Lon
                             .connectTimeout(1, TimeUnit.SECONDS)
                             .build()
 
-                    val newCall = client.newCall(httpRequest)
-                    val response = newCall.execute()
-
-                    var mimeType = response.mimeType
-                    if (mimeType.isEmpty()) mimeType = MIME_TYPE_UNKNOWN
-                    val name = resolvedName
-                            ?: response.getFileName(root, url, mimeType, request.defaultExt)
-                    return MetaData(name, mimeType, response.contentLength, response.isResumable)
+                    client.newCall(httpRequest).execute().use { response ->
+                        var mimeType = response.mimeType
+                        if (mimeType.isEmpty()) mimeType = MIME_TYPE_UNKNOWN
+                        val name = resolvedName
+                                ?: response.getFileName(root, url, mimeType, request.defaultExt)
+                        // 版を見分ける値がなければ続きから取得できないので、取得の応答を受けた後の判断とそろえる（#101）。
+                        val resumable = response.isResumable &&
+                            downloadValidator(response.header("ETag"), response.header("Last-Modified")) != null
+                        return MetaData(name, mimeType, response.contentLength, resumable)
+                    }
                 } catch (e: IOException) {
                     // Connection error
                 }

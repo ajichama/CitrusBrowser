@@ -48,6 +48,10 @@ interface DownloadsDao {
     @Delete
     suspend fun delete(list: List<DownloadFileInfo>)
 
-    @Query("update downloads set state = ${(DownloadFileInfo.STATE_UNKNOWN_ERROR or DownloadFileInfo.STATE_PAUSED)} where state = ${DownloadFileInfo.STATE_DOWNLOADING}")
+    /**
+     * 取得の途中でアプリが終わったものを、失敗にする。続きから取得できるもの（再開でき、版を見分ける値があるもの）だけを
+     * 一時停止として残す。既定の保存先のように続きから取得できないものに、再開を出さない（#101）。
+     */
+    @Query("update downloads set state = case when resumable = 1 and validator is not null then ${(DownloadFileInfo.STATE_UNKNOWN_ERROR or DownloadFileInfo.STATE_PAUSED)} else ${DownloadFileInfo.STATE_UNKNOWN_ERROR} end where state = ${DownloadFileInfo.STATE_DOWNLOADING}")
     fun cleanUp()
 }

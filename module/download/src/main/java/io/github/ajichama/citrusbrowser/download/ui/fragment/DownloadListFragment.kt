@@ -36,6 +36,7 @@ import io.github.ajichama.citrusbrowser.core.utility.storage.toDocumentFile
 import io.github.ajichama.citrusbrowser.download.R
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFileInfo
 import io.github.ajichama.citrusbrowser.download.core.utils.checkFlag
+import io.github.ajichama.citrusbrowser.download.core.utils.findTemporaryFile
 import io.github.ajichama.citrusbrowser.download.core.utils.getFile
 import io.github.ajichama.citrusbrowser.download.createFileOpenIntent
 import io.github.ajichama.citrusbrowser.download.reDownload
@@ -177,6 +178,7 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
 
         if (info.state != DownloadFileInfo.STATE_DOWNLOADING) {
             menu.add(R.string.clear_download).setOnMenuItemClickListener {
+                deleteTemporaryFiles(listOf(info))
                 GlobalScope.launch(Dispatchers.Main) {
                     downloadsDao.delete(info)
                 }
@@ -199,6 +201,22 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
                     adapter.remove(index)
                 }
                 false
+            }
+        }
+    }
+
+    /**
+     * 一時停止したダウンロードを一覧から消すときに、途中のファイルも消す。残すと続きを取る手段がなく、同じ名前の
+     * 保存がずっと別の名前に避けられる（#101）。失敗などの項目は、同じ名前の別の途中のファイルを消さないよう触らない。
+     */
+    private fun deleteTemporaryFiles(items: List<DownloadFileInfo>) {
+        val context = requireContext().applicationContext
+        val paused = items.filter { it.checkFlag(DownloadFileInfo.STATE_PAUSED) }
+        if (paused.isEmpty()) return
+        GlobalScope.launch(Dispatchers.IO) {
+            paused.forEach {
+                val root = it.root.toDocumentFile(context)
+                if (root.isDirectory) root.findTemporaryFile(it.name)?.delete()
             }
         }
     }
@@ -252,6 +270,7 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
                                 items[it.name]?.delete()
                             }
                         }
+                        deleteTemporaryFiles(selectedItems)
                         GlobalScope.launch(Dispatchers.Main) {
                             downloadsDao.delete(selectedItems)
                             adapter.reload()
@@ -268,8 +287,10 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
                     .setTitle(R.string.confirm)
                     .setMessage(R.string.confirm_delete_download_list)
                     .setPositiveButton(android.R.string.ok) { _, _ ->
+                        val selectedItems = adapter.getSelectedItems()
+                        deleteTemporaryFiles(selectedItems)
                         GlobalScope.launch(Dispatchers.Main) {
-                            downloadsDao.delete(adapter.getSelectedItems())
+                            downloadsDao.delete(selectedItems)
                             adapter.reload()
                         }
 

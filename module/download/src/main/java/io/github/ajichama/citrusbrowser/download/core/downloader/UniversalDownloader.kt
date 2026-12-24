@@ -66,7 +66,7 @@ class UniversalDownloader(private val context: Context, private val info: Downlo
         val downloadFile = if (request.isScopedStorageMode) {
             rootFile
         } else {
-            val existTmp = rootFile.findFile("${info.name}$TMP_FILE_SUFFIX")
+            val existTmp = rootFile.findTemporaryFile(info.name)
 
             if (info.resumable) {
                 info.resumable = false

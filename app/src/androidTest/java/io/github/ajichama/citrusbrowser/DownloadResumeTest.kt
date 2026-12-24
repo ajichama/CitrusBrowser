@@ -2,6 +2,7 @@ package io.github.ajichama.citrusbrowser
 
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFileInfo
@@ -50,6 +51,30 @@ class DownloadResumeTest {
     /** 条件つきの要求（If-Range）を見ずに、いつも途中から返すサーバー。応答の ETag で見分ける。 */
     @Test(timeout = 60_000)
     fun changedFileIsDetectedWhenTheServerIgnoresTheCondition() = check(changed = true, honorsIfRange = false, tag = Tag.ETAG)
+
+    /** 取得の途中でアプリが終わったときに、続きから取得できるものだけを、再開できる一時停止として残す。 */
+    @Test(timeout = 60_000)
+    fun onlyResumableDownloadsStayPausedAfterTheAppIsKilled() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, DownloadsDatabase::class.java).build()
+        try {
+            val dao = database.downloadsDao()
+            fun state(resumable: Boolean, validator: String?): () -> Int {
+                val info = DownloadFileInfo("http://127.0.0.1/", UNKNOWN_TYPE, Uri.EMPTY, "file.bin", 1L, resumable)
+                info.validator = validator
+                val id = dao.insert(info)
+                return { dao[id].state }
+            }
+            val resumable = state(resumable = true, validator = "\"v1\"")
+            val defaultFolder = state(resumable = false, validator = "\"v1\"")
+            val withoutValidator = state(resumable = true, validator = null)
+            dao.cleanUp()
+            assertEquals(DownloadFileInfo.STATE_UNKNOWN_ERROR or DownloadFileInfo.STATE_PAUSED, resumable())
+            assertEquals(DownloadFileInfo.STATE_UNKNOWN_ERROR, defaultFolder())
+            assertEquals(DownloadFileInfo.STATE_UNKNOWN_ERROR, withoutValidator())
+        } finally {
+            database.close()
+        }
+    }
 
     private fun check(changed: Boolean, honorsIfRange: Boolean, tag: Tag, mimeType: String = UNKNOWN_TYPE) = runBlocking {
         val folder = File(context.cacheDir, "resume-${UUID.randomUUID()}").apply { check(mkdirs()) }
