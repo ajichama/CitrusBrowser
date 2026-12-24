@@ -24,7 +24,9 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Toast
 import io.github.ajichama.citrusbrowser.legacy.R
+import io.github.ajichama.citrusbrowser.legacy.webkit.ProxySetting
 import io.github.ajichama.citrusbrowser.legacy.webkit.WebViewProxy
 import io.github.ajichama.citrusbrowser.ui.preference.CustomDialogPreference
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
@@ -33,16 +35,7 @@ class ProxySettingDialog @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : CustomDialogPreference(context, attrs) {
-    private var mSaveSettings = true
-
-    fun setSaveSettings(save: Boolean): ProxySettingDialog {
-        mSaveSettings = save
-        return this
-    }
-
-    override fun crateCustomDialog(): CustomDialogFragment {
-        return SettingDialog.newInstance(mSaveSettings)
-    }
+    override fun crateCustomDialog(): CustomDialogFragment = SettingDialog()
 
     class SettingDialog : CustomDialogPreference.CustomDialogFragment() {
 
@@ -73,37 +66,22 @@ class ProxySettingDialog @JvmOverloads constructor(
                         val enableHttps = httpsCheckBox.isChecked
                         val httpsProxyAddress = httpsText.text.toString()
 
-                        if (enable) {
-                            val https = if (enableHttps) httpsProxyAddress else null
-                            WebViewProxy.setProxy(proxyAddress, https)
-                        } else {
-                            WebViewProxy.clearProxy()
+                        if (ProxySetting.of(enable, proxyAddress, enableHttps, httpsProxyAddress)?.isValid == false) {
+                            Toast.makeText(context, R.string.proxy_address_error, Toast.LENGTH_LONG).show()
+                            return@setPositiveButton
                         }
 
-                        if (requireArguments().getBoolean(SAVE)) {
-                            AppPrefs.proxy_set.set(enable)
-                            AppPrefs.proxy_address.set(proxyAddress)
-                            AppPrefs.proxy_https_set.set(enableHttps)
-                            AppPrefs.proxy_https_address.set(httpsProxyAddress)
-                            AppPrefs.commit(context, AppPrefs.proxy_set, AppPrefs.proxy_address,
-                                AppPrefs.proxy_https_set, AppPrefs.proxy_https_address)
-                        }
+                        AppPrefs.proxy_set.set(enable)
+                        AppPrefs.proxy_address.set(proxyAddress)
+                        AppPrefs.proxy_https_set.set(enableHttps)
+                        AppPrefs.proxy_https_address.set(httpsProxyAddress)
+                        AppPrefs.commit(context, AppPrefs.proxy_set, AppPrefs.proxy_address,
+                            AppPrefs.proxy_https_set, AppPrefs.proxy_https_address)
+                        WebViewProxy.sync()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
 
             return builder.create()
-        }
-
-        companion object {
-            private const val SAVE = "save"
-
-            fun newInstance(save: Boolean): SettingDialog {
-                val dialog = SettingDialog()
-                val bundle = Bundle()
-                bundle.putBoolean(SAVE, save)
-                dialog.arguments = bundle
-                return dialog
-            }
         }
     }
 }

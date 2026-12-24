@@ -10,5 +10,10 @@
             android:launchMode="singleInstance"
             android:process=":restart_process"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".app.OpenWithActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/BrowserThemeDayNight.Transparent" />
     </application>
 </manifest>

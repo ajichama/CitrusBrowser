@@ -40,6 +40,23 @@ class BackForwardStateTest {
     @Test(timeout = 60_000)
     fun goingBackKeepsThePageStateWithUnlimitedFastBack() = checkBack(fastBack = true, cacheSize = 0)
 
+    /** 起動し直して復元したページも、次のページから戻ったときに残っている（#165）。 */
+    @Test(timeout = 90_000)
+    fun goingBackKeepsTheRestoredPageWithFastBack() = withFastBack(true, 5) {
+        withPages { fixture, server, id ->
+            open(fixture, server, id, "/a", "A")
+            fixture.recreate()
+            awaitPage(fixture, server, id, "/a", "A")
+            fixture.ui { fixture.tab(id).mWebView.webSettings.backForwardCacheEnabled = false }
+            fixture.eval(id, "document.getElementById('d').open=true;window.__kept='yes';1")
+            tapLink(fixture, id)
+            awaitPage(fixture, server, id, "/b", "B")
+            goBack(fixture, server, id)
+            assertEquals("戻った後に、開いた見出しが閉じています", "true", fixture.eval(id, "String(document.getElementById('d').open)").trim('"'))
+            assertEquals("戻った後に、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+        }
+    }
+
     /** ファストバックでは次のページを別の WebView で開くので、そのタブで変えた文字の大きさを引き継ぐ。 */
     @Test(timeout = 60_000)
     fun nextPageKeepsTheTextZoomOfTheTabWithFastBack() = withFastBack(true, 5) {

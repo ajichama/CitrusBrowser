@@ -326,7 +326,7 @@
     <string name="bookmarklet">书签小程序</string>
     <string name="accessibility_toolbar_multi_select">%1$d 已选择</string>
     <string name="proxy_use_https_address">为 https 使用其他代理</string>
-    <string name="proxy_https_mes">Https 代理地址（空白则不使用代理）</string>
+    <string name="proxy_https_mes">Https 代理地址（空白则使用与 http 相同的代理）</string>
 
     <string name="copy_image">复制图片</string>
     <string name="copy_image_done">图片已复制</string>

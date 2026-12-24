@@ -92,6 +92,7 @@ import io.github.ajichama.citrusbrowser.legacy.utils.WebUtils
 import io.github.ajichama.citrusbrowser.legacy.utils.extensions.setClipboardWithToast
 import io.github.ajichama.citrusbrowser.legacy.webkit.TabType
 import io.github.ajichama.citrusbrowser.legacy.webkit.WebUploadHandler
+import io.github.ajichama.citrusbrowser.legacy.webkit.WebViewProxy
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebPermissionsDao
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebRtcPermission
 import io.github.ajichama.citrusbrowser.ui.dialog.JsAlertDialog
@@ -777,6 +778,8 @@ class WebClient(
             if ("file".equals(request.url.scheme, ignoreCase = true)) {
                 return WebResourceResponse("text/text", "UTF-8", EmptyInputStream())
             }
+
+            WebViewProxy.blockUntilApplied()?.let { return it }
 
             if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
 

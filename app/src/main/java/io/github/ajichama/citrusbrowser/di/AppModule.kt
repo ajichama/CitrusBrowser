@@ -25,6 +25,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.ajichama.citrusbrowser.favicon.FaviconManager
+import io.github.ajichama.citrusbrowser.legacy.webkit.AppProxySelector
+import io.github.ajichama.citrusbrowser.legacy.webkit.WebViewProxy
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebPermissionsDao
 import io.github.ajichama.citrusbrowser.legacy.webrtc.WebPermissionsDatabase
 import io.github.ajichama.citrusbrowser.provider.SuggestProviderBridge
@@ -33,6 +35,7 @@ import io.github.ajichama.citrusbrowser.ui.provider.ISuggestProvider
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import kotlin.concurrent.thread
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -54,11 +57,16 @@ object AppModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
+        val client = OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
+                .proxySelector(AppProxySelector { WebViewProxy.setting() })
                 .build()
+        // つないだままの接続は次の通信に使い回されるので、プロキシの設定が変わったら捨てる。
+        // 接続を閉じるときに通信することがあるので、main では行わない。
+        WebViewProxy.addOnChangedListener { thread { client.connectionPool.evictAll() } }
+        return client
     }
 
     @Provides
