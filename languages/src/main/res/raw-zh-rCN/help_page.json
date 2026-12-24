@@ -24,6 +24,5 @@
   "text_size_info": "可更改字符的大小，以 100% 为基础值",
   "layout_algorithm": "布局算法",
   "layout_algorithm_info": "可更改布局算法",
-  "night_mode": "夜间模式设置",
-  "night_mode_info": "当渲染模式设定为夜间模式时，可更改显示色温和亮度。"
+  "night_mode": "夜间模式设置"
 }

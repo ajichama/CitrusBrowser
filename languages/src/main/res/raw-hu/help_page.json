@@ -24,6 +24,5 @@
   "text_size_info": "Meg tudod változtatni a karatterek méretét %-os értékben",
   "layout_algorithm": "Megjelenítési algoritmus",
   "layout_algorithm_info": "Megváltoztatja a megjelenítési algoritmust",
-  "night_mode": "Éjszakai mód beállításai",
-  "night_mode_info": "Megváltoztatja a színárnyalatot (\"hőmérsékletet\") ha engedélyezve van."
+  "night_mode": "Éjszakai mód beállításai"
 }
