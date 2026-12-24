@@ -354,6 +354,9 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
         onPreferenceReset()
 
+        // タブを開くとページの読み込みが始まるので、その前にプロキシを当て始める（#81）。
+        if (!WebViewProxy.sync()) Toast.makeText(this, R.string.proxy_address_error, Toast.LENGTH_LONG).show()
+
         if (savedInstanceState != null) {
             restoreWebState()
         } else {
@@ -406,13 +409,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         }
 
 
-        if (AppPrefs.proxy_set.get()) {
-            val http = AppPrefs.proxy_address.get()
-            val https = if (AppPrefs.proxy_https_set.get()) AppPrefs.proxy_https_address.get() else null
-            WebViewProxy.setProxy(http, https)
-        } else {
-            WebViewProxy.clearProxy()
-        }
+        WebViewProxy.sync()
 
         connectionStateMonitor.enable(this)
 
@@ -495,8 +492,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
                 webClient.pauseWebViewTimers(tab)
             }
         }
-
-        WebViewProxy.clearProxy()
 
         connectionStateMonitor.disable(this)
     }

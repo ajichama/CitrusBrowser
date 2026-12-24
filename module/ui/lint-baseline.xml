@@ -70,10 +70,10 @@
     <issue
         id="QueryPermissionsNeeded"
         message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details"
-        errorLine1="            infoList = manager.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL));"
+        errorLine1="            manager.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(allFlags.toLong()))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.java"
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.kt"
             line="66"
             column="32"/>
     </issue>
@@ -81,10 +81,10 @@
     <issue
         id="QueryPermissionsNeeded"
         message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details"
-        errorLine1="            infoList = manager.queryIntentActivities(query, PackageManager.MATCH_ALL);"
+        errorLine1="            manager.queryIntentActivities(query, allFlags)"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.java"
+            file="src/main/java/io/github/ajichama/citrusbrowser/ui/utils/PackageUtils.kt"
             line="68"
             column="32"/>
     </issue>

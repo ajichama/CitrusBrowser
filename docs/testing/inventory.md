@@ -8,10 +8,10 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 172 | 47 | 27% |
+| 設定の項目（値を持つもの） | 172 | 48 | 28% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 49 | 43% |
-| 画面 | 45 | 12 | 27% |
+| 画面 | 46 | 12 | 26% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -102,7 +102,7 @@
 | ブラウザ設定 › 新規タブ設定 | target="_blank" | 設定 | `newtab_blank` | — |
 | ブラウザ設定 | メモリに保持するタブ数 | 設定 | `tab_cache_number` | — |
 | ブラウザ設定 | タブが裏のときWebを停止 | 設定 | `pause_web_tab_change` | — |
-| ブラウザ設定 | バックグラウンドでWebを停止 | 設定 | `pause_web_background` | — |
+| ブラウザ設定 | バックグラウンドでWebを停止 | 設定 | `pause_web_background` | `ProxyTest` |
 | ブラウザ設定 | 未知のスキームを共有 | 設定 | `share_unknown_scheme` | — |
 | ブラウザ設定 | リンクを対応アプリで開く | 設定 | `open_app_links` | — |
 | ブラウザ設定 | オートセーブの間隔 (秒) | 設定 | `auto_tab_save_delay` | — |
@@ -382,7 +382,7 @@
 | 101070 | ページのツール | `PAGE_TOOLS` | — |
 | 101080 | QR コードを読み取る | `QR_SCAN` | — |
 
-## 画面（45）
+## 画面（46）
 
 | 画面 | クラス | テスト |
 |---|---|---|
@@ -411,6 +411,7 @@
 | オープンソースライセンス | `LicensesActivity` | `LicensesInsetsTest` |
 | 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
 | マルチタッチジェスチャ設定 | `MultiFingerSettingsActivity` | — |
+| OpenWithActivity | `OpenWithActivity` | — |
 | パターンマッチ | `PatternUrlActivity` | — |
 | QrScanActivity | `QrScanActivity` | — |
 | ReaderActivity | `ReaderActivity` | — |
