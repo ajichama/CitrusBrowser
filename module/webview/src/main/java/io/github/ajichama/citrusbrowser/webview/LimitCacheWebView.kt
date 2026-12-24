@@ -213,6 +213,7 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         val data = inState.getString(BUNDLE_TAB_DATA)
         loadIndexData(data)
 
+        val restored = ArrayList<WebViewPage>()
         for (i in tabIndexList.indices) {
             val indexData = tabIndexList[i]
             val state = inState.getBundle(BUNDLE_WEB_NO + i)
@@ -222,7 +223,7 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
             if (inState.getBoolean(BUNDLE_LOADED + indexData.id, false)) {
                 val web = WebViewPage(NormalWebView(context, id = indexData.id), indexData)
                 web.webView.onPause()
-                tabCache[identityId] = web
+                restored.add(web)
                 if (i == current) {
                     addView(web.webView.view)
                     currentPage = web
@@ -232,7 +233,9 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
                 from.webView.copySettingsTo(web.webView)
             }
         }
-
+        // 残すページの数の上限を超えると古いものから捨てるので、表示中のページは最後に入れる（#165）。
+        restored.sortBy { it === currentPage }
+        restored.forEach { tabCache[it.id] = it }
 
         move(from, currentPage)
         return null

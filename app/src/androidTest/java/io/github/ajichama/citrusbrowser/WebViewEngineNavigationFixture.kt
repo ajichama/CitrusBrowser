@@ -52,8 +52,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-internal fun withEngineNavigationFixture(test: (WebViewEngineNavigationFixture) -> Unit) {
-    val fixture = WebViewEngineNavigationFixture()
+/** [startUrl] を渡すと、ほかのアプリからリンクを開いたときと同じく、起動と同時にその URL を開く。 */
+internal fun withEngineNavigationFixture(startUrl: String? = null, test: (WebViewEngineNavigationFixture) -> Unit) {
+    val fixture = WebViewEngineNavigationFixture(startUrl)
     var failure: Throwable? = null
     try {
         fixture.start()
@@ -69,7 +70,7 @@ internal fun withEngineNavigationFixture(test: (WebViewEngineNavigationFixture) 
 }
 
 /** 設定値・保存履歴を変更せず、実 Activity が既に所有する executor を使う。 */
-internal class WebViewEngineNavigationFixture : AutoCloseable {
+internal class WebViewEngineNavigationFixture(private val startUrl: String? = null) : AutoCloseable {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val lifecycle = ActivityLifecycleMonitorRegistry.getInstance()
     private val browser = AtomicReference<BrowserActivity>()
@@ -101,7 +102,8 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
             }
             // Browser が起動 Intent を消費するため、Intent 照合に依存する Scenario は使わない。
             instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, BrowserActivity::class.java).apply {
-                action = Intent.ACTION_MAIN
+                action = if (startUrl == null) Intent.ACTION_MAIN else Intent.ACTION_VIEW
+                if (startUrl != null) data = android.net.Uri.parse(startUrl)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })
         }
@@ -112,6 +114,16 @@ internal class WebViewEngineNavigationFixture : AutoCloseable {
         ui {
             initialIds = ids()
             initialCurrent = activity.tabManager.currentTabData.id
+            if (startUrl != null) {
+                // 起動と同時に開いたタブは最後に足されて選ばれている。専用のタブとして後始末する。
+                val opened = initialCurrent!!
+                owned += opened
+                // ほかにタブが無いと閉じられないので、残すタブを足しておく。
+                if (initialIds.size == 1) activity.openInNewTab("about:blank", TabType.DEFAULT, true)
+                activity.setCurrentTab(activity.indexOf(opened))
+                initialIds = ids() - opened
+                initialCurrent = initialIds.lastOrNull()
+            }
             initialPreferences = AppPrefs.getPreference(activity).all.mapValues { (_, value) ->
                 if (value is Set<*>) value.toSet() else value
             }
