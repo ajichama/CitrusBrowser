@@ -26,5 +26,7 @@ class DownloadRequest(
     val referrer: String?,
     val userAgent: String?,
     val defaultExt: String?,
-    var isScopedStorageMode: Boolean = false
+    var isScopedStorageMode: Boolean = false,
+    /** ページから受け取ったファイルの種類。保存の前の確認の要求（HEAD）で種類が分からないときに使う（#167）。 */
+    val mimeType: String? = null,
 ) : Parcelable

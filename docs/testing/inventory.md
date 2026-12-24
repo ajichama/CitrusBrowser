@@ -10,8 +10,8 @@
 |---|---|---|---|
 | 設定の項目（値を持つもの） | 172 | 47 | 27% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 44 | 39% |
-| 画面 | 45 | 11 | 24% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 49 | 43% |
+| 画面 | 45 | 12 | 27% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -81,7 +81,7 @@
 | ブラウザ設定 | ダウンロード時の挙動 | 設定 | `download_action` | — |
 | ブラウザ設定 | ダウンロード先 | 入口 | `download_folder` | `PortableImportTest` |
 | ブラウザ設定 | 検索設定 | 入口 | `ps_search` | — |
-| ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest` |
+| ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest`、`SelectionWebSearchTest` |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索バーに切り替えアイコンを表示 | 設定 | `search_url_show_icon` | — |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジンの切り替えを保存する | 設定 | `search_url_save_switching` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | `SearchFromSearchBoxTest` |
@@ -273,7 +273,7 @@
 | 1005 | 更新/停止 | `WEB_RELOAD_STOP` | `QuickControlDefaultsTest`、`WebViewEngineNavigationIntegrationTest` |
 | 1006 | 更新 | `WEB_RELOAD` | `PerTabSettingsAfterPreferencesTest`、`WebViewEngineNavigationIntegrationTest` |
 | 1007 | 停止 | `WEB_STOP` | `WebViewEngineNavigationIntegrationTest` |
-| 1020 | ホーム | `GO_HOME` | `PortableImportTest` |
+| 1020 | ホーム | `GO_HOME` | `ActionActivityDuplicateTest`、`DefaultActionsTest`、`PortableImportTest` |
 | 1205 | ズームイン!! | `ZOOM_IN` | — |
 | 1206 | ズームアウト | `ZOOM_OUT` | — |
 | 1207 | ページアップ | `PAGE_UP` | — |
@@ -291,7 +291,7 @@
 | 2000 | JavaScriptの切替 | `TOGGLE_JS` | `BrowserTabSmokeTest` |
 | 2001 | 画像読み込みの切替 | `TOGGLE_IMAGE` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
 | 2002 | Cookieの切替 | `TOGGLE_COOKIE` | — |
-| 2200 | UserScriptの切替 | `TOGGLE_USERJS` | — |
+| 2200 | UserScriptの切替 | `TOGGLE_USERJS` | `ActionTogglesAfterSettingsTest` |
 | 2300 | ナビゲートロックの切替 | `TOGGLE_NAV_LOCK` | — |
 | 5000 | ページ情報 | `PAGE_INFO` | — |
 | 5001 | URLのコピー | `COPY_URL` | — |
@@ -305,7 +305,7 @@
 | 5035 | ページの保存 | `SAVE_PAGE` | — |
 | 5200 | URLを開く | `OPEN_URL` | `OpenUrlSingleActionTest` |
 | 5300 | ページの翻訳 | `TRANSLATE_PAGE` | `TranslatePageSingleActionTest` |
-| 10000 | 新規タブ | `NEW_TAB` | `QuickControlDefaultsTest` |
+| 10000 | 新規タブ | `NEW_TAB` | `ActionTogglesAfterSettingsTest`、`QuickControlDefaultsTest` |
 | 10030 | 新しいプライベートタブ | `NEW_PRIVATE_TAB` | — |
 | 10001 | タブを閉じる | `CLOSE_TAB` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`CloseTabSingleActionTest`、`QuickControlDefaultsTest` |
 | 10002 | すべてのタブを閉じる | `CLOSE_ALL` | — |
@@ -349,11 +349,11 @@
 | 38002 | プログレスバー表示の切替 | `TOGGLE_VISIBLE_PROGRESS` | `FullscreenBarsTest` |
 | 38003 | カスタムバー表示の切替 | `TOGGLE_VISIBLE_CUSTOM` | `FullscreenBarsTest` |
 | 38010 | Webタイトルバーの結合 | `TOGGLE_WEB_TITLEBAR` | — |
-| 38100 | Webジェスチャーの切替 | `TOGGLE_WEB_GESTURE` | — |
+| 38100 | Webジェスチャーの切替 | `TOGGLE_WEB_GESTURE` | `ActionTogglesAfterSettingsTest` |
 | 38101 | フリックアクションの切替 | `TOGGLE_FLICK` | — |
-| 38102 | クイックコントロールの切替 | `TOGGLE_QUICK_CONTROL` | — |
-| 38103 | マルチタッチジェスチャの切替 | `TOGGLE_MULTI_FINGER_GESTURE` | — |
-| 38200 | 広告ブロックの切替 | `TOGGLE_AD_BLOCK` | — |
+| 38102 | クイックコントロールの切替 | `TOGGLE_QUICK_CONTROL` | `ActionTogglesAfterSettingsTest` |
+| 38103 | マルチタッチジェスチャの切替 | `TOGGLE_MULTI_FINGER_GESTURE` | `ActionTogglesAfterSettingsTest` |
+| 38200 | 広告ブロックの切替 | `TOGGLE_AD_BLOCK` | `ActionTogglesAfterSettingsTest` |
 | 38210 | ブロックリストを開く | `OPEN_BLACK_LIST` | `AdBlockScreenTest` |
 | 38211 | 許可リストを開く | `OPEN_WHITE_LIST` | `AdBlockScreenTest` |
 | 38212 | 信頼するページ一覧を開く | `OPEN_WHITE_PATE_LIST` | `AdBlockScreenTest` |
@@ -363,7 +363,7 @@
 | 50005 | Activityを開く | `START_ACTIVITY` | `PortableImportTest` |
 | 50100 | フルスクリーン | `TOGGLE_FULL_SCREEN` | `FullscreenBarsTest` |
 | 50120 | メインメニューを開く | `OPEN_OPTIONS_MENU` | `OpenOptionsMenuActionTest` |
-| 80000 | カスタムメニュー | `CUSTOM_MENU` | `CustomMenuSingleActionTest`、`LongPressMenuMigrationTest` |
+| 80000 | カスタムメニュー | `CUSTOM_MENU` | `ActionActivityDuplicateTest`、`CustomMenuSingleActionTest`、`DefaultActionsTest`、`LongPressMenuMigrationTest` |
 | 90001 | 終了 | `FINISH` | `FinishSingleActionTest` |
 | 90005 | 最小化 | `MINIMIZE` | — |
 | 100000 | カスタムアクション | `CUSTOM_ACTION` | `ImportActionsTest` |
@@ -387,7 +387,7 @@
 | 画面 | クラス | テスト |
 |---|---|---|
 | 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest`、`ListFabOverlapTest` |
-| 設定 | `ActionActivity` | — |
+| 設定 | `ActionActivity` | `ActionActivityDuplicateTest` |
 | ActionListActivity | `ActionListActivity` | — |
 | ActionListManagerActivity | `ActionListManagerActivity` | — |
 | ActionStringActivity | `ActionStringActivity` | — |
@@ -396,7 +396,7 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActionTogglesAfterSettingsTest`、`ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |

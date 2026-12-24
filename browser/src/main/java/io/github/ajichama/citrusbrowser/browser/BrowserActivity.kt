@@ -224,7 +224,12 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     private var tabListView: TabListLayout? = null
     private var webCustomViewHandler: WebCustomViewHandler? = null
     /** 最後に当てた「フルスクリーン」の設定の値。起動した直後は null。 */
-    private var appliedFullscreen: Boolean? = null
+    private val switchableSettings by lazy { SwitchableSettings(AppPrefs.getPreference(applicationContext)) }
+    private val fullscreenSetting by lazy { switchableSettings.add(AppPrefs.fullscreen) }
+    private val quickControlSetting by lazy { switchableSettings.add(AppPrefs.qc_enable) }
+    private val orientationSetting by lazy { switchableSettings.add(AppPrefs.oritentation) }
+    private val multiFingerSetting by lazy { switchableSettings.add(AppPrefs.multi_finger_gesture) }
+    private val webGestureSetting by lazy { switchableSettings.add(AppPrefs.gesture_enable_web) }
     private var videoLoadingProgressView: View? = null
     private var mouseCursorView: PointerView? = null
     private var findOnPage: WebViewFindDialog? = null
@@ -513,6 +518,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         binding.webFrameLayout.removeAllViews()
         binding.webGestureOverlayView.removeAllViews()
         tabManagerIn.destroy()
+        switchableSettings.close()
         webClient.destroy()
         isActivityDestroyed = true
     }
@@ -650,7 +656,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
                     tabData.mWebView.reload()
                 }
             }
-            BrowserController.REQUEST_USERJS_SETTING -> webClient.resetUserScript(AppPrefs.userjs_enable.get())
+            BrowserController.REQUEST_USERJS_SETTING -> webClient.reloadUserScript()
             BrowserController.REQUEST_WEB_ENCODE_SETTING -> {
                 if (resultCode != RESULT_OK || data == null) return
                 val encoding = data.getStringExtra(Intent.EXTRA_TEXT) ?: return
@@ -907,16 +913,13 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         menuWindow = MenuWindow(this, MenuActionManager.getInstance(applicationContext).browser_activity.list, actionController, iconManager)
 
         webClient.onPreferenceReset()
-        isEnableQuickControl = AppPrefs.qc_enable.get()
-        requestedOrientation = AppPrefs.oritentation.get()
-        // 操作で切り替えた全画面は、設定の画面から戻っても続ける（#107）。設定の値が変わったときだけ、それを当てる。
-        val fullscreen = AppPrefs.fullscreen.get()
-        if (fullscreen != appliedFullscreen) {
-            appliedFullscreen = fullscreen
-            isFullscreenMode = fullscreen
-        }
-        isEnableMultiFingerGesture = AppPrefs.multi_finger_gesture.get()
-        userActionManager.setEnableGesture(binding.webGestureOverlayView)
+        // 操作で切り替えた項目は、設定の画面から戻っても続ける（#107・#164）。設定の値を変えたときだけ、それを当てる。
+        isEnableQuickControl = quickControlSetting.resolve(AppPrefs.qc_enable.get(), isEnableQuickControl)
+        requestedOrientation = orientationSetting.resolve(AppPrefs.oritentation.get(), requestedOrientation)
+        isFullscreenMode = fullscreenSetting.resolve(AppPrefs.fullscreen.get(), isFullscreenMode)
+        // 有効のままのときも、割り当てた操作や感度などの設定を読み直すために当てる。
+        isEnableMultiFingerGesture = multiFingerSetting.resolve(AppPrefs.multi_finger_gesture.get(), isEnableMultiFingerGesture)
+        isEnableGesture = webGestureSetting.resolve(AppPrefs.gesture_enable_web.get(), isEnableGesture)
 
         if (AppPrefs.keep_screen_on.get())
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -1848,7 +1851,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     override var isEnableGesture: Boolean
         get() = binding.webGestureOverlayView.isEnabled
         set(enable) {
-            binding.webGestureOverlayView.isEnabled = enable
+            userActionManager.setEnableGesture(binding.webGestureOverlayView, enable)
         }
 
     override val printManager: PrintManager

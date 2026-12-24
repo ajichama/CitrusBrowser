@@ -22,6 +22,7 @@ import android.os.Parcelable
 import android.webkit.CookieManager
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_UNKNOWN
+import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeType
 import io.github.ajichama.citrusbrowser.download.core.downloader.downloadValidator
 import io.github.ajichama.citrusbrowser.download.core.utils.*
 import kotlinx.parcelize.Parcelize
@@ -52,6 +53,8 @@ class MetaData constructor(val name: String, val mineType: String, val size: Lon
                             .build()
 
                     client.newCall(httpRequest).execute().use { response ->
+                        // エラーのページの種類・大きさは、保存するファイルのものではないので使わない（#167）。
+                        if (!response.isSuccessful) return@use
                         var mimeType = response.mimeType
                         if (mimeType.isEmpty()) mimeType = MIME_TYPE_UNKNOWN
                         val name = resolvedName
@@ -65,12 +68,16 @@ class MetaData constructor(val name: String, val mineType: String, val size: Lon
                     // Connection error
                 }
             }
-            return MetaData(resolvedName
-                    ?: guessDownloadFileName(root, url, null, null, request.defaultExt), "application/octet-stream", -1, false)
+            val name = resolvedName ?: guessDownloadFileName(root, url, null, request.mimeType, request.defaultExt)
+            return MetaData(name, mimeTypeWithoutResponse(request.mimeType, getMimeType(name)), -1, false)
         }
 
         operator fun invoke(info: DownloadFileInfo): MetaData {
             return MetaData(info.name, info.mimeType, info.size, info.resumable)
         }
+
+        /** サーバーの応答から種類が分からないときの種類。ページから受け取ったもの、名前の拡張子の順に使う（#167）。 */
+        internal fun mimeTypeWithoutResponse(fromPage: String?, fromName: String): String =
+            fromPage?.takeIf { it.isNotBlank() && it != MIME_TYPE_UNKNOWN } ?: fromName
     }
 }

@@ -91,16 +91,14 @@ class UserActionManager(private val context: Context, private val browser: Brows
                 multiFingerGestureDetector!!.setShowName(AppPrefs.multi_finger_gesture_show_name.get())
                 multiFingerGestureDetector!!.setSensitivity(AppPrefs.multi_finger_gesture_sensitivity.get())
             } else {
-                if (multiFingerGestureManager == null)
-                    multiFingerGestureManager = null
-
-                if (multiFingerGestureDetector == null)
-                    multiFingerGestureDetector = null
+                multiFingerGestureDetector?.stopTracking()
+                multiFingerGestureManager = null
+                multiFingerGestureDetector = null
             }
         }
 
-    fun setEnableGesture(gestureLayout: GestureFrameLayout) {
-        if (AppPrefs.gesture_enable_web.get()) {
+    fun setEnableGesture(gestureLayout: GestureFrameLayout, enable: Boolean) {
+        if (enable) {
             mWebGestureManager = GestureManager.getInstance(context.applicationContext, GestureManager.GESTURE_TYPE_WEB).apply { load() }
 
             gestureLayout.isEnabled = true
