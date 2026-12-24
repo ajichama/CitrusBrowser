@@ -552,8 +552,6 @@ class ToolbarLayoutMatrixTest {
         val KNOWN_ISSUES = listOf(
             // 「Webバー」「Webバー (固定)」のツールバーが、ページの先頭に重なる（ページの中身を下げる仕組みがない）。
             KnownIssue(154) { row, message -> row.urlLocation.let { it == 2 || it == 3 } && message.contains("ページの先頭が隠れています") },
-            // 全画面でステータスバーを隠したとき、上に表示したままのツールバーが切り欠きに重なる。
-            KnownIssue(90) { row, message -> row.fullscreenMode.let { it == 0 || it == 2 } && message.contains("が切り欠き と重なっています") },
         )
 
         /** URL バーの表示の条件（ToolbarVisibilityContainer のビット）。 */

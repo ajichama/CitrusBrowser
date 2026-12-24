@@ -41,7 +41,9 @@ class FullFillTextView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val availWidth = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        // 左右のアイコン（タブのファビコンなど）とその間の余白も引く。引かないと省略した題がはみ出し、
+        // 単語の区切りで2行目へ折り返して、先頭の単語までしか見えなくなる（#105）。
+        val availWidth = MeasureSpec.getSize(widthMeasureSpec) - totalPaddingLeft - totalPaddingRight
         updateVisibleText(availWidth,
                 MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)

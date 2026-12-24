@@ -51,8 +51,12 @@ class ScreenshotSettingTest {
                 val id = fixture.newTab()
                 val page = fixture.server.page("screenshot")
                 fixture.load(id, page)
-                fixture.eval(id, "document.body.style.minHeight='3000px';document.body.offsetHeight")
-                Thread.sleep(500)
+                // ページを伸ばし、WebView が画面より長くなったのを待ってから撮る。伸ばした直後は、WebView がまだ長さを
+                // 反映しておらず、ページ全体の撮影が画面の高さになることがあった。待つ間は毎回伸ばし直す（何度当てても同じ）。
+                fixture.await("ページが画面より長くなる", timeout = 20_000) {
+                    fixture.eval(id, "document.body.style.minHeight='3000px';document.body.offsetHeight")
+                    fixture.ui { fixture.tab(id).mWebView.let { it.computeVerticalScrollRangeMethod() > it.view.height * 1.2 } }
+                }
                 val viewHeight = fixture.ui { fixture.tab(id).mWebView.view.height }
 
                 val whole = reloaded(saved(SaveScreenshotSingleAction.SS_TYPE_ALL))
@@ -61,7 +65,10 @@ class ScreenshotSettingTest {
 
                 val wholeHeight = capture(fixture, id, whole, created)
                 val partHeight = capture(fixture, id, part, created)
-                assertTrue("見えている範囲の撮影が画面より高くなっています: $partHeight > $viewHeight", partHeight <= viewHeight)
+                // 撮る間にツールバーが隠れると WebView が高くなるので、撮った後の高さとも比べる。
+                val viewHeightAfter = fixture.ui { fixture.tab(id).mWebView.view.height }
+                val visibleHeight = maxOf(viewHeight, viewHeightAfter)
+                assertTrue("見えている範囲の撮影が画面より高くなっています: $partHeight > $visibleHeight", partHeight <= visibleHeight)
                 assertTrue("ページ全体を撮る設定で、画面より長い画像になりません: $wholeHeight（画面 $viewHeight）", wholeHeight > viewHeight * 1.2)
             }
         } finally {

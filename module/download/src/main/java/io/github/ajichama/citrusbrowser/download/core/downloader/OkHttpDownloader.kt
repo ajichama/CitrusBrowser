@@ -111,9 +111,8 @@ class OkHttpDownloader(
                 val plan = httpDownloadPlan(response.code, response.header("Content-Range"), response.contentLength, resumeOffset)
                 info.currentSize = plan.offset
                 info.size = plan.totalSize
-                if (!info.resumable) {
-                    info.resumable = response.isResumable
-                }
+                // 既定の保存先では、サーバーが途中からの取得に対応していても再開できるにしない（#101）。
+                info.resumable = resumableAfterResponse(info.resumable, downloadRequest.isScopedStorageMode, response.isResumable)
                 // 「w」はプロバイダーにより切り詰めないため、保存し直す場合は明示する。
                 val os = context.contentResolver.openOutputStream(downloadFile.uri, if (plan.append) "wa" else "wt")
                     ?: throw DownloadException("Can not open file. mimetype:${info.mimeType}, filename:${info.name}$TMP_FILE_SUFFIX, Exists:${rootFile.exists()}, Writable:${rootFile.canWrite()}, Uri:${rootFile.uri}")
