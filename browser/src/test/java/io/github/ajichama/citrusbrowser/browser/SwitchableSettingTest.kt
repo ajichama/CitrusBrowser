@@ -38,4 +38,22 @@ class SwitchableSettingTest {
         // 入れた後に、操作で切った状態は続ける。
         assertEquals(false, setting.resolve(setting = true, current = false))
     }
+
+    @Test
+    fun usesTheSettingWhenItWasChangedAndChangedBack() {
+        setting.resolve(setting = true, current = true)
+        // 操作で切った後に、設定の画面で切ってから入れ直した。
+        setting.onSaved(false)
+        setting.onSaved(true)
+        assertEquals(true, setting.resolve(setting = true, current = false))
+        // その後に操作で切った状態は続ける。
+        assertEquals(false, setting.resolve(setting = true, current = false))
+    }
+
+    @Test
+    fun savingTheSameValueIsNotAChange() {
+        setting.resolve(setting = true, current = true)
+        setting.onSaved(true)
+        assertEquals(false, setting.resolve(setting = true, current = false))
+    }
 }

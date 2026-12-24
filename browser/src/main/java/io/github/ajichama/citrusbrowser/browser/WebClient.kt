@@ -187,15 +187,17 @@ class WebClient(
     /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */
     private var appliedTabSettings: TabWebSettings? = null
 
-    private val renderingSetting = SwitchableSetting<Int>()
-    private val adBlockSetting = SwitchableSetting<Boolean>()
-    private val userScriptSetting = SwitchableSetting<Boolean>()
+    private val switchableSettings = SwitchableSettings(AppPrefs.getPreference(activity.applicationContext))
+    private val renderingSetting = switchableSettings.add(AppPrefs.rendering)
+    private val adBlockSetting = switchableSettings.add(AppPrefs.ad_block)
+    private val userScriptSetting = switchableSettings.add(AppPrefs.userjs_enable)
 
     fun updateAdBlockList() {
         adBlockController?.update()
     }
 
     fun destroy() {
+        switchableSettings.close()
         browserHistoryManager?.destroy()
         browserHistoryManager = null
         webUploadHandler?.destroy()

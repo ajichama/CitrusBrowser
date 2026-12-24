@@ -93,11 +93,10 @@ class AdBlockSettingsRoutingTest {
             }
             // 永続値の変更はテストスレッドで行い、main の停止時にも先に復旧できるようにする。
             preferenceChanged = true
-            // 設定の値が変わったときだけ本体に反映する（#164）ので、今の設定の値から始めて、毎回違う値にする。
-            val initial = requireNotNull(originalLiveValue)
-            assertTrue(preferences.edit().putBoolean("ad_block", initial).commit())
+            assertTrue(preferences.edit().putBoolean("ad_block", false).commit())
             onMain("専用タブを追加") {
-                activity.isEnableAdBlock = initial
+                AppPrefs.ad_block.set(false)
+                activity.isEnableAdBlock = false
                 activity.openInNewTab("about:blank", TabType.WINDOW, true)
                 val tab = activity.tabManager.currentTabData
                 ownTabId = tab.id
@@ -105,9 +104,9 @@ class AdBlockSettingsRoutingTest {
             }
 
             val routes = listOf(
-                Route("citrus:settings", MainSettingsActivity::class.java, !initial),
-                Route("citrus:setting", MainSettingsActivity::class.java, initial),
-                Route("citrus:adblock", AdBlockActivity::class.java, !initial),
+                Route("citrus:settings", MainSettingsActivity::class.java, true),
+                Route("citrus:setting", MainSettingsActivity::class.java, false),
+                Route("citrus:adblock", AdBlockActivity::class.java, true),
             )
             for (route in routes) {
                 val monitor = instrumentation.addMonitor(route.activity.name, null, false)

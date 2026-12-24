@@ -39,6 +39,14 @@ public abstract class BaseContainer<T> implements Containable {
         mValue = value;
     }
 
+    public String getName() {
+        return mName;
+    }
+
+    public T getDefaultValue() {
+        return mDefValue;
+    }
+
     public void resetToDefaultValue() {
         mValue = mDefValue;
     }

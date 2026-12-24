@@ -178,12 +178,8 @@ class ActionActivity : ThemeActivity(), OnRecyclerListener {
                 action.showMainPreference(this)
             })
         } else {
-            for (i in mAction.indices) {
-                if (mAction[i].id == value) {
-                    mAction.removeAt(i)
-                    break
-                }
-            }
+            // 同じ操作が2つ以上登録されていても、画面には1つに見えるので、全部外す（#144）。
+            mAction.removeAll { it.id == value }
         }
     }
 

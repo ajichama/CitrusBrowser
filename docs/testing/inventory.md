@@ -11,7 +11,7 @@
 | 設定の項目（値を持つもの） | 172 | 47 | 27% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 49 | 43% |
-| 画面 | 45 | 11 | 24% |
+| 画面 | 45 | 12 | 27% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -273,7 +273,7 @@
 | 1005 | 更新/停止 | `WEB_RELOAD_STOP` | `QuickControlDefaultsTest`、`WebViewEngineNavigationIntegrationTest` |
 | 1006 | 更新 | `WEB_RELOAD` | `PerTabSettingsAfterPreferencesTest`、`WebViewEngineNavigationIntegrationTest` |
 | 1007 | 停止 | `WEB_STOP` | `WebViewEngineNavigationIntegrationTest` |
-| 1020 | ホーム | `GO_HOME` | `DefaultActionsTest`、`PortableImportTest` |
+| 1020 | ホーム | `GO_HOME` | `ActionActivityDuplicateTest`、`DefaultActionsTest`、`PortableImportTest` |
 | 1205 | ズームイン!! | `ZOOM_IN` | — |
 | 1206 | ズームアウト | `ZOOM_OUT` | — |
 | 1207 | ページアップ | `PAGE_UP` | — |
@@ -363,7 +363,7 @@
 | 50005 | Activityを開く | `START_ACTIVITY` | `PortableImportTest` |
 | 50100 | フルスクリーン | `TOGGLE_FULL_SCREEN` | `FullscreenBarsTest` |
 | 50120 | メインメニューを開く | `OPEN_OPTIONS_MENU` | `OpenOptionsMenuActionTest` |
-| 80000 | カスタムメニュー | `CUSTOM_MENU` | `CustomMenuSingleActionTest`、`DefaultActionsTest`、`LongPressMenuMigrationTest` |
+| 80000 | カスタムメニュー | `CUSTOM_MENU` | `ActionActivityDuplicateTest`、`CustomMenuSingleActionTest`、`DefaultActionsTest`、`LongPressMenuMigrationTest` |
 | 90001 | 終了 | `FINISH` | `FinishSingleActionTest` |
 | 90005 | 最小化 | `MINIMIZE` | — |
 | 100000 | カスタムアクション | `CUSTOM_ACTION` | `ImportActionsTest` |
@@ -387,7 +387,7 @@
 | 画面 | クラス | テスト |
 |---|---|---|
 | 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest`、`ListFabOverlapTest` |
-| 設定 | `ActionActivity` | — |
+| 設定 | `ActionActivity` | `ActionActivityDuplicateTest` |
 | ActionListActivity | `ActionListActivity` | — |
 | ActionListManagerActivity | `ActionListManagerActivity` | — |
 | ActionStringActivity | `ActionStringActivity` | — |
