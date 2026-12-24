@@ -20,6 +20,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.os.Build
+import android.net.Uri
 import android.os.Message
 import android.print.PrintDocumentAdapter
 import android.view.ContextMenu
@@ -86,6 +87,22 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     internal abstract fun removeCurrentTab(tab: WebViewPage)
     internal abstract fun resetCurrentTab(): WebViewPage
     protected abstract fun createTab(url: String, additionalHttpHeaders: Map<String, String>)
+
+    /**
+     * アプリが処理しなかったリンクの移動を、新しい WebView で開く。元のページの WebView を残し、戻ったときに
+     * 読み込み直さずに表示するため（ファストバック）。開いたときは true を返す。
+     *
+     * WebView が呼ぶ、引数の最も多い shouldOverrideUrlLoading から呼ぶこと。引数の少ない入口は、中継の
+     * [CustomWebViewClientWrapper] がアプリの処理へ直接渡すので、届かない（#125）。
+     */
+    protected fun openInNextPage(web: CustomWebView, url: String, uri: Uri, isForMainFrame: Boolean, isRedirect: Boolean): Boolean {
+        if (!isForMainFrame || isRedirect || web.isRedirect || web.url == null) return false
+        // blob: など、開いた元のページの WebView でしか読めないものは、そのまま同じ WebView で開く。
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") return false
+        newTab(url)
+        return true
+    }
 
     protected fun newTab(url: String, additionalHttpHeaders: Map<String, String> = emptyMap) {
         val current = currentPage.webView
@@ -512,7 +529,7 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         toSetting.setSupportMultipleWindows(fromSetting.supportMultipleWindows())
         toSetting.defaultFontSize = fromSetting.defaultFontSize
         toSetting.defaultFixedFontSize = fromSetting.defaultFixedFontSize
-        fromSetting.textZoom = toSetting.textZoom
+        toSetting.textZoom = fromSetting.textZoom
         toSetting.javaScriptEnabled = fromSetting.javaScriptEnabled
         toSetting.loadsImagesAutomatically = fromSetting.loadsImagesAutomatically
         toSetting.databaseEnabled = fromSetting.databaseEnabled
