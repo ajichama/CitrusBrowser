@@ -560,7 +560,9 @@ class WebClient(
         override fun onPageStarted(web: CustomWebView, url: String, favicon: Bitmap?) {
             val data = controller.getTabOrNull(web) ?: return
             // 戻る・進むで、保持していたページをそのまま表示したとき（back/forward cache）。読み込みの終わりの通知は来ない。
-            val restored = RestoredPage.isRestored(url, web.progress, mainFrameRequests.remove(web))
+            val restored = RestoredPage.isRestored(url, web.progress, mainFrameRequests.remove(web)) {
+                web.copyMyBackForwardList().run { current == size - 1 }
+            }
             if (restored) updateBlockState(web, url)
 
             if (AppPrefs.toolbar_auto_open.get()) {
@@ -694,7 +696,8 @@ class WebClient(
                 }
                 checkSettingsPatternMatch(tab, url)
             }
-            // ファストバックで残していたページを表示したとき。
+            // ファストバックで残していたページを表示したとき。裏に回ったページの要求は、このページの判定に使わない。
+            mainFrameRequests.remove(web)
             updateBlockState(web, url)
             if (controller.isEnableFindOnPage && controller.isFindOnPageAutoClose) {
                 controller.isEnableFindOnPage = false
@@ -764,10 +767,10 @@ class WebClient(
                 return WebResourceResponse("text/text", "UTF-8", EmptyInputStream())
             }
 
+            if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
+
             val tabIndexData = controller.tabManager.getIndexData(web.identityId) ?: return null
             val uri = request.getAdBlockPageUri(Uri.parse(tabIndexData.url ?: ""))
-
-            if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
 
             adBlockController?.run {
                 val host = uri.host

@@ -20,10 +20,16 @@ internal object RestoredPage {
      *
      * @param progress 表示の始まりでの進み具合
      * @param requestedUrl 前のページの表示の後に、最後に要求した主文書の URL（要求していなければ null）
+     * @param isLastInHistory 表示したページが、履歴の最後にあるか。要求した URL と表示した URL が違うときだけ調べる
      */
-    fun isRestored(url: String, progress: Int, requestedUrl: String?): Boolean {
+    fun isRestored(url: String, progress: Int, requestedUrl: String?, isLastInHistory: () -> Boolean): Boolean {
         if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return false
         // 小さなページは、始まりが通知される前に読み込みが済んで 100 になりうるので、要求の有無も見る。
-        return progress == 100 && requestedUrl?.substringBefore('#') != url.substringBefore('#')
+        if (progress != 100) return false
+        if (requestedUrl == null) return true
+        if (requestedUrl.substringBefore('#') == url.substringBefore('#')) return false
+        // 要求と違うページが始まるのは、転送（リダイレクト。転送先の要求は通知されない）で開いたときと、要求したページを
+        // 表示しないまま戻ったときがある。新しく開いたページは履歴の最後に入り、戻ったページは最後にならない。
+        return !isLastInHistory()
     }
 }

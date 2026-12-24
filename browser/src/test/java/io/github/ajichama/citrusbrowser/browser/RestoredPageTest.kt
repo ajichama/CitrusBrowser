@@ -20,27 +20,36 @@ class RestoredPageTest {
 
     @Test
     fun keptPageIsRestored() {
-        assertTrue(RestoredPage.isRestored(url, 100, null))
-        // ダウンロードなど、ページを表示しなかった別の要求の後に戻ったとき。
-        assertTrue(RestoredPage.isRestored(url, 100, "https://example.com/file.zip"))
+        assertTrue(isRestored(url, 100, null))
+        // ダウンロードや読み込み待ちなど、ページを表示しなかった別の要求の後に戻ったとき。
+        assertTrue(isRestored(url, 100, "https://example.com/file.zip", isLast = false))
+    }
+
+    @Test
+    fun redirectedPageIsNotRestored() {
+        // 転送先の要求は通知されないので、転送元の URL が残っている。
+        assertFalse(isRestored(url, 100, "https://example.com/go", isLast = true))
     }
 
     @Test
     fun loadingPageIsNotRestored() {
-        assertFalse(RestoredPage.isRestored(url, 20, url))
-        assertFalse(RestoredPage.isRestored(url, 20, null))
+        assertFalse(isRestored(url, 20, url))
+        assertFalse(isRestored(url, 20, null))
     }
 
     @Test
     fun pageLoadedBeforeTheStartIsNotRestored() {
-        assertFalse(RestoredPage.isRestored(url, 100, url))
-        assertFalse(RestoredPage.isRestored("$url#top", 100, url))
+        assertFalse(isRestored(url, 100, url))
+        assertFalse(isRestored("$url#top", 100, url))
     }
 
     @Test
     fun pagesWithoutRequestAreNotRestored() {
-        assertFalse(RestoredPage.isRestored("about:blank", 100, null))
-        assertFalse(RestoredPage.isRestored("citrus:speeddial", 100, null))
-        assertFalse(RestoredPage.isRestored("data:text/html,x", 100, null))
+        assertFalse(isRestored("about:blank", 100, null))
+        assertFalse(isRestored("citrus:speeddial", 100, null))
+        assertFalse(isRestored("data:text/html,x", 100, null))
     }
+
+    private fun isRestored(url: String, progress: Int, requestedUrl: String?, isLast: Boolean = true) =
+        RestoredPage.isRestored(url, progress, requestedUrl) { isLast }
 }

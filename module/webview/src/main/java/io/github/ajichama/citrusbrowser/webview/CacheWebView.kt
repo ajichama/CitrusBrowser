@@ -95,7 +95,12 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
         override fun shouldOverrideUrlLoading(web: CustomWebView, url: String, uri: Uri, method: String?, isForMainFrame: Boolean, userGesture: Boolean, isRedirect: Boolean): Boolean {
             if (url.shouldLoadSameTabAuto()) return false
             return super.shouldOverrideUrlLoading(web, url, uri, method, isForMainFrame, userGesture, isRedirect) ||
-                openInNextPage(web, url, uri, isForMainFrame, isRedirect)
+                openInNextPage(web, url, uri, method, isForMainFrame, isRedirect)
+        }
+
+        override fun onDomContentLoaded(web: CustomWebView) {
+            if (web != mList[current].webView) return
+            super.onDomContentLoaded(web)
         }
 
         override fun onPageCommitVisible(web: CustomWebView, url: String) {
