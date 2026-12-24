@@ -9,20 +9,55 @@ class HttpDownloadPlanTest {
     @Test
     fun scopedStorageDownloadIsNeverResumableEvenIfTheServerAcceptsRanges() {
         // 既定の保存先では、一時停止で途中のファイルを消すので、一時停止できるようにしない（#101）。
-        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = true, serverAcceptsRanges = true))
-        assertEquals(false, resumableAfterResponse(current = true, scopedStorage = true, serverAcceptsRanges = true))
+        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = true, serverAcceptsRanges = true, validator = "\"v1\""))
+        assertEquals(false, resumableAfterResponse(current = true, scopedStorage = true, serverAcceptsRanges = true, validator = "\"v1\""))
     }
 
     @Test
     fun folderDownloadIsResumableWhenTheServerAcceptsRanges() {
-        assertEquals(true, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = true))
-        assertEquals(true, resumableAfterResponse(current = true, scopedStorage = false, serverAcceptsRanges = false))
-        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = false))
+        assertEquals(true, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = true, validator = "\"v1\""))
+        assertEquals(true, resumableAfterResponse(current = true, scopedStorage = false, serverAcceptsRanges = false, validator = "\"v1\""))
+        assertEquals(false, resumableAfterResponse(current = false, scopedStorage = false, serverAcceptsRanges = false, validator = "\"v1\""))
+    }
+
+    @Test
+    fun downloadWithoutValidatorIsNeitherResumableNorContinued() {
+        assertEquals(false, resumableAfterResponse(current = true, scopedStorage = false, serverAcceptsRanges = true, validator = null))
+        assertEquals(0L, httpResumeOffset(isResume = true, resumable = true, partialFileSize = 3, validator = null))
+    }
+
+    @Test
+    fun strongEtagIsPreferredAndWeakEtagIsNotUsed() {
+        assertEquals("\"v1\"", downloadValidator("\"v1\"", DATE))
+        assertEquals(DATE, downloadValidator("W/\"v1\"", DATE))
+        assertEquals(DATE, downloadValidator(null, DATE))
+        assertEquals(null, downloadValidator("W/\"v1\"", null))
+        assertEquals(null, downloadValidator(null, " "))
+    }
+
+    @Test
+    fun changedFileInPartialResponseRestartsTheDownload() {
+        val range = "bytes 3-5/6"
+        assertEquals(false, mustRestartDownload(206, range, "\"v1\"", null, "\"v1\"", 6))
+        assertEquals(true, mustRestartDownload(206, range, "\"v2\"", null, "\"v1\"", 6))
+        assertEquals(false, mustRestartDownload(206, range, "\"v2\"", DATE, DATE, 6))
+        assertEquals(true, mustRestartDownload(206, range, null, "Tue, 02 Dec 2025 00:00:00 GMT", DATE, 6))
+        // 版を見分ける値を返さないときは、全体のサイズで見分ける。
+        assertEquals(false, mustRestartDownload(206, range, null, null, "\"v1\"", 6))
+        assertEquals(true, mustRestartDownload(206, range, null, null, "\"v1\"", 9))
+        assertEquals(false, mustRestartDownload(206, range, null, null, "\"v1\"", -1))
+    }
+
+    @Test
+    fun rangeBeyondTheFileRestartsAndFullResponseIsUsedAsIs() {
+        assertEquals(true, mustRestartDownload(416, "bytes */3", null, null, "\"v1\"", 6))
+        assertEquals(false, mustRestartDownload(200, null, "\"v2\"", null, "\"v1\"", 6))
+        assertEquals(false, mustRestartDownload(500, null, null, null, "\"v1\"", 6))
     }
 
     @Test
     fun freshDownloadCannotAppendToAnUnrelatedTemporaryFile() {
-        val offset = httpResumeOffset(isResume = false, resumable = true, partialFileSize = 3)
+        val offset = httpResumeOffset(isResume = false, resumable = true, partialFileSize = 3, validator = "\"v1\"")
         assertEquals(0L, offset)
         assertRejected { httpDownloadPlan(206, "bytes 3-5/6", 3, offset) }
         assertEquals(HttpDownloadPlan(false, 0, 6), httpDownloadPlan(200, null, 6, offset))
@@ -30,16 +65,16 @@ class HttpDownloadPlanTest {
 
     @Test
     fun explicitResumeUsesItsPartialFileAndValidatesTheReturnedSuffix() {
-        val offset = httpResumeOffset(isResume = true, resumable = true, partialFileSize = 3)
+        val offset = httpResumeOffset(isResume = true, resumable = true, partialFileSize = 3, validator = "\"v1\"")
         assertEquals(3L, offset)
         assertEquals(HttpDownloadPlan(true, 3, 6), httpDownloadPlan(206, "bytes 3-5/6", 3, offset))
     }
 
     @Test
     fun nonResumableOrEmptyFilesAlwaysRestartFromZero() {
-        assertEquals(0L, httpResumeOffset(isResume = true, resumable = false, partialFileSize = 3))
-        assertEquals(0L, httpResumeOffset(isResume = true, resumable = true, partialFileSize = 0))
-        assertEquals(0L, httpResumeOffset(isResume = true, resumable = true, partialFileSize = -1))
+        assertEquals(0L, httpResumeOffset(isResume = true, resumable = false, partialFileSize = 3, validator = "\"v1\""))
+        assertEquals(0L, httpResumeOffset(isResume = true, resumable = true, partialFileSize = 0, validator = "\"v1\""))
+        assertEquals(0L, httpResumeOffset(isResume = true, resumable = true, partialFileSize = -1, validator = "\"v1\""))
     }
 
     @Test
@@ -99,5 +134,9 @@ class HttpDownloadPlanTest {
         } catch (_: IOException) {
             // 書き込み前の拒否を確認する。
         }
+    }
+
+    private companion object {
+        const val DATE = "Mon, 01 Dec 2025 00:00:00 GMT"
     }
 }

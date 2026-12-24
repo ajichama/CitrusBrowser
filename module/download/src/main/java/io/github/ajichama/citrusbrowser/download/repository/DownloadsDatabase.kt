@@ -24,8 +24,9 @@ import androidx.room.TypeConverters
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFileInfo
 import io.github.ajichama.citrusbrowser.download.core.utils.UriConverter
 import io.github.ajichama.citrusbrowser.download.repository.migration.Migration1To2
+import io.github.ajichama.citrusbrowser.download.repository.migration.Migration2To3
 
-@Database(entities = [DownloadFileInfo::class], version = 2, exportSchema = false)
+@Database(entities = [DownloadFileInfo::class], version = 3, exportSchema = false)
 @TypeConverters(UriConverter::class)
 abstract class DownloadsDatabase : RoomDatabase() {
     abstract fun downloadsDao(): DownloadsDao
@@ -33,7 +34,7 @@ abstract class DownloadsDatabase : RoomDatabase() {
     companion object {
         fun createInstance(context: Context): DownloadsDatabase {
             return Room.databaseBuilder(context, DownloadsDatabase::class.java, FILENAME)
-                .addMigrations(Migration1To2())
+                .addMigrations(Migration1To2(), Migration2To3())
                 .build()
         }
 

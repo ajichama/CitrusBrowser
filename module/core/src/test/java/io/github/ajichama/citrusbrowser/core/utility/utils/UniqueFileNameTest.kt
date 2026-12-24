@@ -29,4 +29,11 @@ class UniqueFileNameTest {
         val existing = setOf("sample$temporarySuffix")
         assertEquals("sample-1", createUniqueFileName("sample", temporarySuffix, existing::contains))
     }
+
+    @Test
+    fun temporaryFileWithAnAddedExtensionReservesTheName() {
+        val files = listOf("sample.pdf$temporarySuffix.pdf")
+        assertEquals("sample-1.pdf", createUniqueFileName("sample.pdf", temporarySuffix) { isNameTaken(files, it, temporarySuffix) })
+        assertEquals("other.pdf", createUniqueFileName("other.pdf", temporarySuffix) { isNameTaken(files, it, temporarySuffix) })
+    }
 }

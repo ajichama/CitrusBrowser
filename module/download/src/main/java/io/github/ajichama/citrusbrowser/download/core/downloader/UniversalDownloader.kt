@@ -26,6 +26,7 @@ import io.github.ajichama.citrusbrowser.core.utility.storage.toDocumentFile
 import io.github.ajichama.citrusbrowser.download.TMP_FILE_SUFFIX
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFileInfo
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadRequest
+import io.github.ajichama.citrusbrowser.download.core.utils.findTemporaryFile
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URL
@@ -65,7 +66,7 @@ class UniversalDownloader(private val context: Context, private val info: Downlo
         val downloadFile = if (request.isScopedStorageMode) {
             rootFile
         } else {
-            val existTmp = rootFile.findFile("${info.name}$TMP_FILE_SUFFIX")
+            val existTmp = rootFile.findTemporaryFile(info.name)
 
             if (info.resumable) {
                 info.resumable = false
@@ -177,7 +178,7 @@ class UniversalDownloader(private val context: Context, private val info: Downlo
 
     private fun deleteTempIfNeed(rootFile: DocumentFile) {
         if (info.state == DownloadFileInfo.STATE_UNKNOWN_ERROR || info.state == DownloadFileInfo.STATE_CANCELED) {
-            rootFile.findFile("${info.name}$TMP_FILE_SUFFIX")?.delete()
+            rootFile.findTemporaryFile(info.name)?.delete()
         }
     }
 

@@ -32,7 +32,12 @@ data class DownloadFileInfo(
     var size: Long,
     var resumable: Boolean = false,
     var startTime: Long = System.currentTimeMillis(),
-    var state: Int
+    var state: Int,
+    /**
+     * 途中まで保存したファイルの版を見分ける値（サーバーの ETag か更新日時）。再開するときに、サーバーのファイルが
+     * 変わっていないことを確かめる（#101）。分からないときは null で、途中からは取得しない。
+     */
+    var validator: String? = null
 ) {
 
     constructor (

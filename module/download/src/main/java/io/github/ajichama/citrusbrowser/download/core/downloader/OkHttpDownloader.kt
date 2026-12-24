@@ -29,6 +29,7 @@ import io.github.ajichama.citrusbrowser.download.core.utils.*
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import java.io.BufferedOutputStream
 import java.io.IOException
 
@@ -60,7 +61,7 @@ class OkHttpDownloader(
         val downloadFile = if (downloadRequest.isScopedStorageMode) {
             rootFile
         } else {
-            val existTmp = rootFile.findFile("${info.name}$TMP_FILE_SUFFIX")
+            val existTmp = rootFile.findTemporaryFile(info.name)
 
             if (!isResume && existTmp != null) {
                 // 名前の決定後に別タスクが作成した一時ファイルも上書きしない。
@@ -72,8 +73,7 @@ class OkHttpDownloader(
 
             if (existTmp != null) {
                 // 再開時はサービスが状態を更新するため、保存済みファイル長を基準にする。
-                resumeOffset = httpResumeOffset(isResume, info.resumable, existTmp.length())
-                if (resumeOffset > 0) requestBuilder.header("Range", "bytes=$resumeOffset-")
+                resumeOffset = httpResumeOffset(isResume, info.resumable, existTmp.length(), info.validator)
             }
 
             val mimeType = if (info.mimeType.isNotEmpty()) info.mimeType else MIME_TYPE_UNKNOWN
@@ -89,9 +89,6 @@ class OkHttpDownloader(
             tmpFile
         }
 
-        val call = okHttpClient.newCall(requestBuilder.build())
-        activeCall = call
-        if (abort) call.cancel()
         try {
             if (resumeOffset == 0L) {
                 // 新規取得は同名の古い内容を残さない。接続失敗後の再開にも混入させない。
@@ -107,15 +104,29 @@ class OkHttpDownloader(
                 }
                 info.resumable = resumable
             }
-            call.execute().use { response ->
+            execute(requestBuilder, resumeOffset).let { response ->
+                val validator = info.validator
+                if (resumeOffset > 0 && validator != null && mustRestartDownload(response.code, response.header("Content-Range"),
+                        response.header("ETag"), response.header("Last-Modified"), validator, info.size)) {
+                    // サーバーのファイルが変わっている。前の版の続きにつながず、最初から取り直す（#101）。
+                    response.close()
+                    resumeOffset = 0
+                    execute(requestBuilder, 0)
+                } else {
+                    response
+                }
+            }.use { response ->
                 val plan = httpDownloadPlan(response.code, response.header("Content-Range"), response.contentLength, resumeOffset)
                 info.currentSize = plan.offset
                 info.size = plan.totalSize
-                // 既定の保存先では、サーバーが途中からの取得に対応していても再開できるにしない（#101）。
-                info.resumable = resumableAfterResponse(info.resumable, downloadRequest.isScopedStorageMode, response.isResumable)
                 // 「w」はプロバイダーにより切り詰めないため、保存し直す場合は明示する。
                 val os = context.contentResolver.openOutputStream(downloadFile.uri, if (plan.append) "wa" else "wt")
                     ?: throw DownloadException("Can not open file. mimetype:${info.mimeType}, filename:${info.name}$TMP_FILE_SUFFIX, Exists:${rootFile.exists()}, Writable:${rootFile.canWrite()}, Uri:${rootFile.uri}")
+
+                // 前の内容を消した後に、版を見分ける値を今の応答のものへ替える。途中からの応答は同じ版なので替えない。
+                if (!plan.append) info.validator = downloadValidator(response.header("ETag"), response.header("Last-Modified"))
+                // 既定の保存先では、サーバーが途中からの取得に対応していても再開できるにしない（#101）。
+                info.resumable = resumableAfterResponse(info.resumable, downloadRequest.isScopedStorageMode, response.isResumable, info.validator)
 
                 BufferedOutputStream(os).use { out ->
                     response.body!!.source().use { source ->
@@ -216,6 +227,20 @@ class OkHttpDownloader(
         return false
     }
 
+    /** 要求を送る。途中から取得するときは、ファイルが変わっていれば全体を返すよう、条件（If-Range）を付ける。 */
+    private fun execute(builder: Request.Builder, offset: Long): Response {
+        val validator = info.validator
+        if (offset > 0 && validator != null) {
+            builder.header("Range", "bytes=$offset-").header("If-Range", validator)
+        } else {
+            builder.removeHeader("Range").removeHeader("If-Range")
+        }
+        val call = okHttpClient.newCall(builder.build())
+        activeCall = call
+        if (abort) call.cancel()
+        return call.execute()
+    }
+
     override fun cancel() {
         info.state = DownloadFileInfo.STATE_CANCELED
         abort = true
@@ -242,7 +267,7 @@ class OkHttpDownloader(
 
     private fun deleteTempIfNeed(rootFile: DocumentFile) {
         if (info.state == DownloadFileInfo.STATE_UNKNOWN_ERROR || info.state == DownloadFileInfo.STATE_CANCELED) {
-            rootFile.findFile("${info.name}$TMP_FILE_SUFFIX")?.delete()
+            rootFile.findTemporaryFile(info.name)?.delete()
         }
     }
 
