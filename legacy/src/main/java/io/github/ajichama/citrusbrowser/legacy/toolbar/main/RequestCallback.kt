@@ -21,5 +21,6 @@ import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 import io.github.ajichama.citrusbrowser.ui.settings.container.ToolbarVisibilityContainer
 
 interface RequestCallback {
-    fun shouldShowToolbar(visibility: ToolbarVisibilityContainer, tabData: MainTabData?, config: Configuration? = null): Boolean
+    /** 設定の「隠す」条件のうち、いま成り立っているもののビット（[ToolbarVisibilityContainer] の HIDE_WHEN_…）。 */
+    fun hidingConditions(visibility: ToolbarVisibilityContainer, tabData: MainTabData?, config: Configuration? = null): Int
 }

@@ -223,6 +223,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     private var subGestureView: GestureOverlayView? = null
     private var tabListView: TabListLayout? = null
     private var webCustomViewHandler: WebCustomViewHandler? = null
+    /** 最後に当てた「フルスクリーン」の設定の値。起動した直後は null。 */
+    private var appliedFullscreen: Boolean? = null
     private var videoLoadingProgressView: View? = null
     private var mouseCursorView: PointerView? = null
     private var findOnPage: WebViewFindDialog? = null
@@ -547,17 +549,11 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         uiController.updateConfigure()
     }
 
-    private fun getScreenState(): SystemUiController.State {
-        return if (isFullscreenMode) {
-            when (AppPrefs.fullscreen_hide_mode.get()) {
-                1 -> SystemUiController.State.HIDE_NAVIGATION_BAR
-                2 -> SystemUiController.State.HIDE_ALL_BAR
-                else -> SystemUiController.State.HIDE_STATUS_BAR
-            }
-        } else {
-            SystemUiController.State.NORMAL
-        }
-    }
+    private fun getScreenState(): SystemUiController.State = SystemBarPolicy.state(
+        pageFullscreen = webCustomViewHandler?.isCustomViewShowing == true,
+        browserFullscreen = isFullscreenMode,
+        hideMode = AppPrefs.fullscreen_hide_mode.get(),
+    )
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -749,7 +745,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         if (menuWindow.isShowing) {
             menuWindow.dismiss()
         } else if (webCustomViewHandler?.isCustomViewShowing == true) {
-            webCustomViewHandler!!.hideCustomView(this)
+            hideCustomView()
         } else if (subGestureView != null) {
             binding.superFrameLayout.removeView(subGestureView)
             subGestureView = null
@@ -913,7 +909,12 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         webClient.onPreferenceReset()
         isEnableQuickControl = AppPrefs.qc_enable.get()
         requestedOrientation = AppPrefs.oritentation.get()
-        isFullscreenMode = AppPrefs.fullscreen.get()
+        // 操作で切り替えた全画面は、設定の画面から戻っても続ける（#107）。設定の値が変わったときだけ、それを当てる。
+        val fullscreen = AppPrefs.fullscreen.get()
+        if (fullscreen != appliedFullscreen) {
+            appliedFullscreen = fullscreen
+            isFullscreenMode = fullscreen
+        }
         isEnableMultiFingerGesture = AppPrefs.multi_finger_gesture.get()
         userActionManager.setEnableGesture(binding.webGestureOverlayView)
 
@@ -1266,10 +1267,14 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             webCustomViewHandler = WebCustomViewHandler(binding.fullscreenLayout)
         }
         webCustomViewHandler!!.showCustomView(this, view, AppPrefs.web_customview_oritentation.get(), callback)
+        setFullscreenIfEnable()
     }
 
     override fun hideCustomView() {
+        if (webCustomViewHandler?.isCustomViewShowing != true) return
         webCustomViewHandler?.hideCustomView(this)
+        // ページの全画面の間に、ブラウザの全画面が切り替わっていることがあるので、今の状態を当て直す。
+        setFullscreenIfEnable()
     }
 
     override fun requestAdjustWebView() {
@@ -1660,11 +1665,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
             toolbar.onFullscreenChanged(enable)
 
-            if (enable) {
-                uiController.barState = getScreenState()
-            } else {
-                uiController.barState = SystemUiController.State.NORMAL
-            }
+            uiController.barState = getScreenState()
             uiController.updateConfigureIfNeed()
         }
 

@@ -42,9 +42,13 @@ class ToolbarVisibilityContainer(name: String, def_value: Int) : IntContainer(na
     val isHideWhenLayoutShrink: Boolean
         get() = mValue and 0x20 != 0
 
-    fun setAlwaysVisible(visible: Boolean) {
-        mValue = if (visible) 0x01 else 0
-    }
-
     //if add, please also add MultiListIntPreference max
+
+    companion object {
+        const val HIDE_WHEN_FULLSCREEN = 0x02
+        const val HIDE_WHEN_END_LOADING = 0x04
+        const val HIDE_WHEN_PORTRAIT = 0x08
+        const val HIDE_WHEN_LANDSCAPE = 0x10
+        const val HIDE_WHEN_LAYOUT_SHRINK = 0x20
+    }
 }
