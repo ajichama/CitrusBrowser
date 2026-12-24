@@ -246,6 +246,15 @@ internal fun guessFileNameFromContentDisposition(contentDisposition: String): St
     return null
 }
 
+/**
+ * [name] へ保存する途中のファイルを探す。保存先によっては、作るときに種類の拡張子が後ろに足される
+ * （例: a.pdf.citrusdownload.pdf）ので、その名前も探す（#101）。
+ */
+internal fun DocumentFile.findTemporaryFile(name: String): DocumentFile? {
+    val temporaryName = name + TMP_FILE_SUFFIX
+    return findFile(temporaryName) ?: listFiles().firstOrNull { it.name?.startsWith("$temporaryName.") == true }
+}
+
 internal fun DownloadFileInfo.getNotificationString(context: Context): String {
     return if (size > 0) {
         "${currentSize * 100 / size}% (${Formatter.formatFileSize(context, currentSize)}" +

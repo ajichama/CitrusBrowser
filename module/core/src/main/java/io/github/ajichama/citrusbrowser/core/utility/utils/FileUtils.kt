@@ -30,7 +30,7 @@ fun createUniqueFileName(root: DocumentFile, fileName: String, suffix: String): 
     }
 
     val checkName = CheckName(root.listFiles())
-    return createUniqueFileName(fileName, suffix, checkName::exists)
+    return createUniqueFileName(fileName, suffix) { checkName.exists(it, suffix) }
 }
 
 internal fun createUniqueFileName(fileName: String, suffix: String, nameExists: (String) -> Boolean): String {
@@ -65,12 +65,17 @@ private fun Array<DocumentFile>.sortedFileName(): List<String> {
             .toSortedList()
 }
 
+/**
+ * 名前順の [files] に [name] があるか。[suffix] で終わる一時ファイルの名前は、保存先が種類の拡張子を後ろに足したもの
+ * （例: a.pdf.citrusdownload.pdf）も、同じ名前として扱う（#101）。
+ */
+internal fun isNameTaken(files: List<String>, name: String, suffix: String): Boolean =
+    files.binarySearch { it.compareTo(name) } >= 0 || (name.endsWith(suffix) && files.any { it.startsWith("$name.") })
+
 private class CheckName(items: Array<DocumentFile>) {
     private val files = items.sortedFileName()
 
-    fun exists(name: String): Boolean {
-        return files.binarySearch { it.compareTo(name) } >= 0
-    }
+    fun exists(name: String, suffix: String): Boolean = isNameTaken(files, name, suffix)
 }
 
 class ParsedFileName internal constructor(var prefix: String, var suffix: String?)
