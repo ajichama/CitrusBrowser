@@ -34,7 +34,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # 組の名前と、カンマ区切りのテストのクラス（パッケージ名は省く）。
 TEST_GROUPS=(
   "起動とタブと設定:BrowserTabSmokeTest,SettingsScreensSmokeTest,WebViewEngineNavigationIntegrationTest,PerTabSettingsAfterPreferencesTest,ActionTogglesAfterSettingsTest,PageInitiatedNavigationTest,BrowsingRecordsTest,BackForwardStateTest"
-  "ページの開き方とユーザースクリプト:UserScriptOpeningTest"
+  "ページの開き方とユーザースクリプト:UserScriptOpeningTest,RestoredTabRequestTest"
   "スクリーンショット:ScreenshotSettingTest"
   # 終わりに画面の切り欠きの模擬を外すと、その反映（アプリの資源の更新と画面の作り直し）が遅れて届き、
   # 同じプロセスで次に動くテストの最中に画面が作り直されることがあるので、FullscreenCutoutInsetsTest は組の最後に置く。

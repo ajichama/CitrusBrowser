@@ -178,8 +178,12 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
             mList.add(web)
             if (i == current)
                 addView(web.webView.view)
-            web.webView.restoreState(inState.getBundle("CacheWebView.WEB_NO$i")!!)
+        }
+        // 復元するとすぐに読み込みが始まるので、設定を先に引き継ぐ（LimitCacheWebView と同じ）。
+        // 引き継ぎは表示中のページも見るので、全部のページを作ってから行う。
+        mList.forEachIndexed { i, web ->
             from.webView.copySettingsTo(web.webView)
+            web.webView.restoreState(inState.getBundle("CacheWebView.WEB_NO$i")!!)
         }
         move(from, mList[current])
         return null

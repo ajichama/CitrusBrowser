@@ -60,6 +60,16 @@ class UserScript : Parcelable {
             "(function() {\n${info.data}\n})()"
         }
 
+    /**
+     * ページの中で [condition]（JavaScript の式）が成り立つときだけ実行する形。@unwrap のスクリプトは、宣言を
+     * ページ全体で使えることが前提なので、ブロックで囲まず、成り立たなければ例外で止める。
+     */
+    fun runnableIf(condition: String): String = if (isUnwrap) {
+        "if (!$condition) throw new Error('user script skipped');\n${info.data}"
+    } else {
+        "if ($condition) $runnable"
+    }
+
     var isEnabled: Boolean
         get() = info.isEnabled
         set(enabled) {

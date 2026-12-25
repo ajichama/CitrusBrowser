@@ -130,7 +130,7 @@
 | マルチタッチジェスチャ設定 | アクション名を表示 | 設定 | `multi_finger_gesture_show_name` | — |
 | マルチタッチジェスチャ設定 | 感度 | 設定 | `multi_finger_gesture_sensitivity` | — |
 | マルチタッチジェスチャ設定 | ジェスチャー設定 | 入口 | `multi_finger_gesture_list` | — |
-| ページ設定 › UserAgent | UserAgent | 設定 | `user_agent` | `PortableImportTest` |
+| ページ設定 › UserAgent | UserAgent | 設定 | `user_agent` | `PortableImportTest`、`RestoredTabRequestTest` |
 | ページ設定 › UserAgent | Chromeに偽装する | 設定 | `fake_chrome` | — |
 | ページ設定 › テキストエンコーディング | デフォルトエンコード | 設定 | `default_encoding` | `BrowserTabSmokeTest` |
 | ページ設定 › テキストエンコーディング | テキストエンコード設定 | 入口 | `web_encode_list` | — |
@@ -141,8 +141,8 @@
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
-| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest`、`UserScriptOpeningTest` |
-| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | — |
 | ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest`、`UserScriptOpeningTest` |
 | ページ設定 | ナイトモード設定 | 設定 | `night_mode` | — |

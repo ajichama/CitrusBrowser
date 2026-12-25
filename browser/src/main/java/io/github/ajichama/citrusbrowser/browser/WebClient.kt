@@ -1374,15 +1374,11 @@ class WebClient(
             web.markStartScriptsRun(url)
             return
         }
-        web.checkStartScriptsNeeded(url) { needed ->
-            if (needed) {
-                applyUserScript(web, url, UserScript.RunAt.START)
-                web.markStartScriptsRun(url)
-            }
-        }
+        applyUserScript(web, url, UserScript.RunAt.START, condition = web.decideStartScripts(url))
     }
 
-    private fun applyUserScript(web: CustomWebView, url: String, runAt: UserScript.RunAt) {
+    /** [condition] は、ページの中で確かめる実行の条件（JavaScript の式）。null なら必ず実行する。 */
+    private fun applyUserScript(web: CustomWebView, url: String, runAt: UserScript.RunAt, condition: String? = null) {
         userScriptList?.let {
             SCRIPT_LOOP@ for (script in it) {
                 if (runAt != script.runAt)
@@ -1395,7 +1391,7 @@ class WebClient(
 
                 for (pattern in script.include) {
                     if (pattern.matcher(url).find()) {
-                        web.evaluateJavascript(script.runnable, null)
+                        web.evaluateJavascript(if (condition == null) script.runnable else script.runnableIf(condition), null)
 
                         continue@SCRIPT_LOOP
                     }

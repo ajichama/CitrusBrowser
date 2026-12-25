@@ -62,8 +62,13 @@ internal class WebViewCallback(
         fun createStartScriptsMark(url: String): String =
             "(function() {${createPageCheck(url)} if (port && isPage) port.startScriptsRun = true}())"
 
-        fun createStartScriptsCheck(url: String): String =
-            "(function() {${createPageCheck(url)} return isPage && !(port && port.startScriptsRun)}())"
+        /** 実行するかを決めて窓口に残し、実行済みの印も付ける。間に別のページへ移ると、結果は残っていないので実行しない。 */
+        fun createStartScriptsDecision(url: String): String =
+            "(function() {${createPageCheck(url)} if (!port) return;" +
+                "port.startScriptsNeeded = isPage && !port.startScriptsRun; if (isPage) port.startScriptsRun = true}())"
+
+        /** [createStartScriptsDecision] の結果。窓口がなければ確かめられないので、実行する。 */
+        const val START_SCRIPTS_NEEDED = "(!window.$INTERFACE_KEY || window.$INTERFACE_KEY.startScriptsNeeded === true)"
 
         /**
          * 続けて次のページが開くと、差し込みは次のページに届く（新しいタブの空のページあてのものなど）ので、[url] のページかを
