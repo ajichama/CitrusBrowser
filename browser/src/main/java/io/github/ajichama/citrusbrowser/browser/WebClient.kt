@@ -586,8 +586,7 @@ class WebClient(
             }
             checkSettingsPatternMatch(data, url)
 
-            // 保持していたページには、前に表示したときに当てたものが残っているので、重ねて当てない。
-            if (!restored) applyUserScript(web, url, UserScript.RunAt.START)
+            applyStartUserScript(web, url, mayBeKept = restored)
 
             data.onPageStarted(url, favicon)
 
@@ -609,7 +608,6 @@ class WebClient(
             controller.tabManager.removeThumbnailCache(url)
 
             if (restored) {
-                data.isStartDocument = false
                 gestureNavigations.remove(web)
                 controller.onPageFinished()
                 onPageShown(data, web, url)
@@ -1361,6 +1359,26 @@ class WebClient(
         } else {
             if (userScriptList != null)
                 userScriptList = null
+        }
+    }
+
+    /**
+     * 始まりのユーザースクリプトを実行する。戻る・進むで保持していたページを表示したときは、前に実行したものが
+     * 残っているので、重ねて実行しない。[RestoredPage] の判定は推測で、復元したタブや Service Worker が扱うページも
+     * 含むので（#180）、そのときはページに付けた印を見て決める。
+     */
+    private fun applyStartUserScript(web: CustomWebView, url: String, mayBeKept: Boolean) {
+        if (userScriptList.isNullOrEmpty()) return
+        if (!mayBeKept) {
+            applyUserScript(web, url, UserScript.RunAt.START)
+            web.markStartScriptsRun(url)
+            return
+        }
+        web.checkStartScriptsNeeded(url) { needed ->
+            if (needed) {
+                applyUserScript(web, url, UserScript.RunAt.START)
+                web.markStartScriptsRun(url)
+            }
         }
     }
 

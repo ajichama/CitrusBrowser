@@ -240,5 +240,11 @@ interface CustomWebView {
 
     fun onPageDocumentStart()
 
+    /** [url] のページに、始まりのユーザースクリプトを実行した印を付ける。印はページが持つので、戻って表示したページにも残る。 */
+    fun markStartScriptsRun(url: String)
+
+    /** 今のページが [url] のページで、始まりのユーザースクリプトをまだ実行していないかを、ページに付けた印で確かめる。 */
+    fun checkStartScriptsNeeded(url: String, callback: (Boolean) -> Unit)
+
     data class WebViewTheme(val progressColor: Int, val backGroundColor: Int)
 }
