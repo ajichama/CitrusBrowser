@@ -1,7 +1,6 @@
 package io.github.ajichama.citrusbrowser
 
 import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -107,13 +106,13 @@ class UserScriptOpeningTest {
         }
     }
 
-    /** 保持していたページには重ねて実行しない。端末の「戻る」、進む、ページのスクリプトでの戻るのどれでも同じ。 */
+    /** 保持していたページには重ねて実行しない。端末のキーでの「戻る」は BackForwardStateTest で確かめる。 */
     private fun goBackAndForward(s: Session) {
         for (path in listOf("/link", "/rewrite")) {
             s.open(path); s.expectOnce("戻る前 $path")
             s.tap(); s.awaitPage("/next"); s.expectOnce("進んだ先 $path")
             repeat(2) { count ->
-                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                s.fixture.onActivity { s.fixture.tab(s.id).mWebView.goBack() }
                 s.awaitPage(path); Thread.sleep(700); s.expectOnce("戻ったページ $path$count")
                 s.fixture.onActivity { s.fixture.tab(s.id).mWebView.goForward() }
                 s.awaitPage("/next"); Thread.sleep(700); s.expectOnce("進んだページ $path$count")
