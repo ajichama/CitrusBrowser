@@ -93,7 +93,6 @@ interface CustomWebView {
     val isInvertMode: Boolean
         get() = renderingMode == RENDERING_INVERT || renderingMode == RENDERING_INVERT_GRAY
 
-    var isBlock: Boolean
 
     val canPullToRefresh: Boolean
 

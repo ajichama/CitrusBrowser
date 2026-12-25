@@ -141,7 +141,7 @@
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
-| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバック | 設定 | `fast_back` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | — |
 | ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest`、`UserScriptOpeningTest` |
@@ -255,13 +255,13 @@
 | 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
-| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
+| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockOpeningTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
 | 広告ブロック設定 | ブロックリスト | 入口 | `black_list` | — |
 | 広告ブロック設定 | 許可リスト | 入口 | `white_list` | — |
 | 広告ブロック設定 | 信頼するページ | 入口 | `white_page_list` | — |
 | 広告ブロック設定 | No Coin | 設定 | `mining_protect` | — |
-| 広告ブロック設定 | 広告の要素を非表示にする | 設定 | `abpUseElementHide` | `AdBlockFilterReloadTest`、`AllowedPageElementHideTest` |
+| 広告ブロック設定 | 広告の要素を非表示にする | 設定 | `abpUseElementHide` | `AdBlockFilterReloadTest`、`AdBlockOpeningTest`、`AllowedPageElementHideTest` |
 | 広告ブロック設定 | Wi-Fi接続時のみフィルタを更新 | 設定 | `abpUpdateWifiOnly` | — |
 
 ## 操作（113）

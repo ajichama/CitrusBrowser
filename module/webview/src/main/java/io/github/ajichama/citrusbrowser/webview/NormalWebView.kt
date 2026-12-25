@@ -109,8 +109,6 @@ internal class NormalWebView private constructor(
     override var isToolbarShowing: Boolean = false
     override var renderingMode = 0
 
-    // 通信の横取り（IO スレッド）で書き、scriptlet のブリッジのスレッドで読む。
-    @Volatile override var isBlock = false
     private var isOverScrolling = false
 
     override val canPullToRefresh: Boolean

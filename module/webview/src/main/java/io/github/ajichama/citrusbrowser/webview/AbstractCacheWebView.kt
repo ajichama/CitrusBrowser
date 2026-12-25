@@ -56,8 +56,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     private var webLayerType: Int = 0
     private var webLayerPaint: Paint? = null
     override var renderingMode = 0
-    // 通信の横取り（IO スレッド）で書き、scriptlet のブリッジのスレッドで読む。
-    @Volatile override var isBlock = false
     private var acceptThirdPartyCookies: Boolean = false
     private var verticalScrollBarEnabled: Boolean = false
     private var onScrollChangedListener: OnScrollChangedListener? = null

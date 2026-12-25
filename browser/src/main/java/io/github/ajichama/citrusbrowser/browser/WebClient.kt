@@ -398,7 +398,9 @@ class WebClient(
         web.setPageInitializer { view ->
             val bridge = ScriptletInjection.createBridge { frameUrl ->
                 val adBlock = adBlockController
-                if (adBlock == null || !web.isBlock) ScriptletInjection.EMPTY else adBlock.scriptletsJson(frameUrl)
+                val scriptlets = adBlock?.scriptletsJson(frameUrl) ?: ScriptletInjection.EMPTY
+                // 除外ページかどうかは、適用するものがあるときだけ調べる（フィルタの読み込みを長く待たないため）。
+                if (scriptlets == ScriptletInjection.EMPTY || isBlockingEnabled(web)) scriptlets else ScriptletInjection.EMPTY
             }
             view.addJavascriptInterface(bridge, ScriptletInjection.interfaceName)
             // 全フレームで固定スクリプトが先に動き、ブリッジを受け取ってからページから外す。
@@ -431,8 +433,10 @@ class WebClient(
             return
         }
         if (!checkUrl(tab, url, Uri.parse(url))) {
-            if (!checkLoadPagePatternMatch(tab, url, handleOpenInBrowser))
+            if (!checkLoadPagePatternMatch(tab, url, handleOpenInBrowser)) {
+                openBlockingPage(tab.mWebView, url)
                 tab.mWebView.loadUrl(url)
+            }
         }
     }
 
@@ -456,15 +460,18 @@ class WebClient(
     /** 最後に要求した主文書の URL。通信の横取り（IO スレッド）で書き、ページの表示の始まりで読む。 */
     private val mainFrameRequests = java.util.Collections.synchronizedMap(java.util.WeakHashMap<CustomWebView, String>())
 
-    /**
-     * 除外ページかどうかを決め直す。ふだんは主文書を要求したときに決めるが、戻る・進むで残していたページを
-     * 表示するときは要求しないので、移動先のページの扱いが残らないようにする（#125）。
-     */
-    private fun updateBlockState(web: CustomWebView, url: String) {
-        val uri = Uri.parse(url)
-        if (uri.host == null) return
-        adBlockController?.let { web.isBlock = !it.isWhitePage(uri) }
-        SiteData.resetBlocked(web)
+    /** 広告ブロックの判定に使う、タブごとの今のページ。 */
+    private val blockingPages = BlockingPages<CustomWebView>()
+
+    /** 今のページで広告ブロックが働くか（広告ブロックが有効で、除外ページでない）。 */
+    private fun isBlockingEnabled(web: CustomWebView): Boolean {
+        val adBlock = adBlockController ?: return false
+        return blockingPages.isEnabled(web) { !adBlock.isWhitePage(Uri.parse(it)) }
+    }
+
+    /** 新しいページへ移る。除外ページかどうかを決め直し、遮断数を0に戻す。 */
+    private fun openBlockingPage(web: CustomWebView, url: String) {
+        if (blockingPages.open(web, url)) SiteData.resetBlocked(web)
     }
 
     private val mWebViewClient = object : CustomWebViewClient() {
@@ -535,7 +542,10 @@ class WebClient(
                     }
                 }
             }
-            return shouldOverrideUrlLoading(web, url, uri)
+            return shouldOverrideUrlLoading(web, url, uri).also { handled ->
+                // 転送の先と、Service Worker が返すページは、主文書の要求が通知されないので、移動を始めるときに覚える。
+                if (!handled && isForMainFrame) openBlockingPage(web, url)
+            }
         }
 
         /**
@@ -572,10 +582,17 @@ class WebClient(
         override fun onPageStarted(web: CustomWebView, url: String, favicon: Bitmap?) {
             val data = controller.getTabOrNull(web) ?: return
             // 戻る・進むで、保持していたページをそのまま表示したとき（back/forward cache）。読み込みの終わりの通知は来ない。
-            val restored = RestoredPage.isRestored(url, web.progress, mainFrameRequests.remove(web)) {
+            val requestedUrl = mainFrameRequests.remove(web)
+            val restored = RestoredPage.isRestored(url, web.progress, requestedUrl) {
                 web.copyMyBackForwardList().run { current == size - 1 }
             }
-            if (restored) updateBlockState(web, url)
+            when {
+                // 残していたページを表示したとき（#125）。移動先のページの扱いが残らないようにする。
+                restored && blockingPages.url(web) != url -> openBlockingPage(web, url)
+                // 要求が通知されずに始まった（Service Worker が返したページの再読み込みなど）。もう数えた遮断数は残す。
+                requestedUrl == null -> blockingPages.open(web, url)
+                else -> blockingPages.show(web, url)
+            }
 
             if (AppPrefs.toolbar_auto_open.get()) {
                 controller.expandToolbar()
@@ -692,7 +709,7 @@ class WebClient(
 
         private fun applyCosmeticFiltering(web: CustomWebView, url: String) {
             // 除外したページでは、通信の遮断・scriptlet と同じく要素の非表示も当てない（#103）。
-            if (!web.isBlock) return
+            if (!isBlockingEnabled(web)) return
             adBlockController?.loadScript(Uri.parse(url))?.let {
                 web.evaluateJavascript(it, null)
             }
@@ -708,7 +725,7 @@ class WebClient(
             }
             // ファストバックで残していたページを表示したとき。裏に回ったページの要求は、このページの判定に使わない。
             mainFrameRequests.remove(web)
-            updateBlockState(web, url)
+            openBlockingPage(web, url)
             if (controller.isEnableFindOnPage && controller.isFindOnPageAutoClose) {
                 controller.isEnableFindOnPage = false
             }
@@ -782,17 +799,13 @@ class WebClient(
             if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
 
             val tabIndexData = controller.tabManager.getIndexData(web.identityId) ?: return null
-            val uri = request.getAdBlockPageUri(Uri.parse(tabIndexData.url ?: ""))
+            if (request.isForMainFrame) openBlockingPage(web, request.url.toString())
+            val uri = request.getAdBlockPageUri(Uri.parse(blockingPages.url(web) ?: tabIndexData.url ?: ""))
 
             adBlockController?.run {
                 val host = uri.host
                 if (host != null) {
-                    if (request.isForMainFrame) {
-                        web.isBlock = !isWhitePage(request.url)
-                        SiteData.resetBlocked(web)
-                    }
-
-                    if (web.isBlock) {
+                    if (isBlockingEnabled(web)) {
                         val filter = isBlock(request.getContentRequest(uri ?: Uri.parse("")))
                         if (filter != null) {
                             if (!request.isForMainFrame) SiteData.countBlocked(web)
