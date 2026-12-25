@@ -41,6 +41,7 @@ TEST_GROUPS=(
   "全画面と画面の切り欠き:FullscreenBarsTest,FullscreenCutoutInsetsTest"
   "スピードダイヤルとタブの色と固定したタブと検索と選んだ文字の検索と操作を選ぶ画面:SpeedDialScreenLinkTest,TabColorsAfterRestartTest,PinnedTabsAfterExitTest,SearchFromSearchBoxTest,SelectionWebSearchTest,ActionActivityDuplicateTest"
   "アイコンの色と公開の API とライセンスの画面と文字の処理のアプリと URL 欄の枠とタブの題とダウンロードの再開と名前:ImageTintLayoutsTest,PublicApiReplacementTest,LicensesInsetsTest,TextProcessingAppsVisibleTest,UrlBoxSettingTest,TabTitleEllipsisTest,DownloadResumeTest,DownloadNameTest"
+  "ページの開き方と広告ブロック:AdBlockOpeningTest"
   "広告ブロックの購読と設定の画面:AbpHttpSubscriptionIntegrationTest,AbpUpdateIntegrationTest,AdBlockSettingsRoutingTest"
   # ほかのテストの残りものを数えないよう、新しいプロセスで単独に動かす。
   "画面の作り直しでのメモリ:ActivityLeakAfterRecreateTest"
