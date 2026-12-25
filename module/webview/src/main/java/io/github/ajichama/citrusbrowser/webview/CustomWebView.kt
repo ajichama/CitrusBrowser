@@ -243,8 +243,12 @@ interface CustomWebView {
     /** [url] のページに、始まりのユーザースクリプトを実行した印を付ける。印はページが持つので、戻って表示したページにも残る。 */
     fun markStartScriptsRun(url: String)
 
-    /** 今のページが [url] のページで、始まりのユーザースクリプトをまだ実行していないかを、ページに付けた印で確かめる。 */
-    fun checkStartScriptsNeeded(url: String, callback: (Boolean) -> Unit)
+    /**
+     * 今のページが [url] のページで、始まりのユーザースクリプトをまだ実行していないかを、ページの中で判断させる。
+     * 判断の結果を表す JavaScript の式を返す。続けて差し込むスクリプトは、この式を条件にする。
+     * 結果を Android 側で受け取ると、待つ間に終わりのスクリプトが先に実行されるので、受け取らない。
+     */
+    fun decideStartScripts(url: String): String
 
     data class WebViewTheme(val progressColor: Int, val backGroundColor: Int)
 }

@@ -229,8 +229,9 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
                     currentPage = web
                 }
 
-                web.webView.restoreState(state)
+                // 復元するとすぐに読み込みが始まるので、設定を先に引き継ぐ。後にすると、変える前の UserAgent で要求してから読み直す。
                 from.webView.copySettingsTo(web.webView)
+                web.webView.restoreState(state)
             }
         }
         // 残すページの数の上限を超えると古いものから捨てるので、表示中のページは最後に入れる（#165）。

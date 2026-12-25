@@ -367,8 +367,10 @@ internal class NormalWebView private constructor(
 
     override fun markStartScriptsRun(url: String) = evaluateJavascript(WebViewCallback.createStartScriptsMark(url), null)
 
-    override fun checkStartScriptsNeeded(url: String, callback: (Boolean) -> Unit) =
-        evaluateJavascript(WebViewCallback.createStartScriptsCheck(url)) { callback(it == "true") }
+    override fun decideStartScripts(url: String): String {
+        evaluateJavascript(WebViewCallback.createStartScriptsDecision(url), null)
+        return WebViewCallback.START_SCRIPTS_NEEDED
+    }
 
     override fun onDomContentLoaded() {
         customWebViewClient?.onDomContentLoaded(this)

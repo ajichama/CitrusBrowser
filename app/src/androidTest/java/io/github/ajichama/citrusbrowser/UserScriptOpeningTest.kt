@@ -27,7 +27,7 @@ class UserScriptOpeningTest {
     private val timings = listOf("start", "end", "idle")
     private val wrong = ArrayList<String>()
 
-    private enum class Mode(val fastBack: Boolean, val size: Int) { OFF(false, 5), LIMITED(true, 5), UNLIMITED(true, 0) }
+    private enum class Mode(val fastBack: Boolean, val size: Int) { OFF(false, 5), LIMITED(true, 5), SMALL(true, 2), UNLIMITED(true, 0) }
 
     @Test(timeout = 90_000) fun openings() = check(Mode.OFF, ::openPages)
     @Test(timeout = 90_000) fun openingsWithFastBack() = check(Mode.LIMITED, ::openPages)
@@ -46,11 +46,11 @@ class UserScriptOpeningTest {
     @Test(timeout = 90_000) fun backAndForward() = check(Mode.OFF, ::goBackAndForward)
     @Test(timeout = 90_000) fun backAndForwardWithFastBack() = check(Mode.LIMITED, ::goBackAndForward)
 
+    @Test(timeout = 90_000) fun backToTheDiscardedPageWithFastBack() = check(Mode.SMALL, ::goBackToTheDiscardedPage)
+
     private fun openPages(s: Session) = repeat(2) { count ->
         s.open("/link"); s.expectOnce("読み込み$count")
-        s.fixture.eval(s.id, "window.__old=1")
-        s.fixture.ui { s.fixture.tab(s.id).mWebView.reload() }
-        s.fixture.await("再読み込み") { s.value("window.__old") == "undefined" }
+        s.replacePage("/link") { s.fixture.ui { s.fixture.tab(s.id).mWebView.reload() } }
         s.expectOnce("再読み込み$count")
         for ((path, name) in listOf("/link" to "リンク", "/get" to "フォーム（GET）", "/post" to "フォーム（POST）",
             "/script" to "スクリプトでの移動", "/redirected" to "転送のリンク")) {
@@ -108,8 +108,11 @@ class UserScriptOpeningTest {
 
     /** 保持していたページには重ねて実行しない。端末のキーでの「戻る」は BackForwardStateTest で確かめる。 */
     private fun goBackAndForward(s: Session) {
-        for (path in listOf("/link", "/rewrite")) {
-            s.open(path); s.expectOnce("戻る前 $path")
+        for (path in listOf("/link", "/rewrite", "/pushed")) {
+            // 読み込みの後に、ページのスクリプトが別のアドレスへ変えた（pushState）ページにも戻る。
+            s.open(if (path == "/pushed") "/link" else path)
+            if (path == "/pushed") s.fixture.eval(s.id, "history.pushState(null,'','/pushed')")
+            s.expectOnce("戻る前 $path")
             s.tap(); s.awaitPage("/next"); s.expectOnce("進んだ先 $path")
             repeat(2) { count ->
                 s.fixture.onActivity { s.fixture.tab(s.id).mWebView.goBack() }
@@ -117,6 +120,17 @@ class UserScriptOpeningTest {
                 s.fixture.onActivity { s.fixture.tab(s.id).mWebView.goForward() }
                 s.awaitPage("/next"); Thread.sleep(700); s.expectOnce("進んだページ $path$count")
             }
+        }
+    }
+
+    /** 残すページの数の上限を超えて捨てたページへ戻ると、新しい WebView で開き直すので、もう一度実行する。 */
+    private fun goBackToTheDiscardedPage(s: Session) {
+        s.open("/chain"); s.expectOnce("1つ目")
+        s.tap(); s.awaitPage("/link"); s.expectOnce("2つ目")
+        s.tap(); s.awaitPage("/next"); s.expectOnce("3つ目")
+        for (path in listOf("/link", "/chain")) {
+            s.fixture.onActivity { s.fixture.tab(s.id).mWebView.goBack() }
+            s.awaitPage(path); Thread.sleep(700); s.expectOnce("戻ったページ $path")
         }
     }
 
@@ -131,7 +145,9 @@ class UserScriptOpeningTest {
             // 終わりのスクリプトは、時点を指定しないとき（既定）で確かめる。
             val runAt = if (timing == "end") "" else "// @run-at document-$timing\n"
             UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n$runAt// ==/UserScript==\nwindow.__runs=(window.__runs||'')+'[$timing]';")
-        }
+        } + UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n// @run-at document-start\n// @unwrap\n// ==/UserScript==\n" +
+            // 囲まずに実行するスクリプトの宣言は、ページ全体で使える。
+            "let citrusUnwrapped='ok';")
         fun save() = AppPrefs.commit(app, AppPrefs.userjs_enable, AppPrefs.fast_back, AppPrefs.fast_back_cache_size, AppPrefs.rendering)
         try {
             scripts.forEach { database.add(it) }
@@ -167,8 +183,14 @@ class UserScriptOpeningTest {
 
         fun value(expression: String) = fixture.eval(id, "String($expression)").trim('"')
 
-        fun open(path: String) {
-            fixture.onActivity { it.loadUrl(fixture.tab(id), server.url(path), false) }
+        fun open(path: String) = replacePage(path) { fixture.onActivity { it.loadUrl(fixture.tab(id), server.url(path), false) } }
+
+        /** 同じアドレスを続けて開くと前のページと見分けられないので、前のページに印を付け、入れ替わるまで待つ。 */
+        fun replacePage(path: String, action: () -> Unit) {
+            fixture.eval(id, "window.__old=1")
+            action()
+            // ページが入れ替わる間に聞いた値は返らないことがあるので、聞き直す。
+            fixture.await("$path への入れ替わり", timeout = 15_000) { runCatching { value("window.__old") }.getOrNull() == "undefined" }
             awaitPage(path)
         }
 
@@ -183,12 +205,15 @@ class UserScriptOpeningTest {
             Thread.sleep(150)
             val runs = value("window.__runs")
             if (timings.any { runs.split("[$it]").size != 2 }) wrong += "$name: $runs"
+            else if (!runs.startsWith("[start]")) wrong += "$name: 順序 $runs"
+            if (value("typeof citrusUnwrapped") != "string") wrong += "$name: @unwrap の宣言が使えない"
             // 反転表示で画像の色を元に戻す指定も、同じ通知で当てている。
             if (value("!!document.getElementById('citrusbrowser_invert_mode')") != "true") wrong += "$name: 反転表示の指定なし"
         }
 
         /** 利用者と同じく、画面の下の半分に置いたリンクやボタンを指で押す。 */
         fun tap() {
+            fixture.await("画面が操作を受け取れる") { fixture.onActivity { it.hasWindowFocus() } }
             Thread.sleep(150)
             val (x, y) = fixture.ui {
                 val view = fixture.tab(id).mWebView.webView
@@ -210,6 +235,7 @@ class UserScriptOpeningTest {
         private val area = "style='position:fixed;left:0;top:50%;width:100%;height:50%;background:#cde'"
         private val pages = mapOf(
             "/link" to page("<a href=/next $area>次へ</a>"),
+            "/chain" to page("<a href=/link $area>次へ</a>"),
             "/next" to page("<p>次のページ"),
             "/redirected" to page("<a href=/redirect $area>次へ</a>"),
             "/get" to page("<form action=/next><button $area>送る</button></form>"),
