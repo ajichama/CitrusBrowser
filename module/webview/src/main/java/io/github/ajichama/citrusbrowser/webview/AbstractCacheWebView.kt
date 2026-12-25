@@ -651,6 +651,10 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         currentPage.webView.onPageDocumentStart()
     }
 
+    override fun markStartScriptsRun(url: String) = currentPage.webView.markStartScriptsRun(url)
+
+    override fun checkStartScriptsNeeded(url: String, callback: (Boolean) -> Unit) =
+        currentPage.webView.checkStartScriptsNeeded(url, callback)
 
     companion object {
         private val mutableEmptyMap = ArrayMap<String, String>()

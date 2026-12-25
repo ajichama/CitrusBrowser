@@ -19,6 +19,7 @@ package io.github.ajichama.citrusbrowser.webview
 import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.json.JSONObject
 import kotlin.random.Random
 
 internal class WebViewCallback(
@@ -56,6 +57,22 @@ internal class WebViewCallback(
 
     companion object {
         const val INTERFACE_KEY = "_momo_browser_interface"
+
+        // 始まりのユーザースクリプトを実行した印は、ページ（文書）ごとに作られる窓口に付ける。
+        fun createStartScriptsMark(url: String): String =
+            "(function() {${createPageCheck(url)} if (port && isPage) port.startScriptsRun = true}())"
+
+        fun createStartScriptsCheck(url: String): String =
+            "(function() {${createPageCheck(url)} return isPage && !(port && port.startScriptsRun)}())"
+
+        /**
+         * 続けて次のページが開くと、差し込みは次のページに届く（新しいタブの空のページあてのものなど）ので、[url] のページかを
+         * 確かめる。ページは読み込みの間に自分のアドレスを書き換えられるので、ページを開いたときのアドレスでも比べる。
+         */
+        private fun createPageCheck(url: String): String =
+            "var port = window.$INTERFACE_KEY, page = ${JSONObject.quote(url.substringBefore('#'))};" +
+                "var entry = performance.getEntriesByType('navigation')[0];" +
+                "var isPage = [location.href, entry ? entry.name : ''].some(function(address) {return address.split('#')[0] === page});"
     }
 
     interface OnWebViewListener {

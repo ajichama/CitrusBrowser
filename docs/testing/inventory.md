@@ -73,7 +73,7 @@
 | アプリケーション設定 | 共有にこのアプリを表示する | 設定 | `enable_share` | — |
 | ブラウザ設定 | ローカルネットワークへのアクセス | 入口 | `local_network_permission` | — |
 | ブラウザ設定 | UserScript設定 | 入口 | `ps_user_script` | — |
-| ブラウザ設定 › UserScript設定 | UserScriptを有効にする | 設定 | `userjs_enable` | `BackForwardStateTest`、`PortableImportTest` |
+| ブラウザ設定 › UserScript設定 | UserScriptを有効にする | 設定 | `userjs_enable` | `BackForwardStateTest`、`PortableImportTest`、`UserScriptOpeningTest` |
 | ブラウザ設定 | 広告ブロック設定 | 入口 | `ad_block_settings` | — |
 | ブラウザ設定 | リソース割り込み設定 | 入口 | `resblock_settings` | — |
 | ブラウザ設定 › リソース割り込み設定 | リソース割り込みを有効にする | 設定 | `resblock_enable` | — |
@@ -141,10 +141,10 @@
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
-| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest` |
-| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest` |
+| ページ設定 | ファストバック | 設定 | `fast_back` | `BackForwardStateTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `BackForwardStateTest`、`UserScriptOpeningTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | — |
-| ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest` |
+| ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest`、`UserScriptOpeningTest` |
 | ページ設定 | ナイトモード設定 | 設定 | `night_mode` | — |
 | ページ設定 | 最小フォントサイズ | 設定 | `minimum_font` | — |
 | ページ設定 | テキストサイズ | 設定 | `text_size` | `PerTabSettingsAfterPreferencesTest` |
