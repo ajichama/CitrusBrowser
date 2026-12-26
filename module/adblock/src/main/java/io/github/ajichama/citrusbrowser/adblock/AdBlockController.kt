@@ -269,6 +269,15 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         return if (calls.isEmpty()) ScriptletInjection.EMPTY else Scriptlets.toJson(calls)
     }
 
+    /**
+     * 文書の始まりで隠す要素のセレクターを JSON 配列で返す（JavaScript ブリッジのスレッドから呼ぶ）。
+     * 読み込み中は長く待たずに何も返さない。そのときは [loadScript] が後から補う。
+     */
+    fun hiddenSelectorsJson(pageUrl: String): String {
+        if (!loadGate.awaitAtMost(SCRIPTLET_WAIT_MS)) return ScriptletInjection.EMPTY
+        return elementBlocker?.selectorsJson(Uri.parse(pageUrl), AppPrefs.isAbpIgnoreGenericElement.get()) ?: ScriptletInjection.EMPTY
+    }
+
     /** 主フレームの GET の移動先を書き換える（removeparam・urlskip）。UI スレッドから呼ぶため、読み込み中は待たない。 */
     fun rewriteNavigation(url: Uri): String? {
         if (!loadGate.awaitAtMost(0)) return null

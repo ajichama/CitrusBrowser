@@ -21,7 +21,7 @@ import android.webkit.JavascriptInterface
 import java.security.SecureRandom
 
 /**
- * scriptlet を各フレームの文書開始時に実行するための固定スクリプトと、適用する scriptlet を返す同期ブリッジ。
+ * 要素の非表示と scriptlet を文書開始時に実行するための固定スクリプトと、適用するものを返す同期ブリッジ。
  *
  * 固定スクリプト（assets/adblock/scriptlets.js）は全フレームで同じ内容を使い、そのフレームの URL を
  * ブリッジへ渡して、適用する scriptlet を Kotlin 側のドメイン照合（要素フィルタと共通）で決める。
@@ -37,17 +37,43 @@ object ScriptletInjection {
 
     @Volatile private var cachedScript: String? = null
 
-    fun script(context: Context): String = cachedScript ?: context.assets.open(ASSET).bufferedReader().use { it.readText() }
+    /**
+     * 要素の非表示を、ページが描かれる前に当てる。読み込みの途中の通知を待つと、応答の遅いページでは、それまで広告が見える。
+     * 当てるのは主フレームだけ。フィルタの読み込みに間に合わなかったときは、読み込みの途中と終わりに当てるスクリプトが補う。
+     */
+    private val cosmeticScript = """
+        (function () {
+          if (window !== window.top || !document.documentElement) return;
+          let b;
+          try {
+            const bridge = window['__CITRUS_SCRIPTLET_BRIDGE__'], href = String(location.href);
+            if (!/^https?:/i.test(href) || !bridge || typeof bridge.hidden !== 'function') return;
+            b = JSON.parse(bridge.hidden('__CITRUS_SCRIPTLET_KEY__', href));
+          } catch (e) { return; }
+          if (!Array.isArray(b) || !b.length) return;
+          $COSMETIC_STYLE_SCRIPT
+        })();
+    """.trimIndent() + "\n"
+
+    fun script(context: Context): String = cachedScript ?: (cosmeticScript + context.assets.open(ASSET).bufferedReader().use { it.readText() })
         .replace("__CITRUS_SCRIPTLET_BRIDGE__", interfaceName)
         .replace("__CITRUS_SCRIPTLET_KEY__", secret)
         .also { cachedScript = it }
 
-    /** [resolver] はフレームの URL から JSON 配列を返す。広告ブロックが無効・対象外なら "[]" を返す。 */
-    fun createBridge(resolver: (String) -> String): Any = Bridge(secret, resolver)
+    /**
+     * [resolver] はフレームの URL から、適用する scriptlet の JSON 配列を返す。[hidden] は、隠す要素のセレクターの JSON 配列を返す。
+     * どちらも、広告ブロックが無効・対象外なら "[]" を返す。
+     */
+    fun createBridge(hidden: (String) -> String = { EMPTY }, resolver: (String) -> String): Any = Bridge(secret, hidden, resolver)
 
-    private class Bridge(private val secret: String, private val resolver: (String) -> String) {
+    private class Bridge(private val secret: String, private val hidden: (String) -> String, private val resolver: (String) -> String) {
         @JavascriptInterface
-        fun get(key: String?, href: String?): String {
+        fun get(key: String?, href: String?): String = answer(key, href, resolver)
+
+        @JavascriptInterface
+        fun hidden(key: String?, href: String?): String = answer(key, href, hidden)
+
+        private fun answer(key: String?, href: String?, resolver: (String) -> String): String {
             if (key != secret || href.isNullOrEmpty() || href.length > MAX_URL_LENGTH) return EMPTY
             return try {
                 resolver(href)

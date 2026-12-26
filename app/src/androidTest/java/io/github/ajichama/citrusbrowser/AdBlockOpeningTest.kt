@@ -33,6 +33,10 @@ class AdBlockOpeningTest {
     @Test(timeout = 120_000) fun restoredTabsWithFastBack() = check(true, ::restoreTabs)
     @Test(timeout = 120_000) fun serviceWorkerPages() = check(false, ::openServiceWorkerPages)
 
+    /** 読み込みに時間のかかるページでも、読み込みの途中から広告の要素を見せない。 */
+    @Test(timeout = 120_000) fun slowPages() = check(false, ::openSlowPages)
+    @Test(timeout = 120_000) fun slowPagesWhileBusy() = check(false) { it.server.busy = true; openSlowPages(it) }
+
     /** 除外したページは、新しいタブで開いても止めない。前のページの扱いも残らない。 */
     @Test(timeout = 120_000)
     fun excludedPages() = check(false) { s ->
@@ -84,6 +88,23 @@ class AdBlockOpeningTest {
             s.open(s.id, path); s.expectBlocked(s.id, "復元の前 $path")
             repeat(2) { count -> s.fixture.recreate(); s.expectBlocked(s.id, "復元 $path$count") }
         }
+    }
+
+    private fun openSlowPages(s: Session) {
+        s.open(s.id, "/slow/ad"); s.expectNeverShown(s.id, "同じタブ")
+        s.reload(s.id); s.expectNeverShown(s.id, "再読み込み")
+        s.fixture.recreate(); s.expectNeverShown(s.id, "復元")
+        val direct = s.fixture.newTab()
+        s.select(direct)
+        s.fixture.onActivity { it.loadUrl(s.fixture.tab(direct), s.url("/slow/ad"), false) }
+        s.expectNeverShown(direct, "新しいタブで直接")
+        s.select(s.id)
+        s.fixture.onActivity { it.removeTab(it.indexOf(direct)) }
+        s.open(s.id, "/slow/blank")
+        val before = s.fixture.ui { s.fixture.ids() }
+        s.tap(s.id)
+        s.fixture.await("新しいタブのリンクのタブ") { s.fixture.ui { s.fixture.ids().size } > before.size }
+        s.expectNeverShown(s.fixture.adoptNewTabs(before).single(), "新しいタブのリンク")
     }
 
     private fun openServiceWorkerPages(s: Session) {
@@ -159,6 +180,17 @@ class AdBlockOpeningTest {
             wrong += "$name: $first（再読み込みの後: ${state(tab).ifEmpty { "効く" }}）"
         }
 
+        fun reload(tab: Long) = replace(tab) { fixture.ui { fixture.tab(tab).mWebView.reload() } }
+
+        /** 読み込みを始めてから終わるまでに、広告の要素が画面に描かれていた時間を見る。 */
+        fun expectNeverShown(tab: Long, name: String) {
+            fixture.await("$name のページ", timeout = 15_000) { runCatching { value(tab, "window.__shown>=0") }.getOrNull() == "true" }
+            awaitLoaded(tab)
+            val shown = value(tab, "Math.round(window.__shown)").toInt()
+            android.util.Log.i("AdBlockOpening", "$name: 広告の要素が見えていた時間 ${shown}ms")
+            if (shown > SHOWN_LIMIT_MS) wrong += "$name: 広告の要素が ${shown}ms 見えていた"
+        }
+
         fun expectShown(tab: Long, name: String) {
             fixture.await("$name のページ", timeout = 15_000) { runCatching { value(tab, "!!document.querySelector('.citrus-hide')") }.getOrNull() == "true" }
             val shown = state(tab)
@@ -196,6 +228,16 @@ class AdBlockOpeningTest {
         }
     }
 
+    private companion object {
+        /** 最初の描画と同時に隠れなくても、目に留まらない長さ。 */
+        const val SHOWN_LIMIT_MS = 100
+
+        /** 広告の要素が見える状態で描かれた時間を、描画のたびに足す。 */
+        const val SHOWN_PROBE = "<script>window.__shown=0;(function(last){requestAnimationFrame(function frame(now){" +
+            "var ad=document.querySelector('.citrus-hide');if(ad&&ad.offsetHeight>0)window.__shown+=now-last;" +
+            "last=now;requestAnimationFrame(frame)})})(performance.now())</script>"
+    }
+
     private class Server : AutoCloseable {
         private val server = ServerSocket(0, 32, InetAddress.getByName("127.0.0.1"))
         /** 広告のあるページを返すときに、画面の処理を少しの間ふさぐ。起動の直後など、画面の処理が遅れるときにあたる。 */
@@ -222,7 +264,11 @@ class AdBlockOpeningTest {
             // 実際の回線のように、応答が少し遅れて届く。
             if (isAd) Thread.sleep(300)
             if (isAd && busy) android.os.Handler(android.os.Looper.getMainLooper()).post { Thread.sleep(400) }
+            val isSlow = path.startsWith("/slow/")
+            if (path == "/late.png") Thread.sleep(1_500)
             val first = when {
+                isAd && isSlow -> page(SHOWN_PROBE + "<div class=citrus-hide style='height:200px;background:#fc8'>広告</div>" + "<p>本文</p>".repeat(200))
+                path == "/slow/blank" -> page("<a href=/slow/ad target=_blank $area>開く</a>")
                 isAd -> page("<script src='/citrus-ad.js?early'></script><div class=citrus-hide>広告</div>" + "<p>本文</p>".repeat(200))
                 path == "/go" -> page("<a href=/redirect $area>開く</a>")
                 path == "/excluded/blank" -> page("<a href=/excluded/ad target=_blank $area>開く</a>")
@@ -237,14 +283,14 @@ class AdBlockOpeningTest {
                 else -> ""
             }.toByteArray()
             // 広告のあるページは、途中まで送って待つ。読み込みの途中で表示が始まる、ふつうの大きさのページにあたる。
-            val second = if (isAd) "<script src='/citrus-ad.js?late'></script><p>終わり".toByteArray() else ByteArray(0)
+            val second = if (isAd && isSlow) "<img src=/late.png><p>終わり".toByteArray() else if (isAd) "<script src='/citrus-ad.js?late'></script><p>終わり".toByteArray() else ByteArray(0)
             val type = if (path.endsWith(".js")) "text/javascript" else "text/html; charset=utf-8"
             val cache = if (path.startsWith("/cached/")) "max-age=600" else "no-store"
             val output = socket.getOutputStream()
             output.write("HTTP/1.1 200 OK\r\nCache-Control: $cache\r\nContent-Type: $type\r\nContent-Length: ${first.size + second.size}\r\nConnection: close\r\n\r\n".toByteArray())
             output.write(first)
             output.flush()
-            if (isAd) Thread.sleep(600)
+            if (isAd) Thread.sleep(if (isSlow) 2_000 else 600)
             output.write(second)
             output.flush()
         }

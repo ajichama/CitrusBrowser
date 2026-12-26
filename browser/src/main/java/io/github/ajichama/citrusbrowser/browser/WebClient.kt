@@ -389,19 +389,19 @@ class WebClient(
 
     /**
      * scriptlet を全フレームの文書開始時に実行する。適用する scriptlet は、フレームの URL から
-     * 要素フィルタと同じドメイン照合で決める。広告ブロックが無効な間と、許可したページでは何も適用しない。
+     * 要素フィルタと同じドメイン照合で決める。要素の非表示も、主フレームの文書開始時に当てる。広告ブロックが無効な間と、許可したページでは何も適用しない。
      */
     // ブリッジ（ScriptletInjection.Bridge）の get には @JavascriptInterface を付けている。型を外へ見せないので Lint から見えない。
     @SuppressLint("JavascriptInterface")
     private fun installScriptletInjection(web: CustomWebView) {
         if (!isDocumentStartSupported) return
         web.setPageInitializer { view ->
-            val bridge = ScriptletInjection.createBridge { frameUrl ->
-                val adBlock = adBlockController
-                val scriptlets = adBlock?.scriptletsJson(frameUrl) ?: ScriptletInjection.EMPTY
-                // 除外ページかどうかは、適用するものがあるときだけ調べる（フィルタの読み込みを長く待たないため）。
-                if (scriptlets == ScriptletInjection.EMPTY || isBlockingEnabled(web)) scriptlets else ScriptletInjection.EMPTY
-            }
+            // 除外ページかどうかは、適用するものがあるときだけ調べる（フィルタの読み込みを長く待たないため）。
+            fun allowed(json: String?) = json?.takeIf { it != ScriptletInjection.EMPTY && isBlockingEnabled(web) } ?: ScriptletInjection.EMPTY
+            val bridge = ScriptletInjection.createBridge(
+                hidden = { pageUrl -> allowed(adBlockController?.hiddenSelectorsJson(pageUrl)) },
+                resolver = { frameUrl -> allowed(adBlockController?.scriptletsJson(frameUrl)) },
+            )
             view.addJavascriptInterface(bridge, ScriptletInjection.interfaceName)
             // 全フレームで固定スクリプトが先に動き、ブリッジを受け取ってからページから外す。
             WebViewCompat.addDocumentStartJavaScript(view, scriptletScript, setOf("*"))
@@ -798,9 +798,9 @@ class WebClient(
 
             if (request.isForMainFrame) mainFrameRequests[web] = request.url.toString()
 
-            val tabIndexData = controller.tabManager.getIndexData(web.identityId) ?: return null
             if (request.isForMainFrame) openBlockingPage(web, request.url.toString())
-            val uri = request.getAdBlockPageUri(Uri.parse(blockingPages.url(web) ?: tabIndexData.url ?: ""))
+            // 判定にタブの一覧を使わない。一覧は画面の側で同時に書き換わるので、見つからない間の通信を通してしまう。
+            val uri = request.getAdBlockPageUri(Uri.parse(blockingPages.url(web) ?: ""))
 
             adBlockController?.run {
                 val host = uri.host
