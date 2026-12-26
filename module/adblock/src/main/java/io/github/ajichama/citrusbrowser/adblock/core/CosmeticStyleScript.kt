@@ -27,12 +27,20 @@ internal val COSMETIC_STYLE_SCRIPT = """
     (document.head || document.documentElement).appendChild(style);
     const selectors=[];
     const syntax=document.createDocumentFragment();
-    b.forEach(a=>{try{
-        // CSS ルールの注入を防ぎ、不正なセレクター一件を他から分離する。
-        syntax.querySelector(a);
-        if(style.sheet) style.sheet.insertRule(a+'{display:none!important;}',style.sheet.cssRules.length);
-        selectors.push(a);
-    }catch(e){}});
+    // 1件ずつでは、多いときに表示が遅れるので、まとめて足す。CSS ルールの注入を防ぐため、先にセレクターとして確かめる。
+    // 不正なものがあれば半分ずつに分けて、その一件を他から分離する。
+    function add(from,to){
+        const list=b.slice(from,to), text=list.join(',');
+        try{
+            syntax.querySelector(text);
+            if(style.sheet) style.sheet.insertRule(text+'{display:none!important;}',style.sheet.cssRules.length);
+            for(const a of list) selectors.push(a);
+        }catch(e){
+            const middle=(from+to)>>1;
+            if(middle>from){add(from,middle);add(middle,to);}
+        }
+    }
+    for(let i=0;i<b.length;i+=256) add(i,Math.min(i+256,b.length));
     if(!selectors.length){style.remove();return;}
     const forced=new Map(), pending=new Set();
     let timer=0, disposed=false;
