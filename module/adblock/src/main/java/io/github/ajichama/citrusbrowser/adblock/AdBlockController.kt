@@ -44,7 +44,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class AdBlockController(private val context: Context, private val abpDao: AbpDao) {
     companion object {
-        private const val SCRIPTLET_WAIT_MS = 200L
+        /** 文書の始まりのブリッジが、フィルタの読み込みを待つ上限。待つ間はレンダラーが止まる。 */
+        const val SCRIPTLET_WAIT_MS = 200L
 
         // 読み込んだフィルタは、プロセスで1つにして共有する（#96）。この部品は、画面を作り直すたびと
         // 設定の画面から戻るたびに作り直されるが、読み込みの入力が前と同じなら読み直さない。
@@ -64,6 +65,13 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         /** フィルタを読み込んだ回数（読み直しが余分に起きていないかをテストで確かめるため）。 */
         @VisibleForTesting
         val filterLoadCount: Int get() = loads.get()
+
+        /** 閉じるまで、フィルタの読み込み中と同じ状態にする（時間のかかる読み込みを、テストで確実に作るため）。 */
+        @VisibleForTesting
+        fun holdLoading(): AutoCloseable {
+            val ticket = loadGate.begin()
+            return AutoCloseable { loadGate.finish(ticket) }
+        }
 
         /**
          * ブラウザの画面を組み立てる前に、フィルタを読み始める（#55）。
@@ -211,6 +219,10 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         loadGate.await()
         return adBlocker?.isWhitePage(pageUrl) ?: false
     }
+
+    /** [isWhitePage] を、読み込み中は最大 [waitMs] だけ待って返す。間に合わなければ null。画面とレンダラーを長く止めないため。 */
+    fun isWhitePageWithin(pageUrl: Uri, waitMs: Long): Boolean? =
+        if (loadGate.awaitAtMost(waitMs)) adBlocker?.isWhitePage(pageUrl) ?: false else null
 
     fun isBlock(contentRequest: ContentRequest): ContentFilter? {
         loadGate.await()

@@ -21,7 +21,7 @@ import java.util.WeakHashMap
  */
 internal class BlockingPages<K : Any> {
     private class Page(val url: String) {
-        var isEnabled: Boolean? = null
+        @Volatile var isEnabled: Boolean? = null
     }
 
     private val pages = Collections.synchronizedMap(WeakHashMap<K, Page>())
@@ -40,10 +40,19 @@ internal class BlockingPages<K : Any> {
 
     fun url(key: K): String? = pages[key]?.url
 
-    /** 今のページで広告ブロックが働くか。ページが分からなければ false。[judge] には、ページのアドレスを渡す。 */
-    fun isEnabled(key: K, judge: (String) -> Boolean): Boolean {
+    /**
+     * 今のページで広告ブロックが働くか。ページが分からなければ false。[judge] には、ページのアドレスを渡す。
+     * [judge] がまだ決められず null を返したら、覚えずに null を返す。待つことがあるので、排他の外で呼ぶ。
+     */
+    fun isEnabled(key: K, judge: (String) -> Boolean?): Boolean? {
         val page = pages[key] ?: return false
-        return synchronized(page) { page.isEnabled ?: judge(page.url).also { page.isEnabled = it } }
+        return page.isEnabled ?: judge(page.url)?.also { page.isEnabled = it }
+    }
+
+    /** 除外ページやフィルタが変わった。開いているページは、次に必要になったときに決め直す。 */
+    fun invalidate() = synchronized(pages) {
+        // 入れ物ごと替えて、前の設定で決めている途中の結果を残さない。
+        pages.entries.forEach { it.setValue(Page(it.value.url)) }
     }
 
     private fun isWebPage(url: String) = url.startsWith("http://", true) || url.startsWith("https://", true)

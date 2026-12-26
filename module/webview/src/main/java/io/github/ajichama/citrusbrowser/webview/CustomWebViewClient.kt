@@ -125,12 +125,16 @@ open class CustomWebViewClient : WebViewClient() {
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         return if (view is CustomWebView)
-            shouldInterceptRequest(view as CustomWebView, request)
+            shouldInterceptRequest(view as CustomWebView, view, request)
         else
             null
     }
 
-    open fun shouldInterceptRequest(web: CustomWebView, request: WebResourceRequest): WebResourceResponse? = null
+    /** [page] は、要求を出したページの WebView。前のページを残すタブでは、裏のページのこともある。 */
+    open fun shouldInterceptRequest(web: CustomWebView, page: WebView, request: WebResourceRequest): WebResourceResponse? = null
+
+    /** [page] の主フレームが、リンクや転送で [url] への移動を始めた。アプリが処理した移動では呼ばない。 */
+    open fun onMainFrameNavigation(web: CustomWebView, page: WebView, url: String) {}
 
     open fun shouldOverrideKeyEvent(web: CustomWebView, event: KeyEvent): Boolean = false
 
@@ -162,7 +166,9 @@ open class CustomWebViewClient : WebViewClient() {
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         return if (view is CustomWebView)
             shouldOverrideUrlLoading(view as CustomWebView, request.url.toString(), request.url, request.method, request.isForMainFrame,
-                request.hasGesture(), request.isRedirect)
+                request.hasGesture(), request.isRedirect).also { handled ->
+                if (!handled && request.isForMainFrame) onMainFrameNavigation(view as CustomWebView, view, request.url.toString())
+            }
         else
             false
     }
