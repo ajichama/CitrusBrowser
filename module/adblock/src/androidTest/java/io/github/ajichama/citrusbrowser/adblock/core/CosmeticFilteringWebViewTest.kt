@@ -109,6 +109,15 @@ class CosmeticFilteringWebViewTest {
         assertEquals("true", evaluate("getComputedStyle(document.body).display!=='none' && getComputedStyle(document.querySelector('#article')).display!=='none'"))
     }
 
+    /** まとめて足しても、不正なものはその一件だけを除く。 */
+    @Test fun invalidSelectorsAmongManyDoNotDisableTheOthers() {
+        load((0 until 700).joinToString("") { "<div class='ad$it'>広告</div>" } + "<article id='article'>記事本文</article>")
+        val invalid = mapOf(0 to "[invalid", 100 to "body{display:none}/*", 255 to "div:unknown-pseudo", 256 to "article /*", 511 to ">", 699 to "p[title='x")
+        inject(rules(*(0 until 700).flatMap { listOfNotNull(invalid[it], ".ad$it").map { selector -> "blog.esuteru.com##$selector" } }.toTypedArray()))
+        awaitTrue("Array.from(document.querySelectorAll('div')).every(n=>getComputedStyle(n).display==='none')")
+        assertEquals("true", evaluate("getComputedStyle(document.body).display!=='none' && getComputedStyle(document.querySelector('#article')).display!=='none'"))
+    }
+
     @Test fun cspBlockingStyleTagsDoesNotMakeMatchingInitialAndLateAdsVisible() {
         load("""<div class="advert">広告</div><article id="article">本文</article>""",
             head = """<meta http-equiv="Content-Security-Policy" content="style-src 'none'">""")

@@ -42,6 +42,16 @@ class BundledSiteRulesTest {
         }
     }
 
+    /** ブログサービスの共通の部品が入れる広告は、どのブログでも止める。同じ場所のほかのファイルは止めない。 */
+    @Test fun adsInsertedByTheBlogServiceAreBlockedOnEveryBlog() {
+        val page = "https://blog.example/archives/1.html"
+        for (name in listOf("slot-fallback.js?v=20260420", "pickup-card.js?v=20261127")) {
+            assertNotNull(name, blocker[request("https://staff.livedoor.blog/$name", page, ContentRequest.TYPE_SCRIPT)])
+        }
+        assertNull(blocker[request("https://staff.livedoor.blog/other.js", page, ContentRequest.TYPE_SCRIPT)])
+        assertNull(blocker[request("https://staff.livedoor.blog/archives/1.html", "https://staff.livedoor.blog/archives/1.html", ContentRequest.TYPE_DOCUMENT)])
+    }
+
     @Test fun articleImagesCoreScriptsAndCommentsAreNotBlockedByTheSiteFix() {
         val page = "http://blog.esuteru.com/archives/10586518.html"
         for ((url, type) in listOf(page to ContentRequest.TYPE_DOCUMENT,
@@ -54,7 +64,7 @@ class BundledSiteRulesTest {
     }
 
     @Test fun observedCosmeticRulesAreSiteScopedAndTheAssetHasANewRevision() {
-        assertEquals("2", decoded.filterInfo.version)
+        assertEquals("3", decoded.filterInfo.version)
         assertEquals(6, decoded.elementList.size)
         val elements = ElementContainer().also { container -> decoded.elementList.forEach(container::plusAssign) }
         val cosmetic = CosmeticFiltering(FilterContainer(), elements)

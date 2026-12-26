@@ -1,8 +1,11 @@
 [Adblock Plus 2.0]
 ! Title: Citrus filter
-! Version: 2
+! Version: 3
 ! 公開の mobile/PC HTML で広告用途を確認した枠と loader に限定する。
 ! 通常記事・画像・コメントや、同じ配信元を利用する他サイトは対象にしない。
+! ブログサービスが広告の枠へ直接入れる商品の広告（空いた枠の代わりに入れるものと、枠ごとに選んで入れるもの）。
+||staff.livedoor.blog/slot-fallback.js$script
+||staff.livedoor.blog/pickup-card.js$script
 ||anymind360.com/js/20213/ats.js$script,domain=blog.esuteru.com
 ||html-load.com/loader.min.js$script,domain=blog.esuteru.com
 blog.esuteru.com###ad

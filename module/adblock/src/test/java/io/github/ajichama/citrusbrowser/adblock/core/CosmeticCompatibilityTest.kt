@@ -99,6 +99,17 @@ class CosmeticCompatibilityTest {
         assertFalse(script.contains(".negative"))
     }
 
+    /** 文書の始まりで当てるセレクターは、引用符とバックスラッシュを含んでいても、書いたとおりの値になる。 */
+    @Test
+    fun selectorsForTheDocumentStartKeepQuotesAndBackslashes() {
+        val url = uri("https://example.com/")
+        fun json(vararg lines: String) = cosmetic(decode(*lines).elementList).selectorsJson(url)
+        assertEquals("[]", json("other.test##.ad"))
+        assertEquals("[\".ad\"]", json("##.ad"))
+        assertEquals("[\"a[title=\\\"it's\\\"]\"]", json("example.com##a[title=\"it's\"]"))
+        assertEquals("[\".a\\\\:b\"]", json("example.com##.a\\:b"))
+    }
+
     @Test
     fun ignoreGenericSettingChangesTheCachedScriptForTheSameUri() {
         val url = uri("https://example.com/")

@@ -174,8 +174,8 @@ class AbpFilterDecoderTest {
         assertTrue(script.contains("div[title=\\'ad\\']"))
         assertTrue(script.contains("div[title=\\'legacy\\']"))
         assertFalse(script.contains("div[title=\\\\'ad"))
-        assertTrue(script.contains("syntax.querySelector(a)"))
-        assertTrue(script.contains("catch(e){}"))
+        // 不正なセレクターの分離は CosmeticFilteringWebViewTest で確かめる。
+        assertTrue(script.indexOf("syntax.querySelector(text)") in 0 until script.indexOf("insertRule(text+"))
     }
 
     @Test

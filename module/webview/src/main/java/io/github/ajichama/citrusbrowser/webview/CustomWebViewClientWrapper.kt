@@ -25,6 +25,7 @@ import android.webkit.HttpAuthHandler
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebView
 
 open class CustomWebViewClientWrapper(private val customWebView: CustomWebView) : CustomWebViewClient() {
 
@@ -74,8 +75,12 @@ open class CustomWebViewClientWrapper(private val customWebView: CustomWebView) 
         webViewClient?.onReceivedSslError(customWebView, handler, error)
     }
 
-    override fun shouldInterceptRequest(web: CustomWebView, request: WebResourceRequest): WebResourceResponse? =
-            webViewClient?.shouldInterceptRequest(customWebView, request)
+    override fun shouldInterceptRequest(web: CustomWebView, page: WebView, request: WebResourceRequest): WebResourceResponse? =
+            webViewClient?.shouldInterceptRequest(customWebView, page, request)
+
+    override fun onMainFrameNavigation(web: CustomWebView, page: WebView, url: String) {
+        webViewClient?.onMainFrameNavigation(customWebView, page, url)
+    }
 
     override fun shouldOverrideUrlLoading(web: CustomWebView, url: String, uri: Uri): Boolean =
             webViewClient?.shouldOverrideUrlLoading(customWebView, url, uri) ?: false

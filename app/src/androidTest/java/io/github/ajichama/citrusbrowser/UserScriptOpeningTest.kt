@@ -207,6 +207,12 @@ class UserScriptOpeningTest {
             if (timings.any { runs.split("[$it]").size != 2 }) wrong += "$name: $runs"
             else if (!runs.startsWith("[start]")) wrong += "$name: 順序 $runs"
             if (value("typeof citrusUnwrapped") != "string") wrong += "$name: @unwrap の宣言が使えない"
+            // 重ねて実行しないために途中で止めたことを、ページのエラーとして知らせない。
+            value("window.__errors").let { if (it.isNotEmpty()) wrong += "$name: ページにエラーの通知 $it" }
+            // ページ自身のエラーは、今までどおり届く。
+            val reported = value("(function(){var before=window.__errors;dispatchEvent(new ErrorEvent('error',{message:'probe'}));" +
+                "var reported=window.__errors!=before;window.__errors=before;return reported})()")
+            if (reported != "true") wrong += "$name: ページのエラーの通知が届かない"
             // 反転表示で画像の色を元に戻す指定も、同じ通知で当てている。
             if (value("!!document.getElementById('citrusbrowser_invert_mode')") != "true") wrong += "$name: 反転表示の指定なし"
         }
@@ -259,7 +265,8 @@ class UserScriptOpeningTest {
             }
         }
 
-        private fun page(body: String) = "<!doctype html><meta name=viewport content='width=device-width'><title>試験</title>$body"
+        private fun page(body: String) = "<!doctype html><meta name=viewport content='width=device-width'><title>試験</title>" +
+            "<script>window.__errors='';addEventListener('error',function(e){window.__errors+=e.message+' '})</script>$body"
 
         private fun answer(socket: java.net.Socket) {
             val reader = socket.getInputStream().bufferedReader()
