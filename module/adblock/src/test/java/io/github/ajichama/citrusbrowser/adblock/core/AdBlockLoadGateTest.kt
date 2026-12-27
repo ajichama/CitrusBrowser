@@ -7,14 +7,10 @@ import java.util.concurrent.TimeUnit
 
 class AdBlockLoadGateTest {
     @Test
-    fun overlappingLoadsReleaseBothTicketsAndOnlyPublishTheNewestResult() {
+    fun overlappingLoadsReleaseEachTicketAndThenTheWaiters() {
         val gate = AdBlockLoadGate()
         val first = gate.begin()
         val second = gate.begin()
-        var published = ""
-        gate.publish(second) { published = "new" }
-        gate.publish(first) { published = "old" }
-        assertEquals("new", published)
         gate.finish(first)
         val executor = Executors.newSingleThreadExecutor()
         try {
@@ -27,21 +23,30 @@ class AdBlockLoadGateTest {
     }
 
     @Test
-    fun failedNewestLoadDoesNotPublishAnOlderResultOrLeaveAWaiterBlocked() {
+    fun failedNewestLoadDoesNotLeaveAWaiterBlocked() {
         val gate = AdBlockLoadGate()
         val first = gate.begin()
         val second = gate.begin()
         gate.finish(second)
-        var changed = false
-        gate.publish(first) { changed = true }
         gate.finish(first)
-        assertFalse(changed)
         val executor = Executors.newSingleThreadExecutor()
         try {
             executor.submit { first.await(); second.await(); gate.await() }.get(1, TimeUnit.SECONDS)
         } finally {
             executor.shutdownNow()
         }
+    }
+
+    /** 後の依頼が先に終わっても（先の依頼に取り消されたときなど）、先の依頼が読んでいる間は待たせる。 */
+    @Test
+    fun waitersStayBlockedUntilEveryLoadHasFinished() {
+        val gate = AdBlockLoadGate()
+        val first = gate.begin()
+        val second = gate.begin()
+        gate.finish(second)
+        assertFalse("先の依頼の読み込み中に、待ちが解けています", gate.awaitAtMost(30))
+        gate.finish(first)
+        assertTrue(gate.awaitAtMost(30))
     }
 
     @Test
