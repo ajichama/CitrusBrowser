@@ -43,6 +43,8 @@ import java.net.SocketTimeoutException
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -182,6 +184,8 @@ internal class LoopbackFilterServer(private val extraRules: String = "", adImage
     }
     val exchanges = CopyOnWriteArrayList<Exchange>()
     @Volatile var unavailable = false
+    /** 入れておくと、購読の応答を、解かれるまで（長くても20秒）返さない。 */
+    @Volatile var hold: CountDownLatch? = null
     private val stopped = AtomicBoolean(false)
     private val active = AtomicReference<Socket?>()
     private val failure = AtomicReference<Throwable?>()
@@ -209,6 +213,7 @@ internal class LoopbackFilterServer(private val extraRules: String = "", adImage
                             headers[header.substringBefore(':').lowercase(Locale.ROOT)] = header.substringAfter(':').trim()
                         }
                         if (exchanges.size >= maxExchanges) throw IOException("テストの HTTP 要求数が上限を超えました。")
+                        if (parts[1] == path) hold?.await(20, TimeUnit.SECONDS)
                         val isPage = parts[1] == pagePath
                         val isIcon = parts[1] == iconPath || parts[1] == touchIconPath || parts[1] == adImagePath
                         val status = when {

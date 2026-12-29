@@ -254,7 +254,7 @@
 | 表示設定 | フルスクリーン | 設定 | `fullscreen` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | フルスクリーンモード | 設定 | `fullscreen_hide_mode` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest` |
 | 表示設定 | 自動的に消灯しない | 設定 | `keep_screen_on` | — |
-| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockOpeningTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
+| 広告ブロック設定 | 広告ブロックを有効 | 設定 | `ad_block` | `AbpUpdateProgressScreenTest`、`AbpUpdateWorkerTest`、`AdBlockFilterReloadTest`、`AdBlockListDialogLeakTest`、`AdBlockOpeningTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`AllowedPageElementHideTest`、`BackForwardStateTest`、`ToolbarLayoutMatrixTest` |
 | 広告ブロック設定 | 広告ブロックフィルタ | 入口 | `abp_list` | — |
 | 広告ブロック設定 | ブロックリスト | 入口 | `black_list` | — |
 | 広告ブロック設定 | 許可リスト | 入口 | `white_list` | — |
@@ -385,7 +385,7 @@
 
 | 画面 | クラス | テスト |
 |---|---|---|
-| 広告ブロックフィルタ | `AbpActivity` | `AdBlockScreenTest`、`ListFabOverlapTest` |
+| 広告ブロックフィルタ | `AbpActivity` | `AbpUpdateProgressScreenTest`、`AdBlockScreenTest`、`ListFabOverlapTest` |
 | 設定 | `ActionActivity` | `ActionActivityDuplicateTest` |
 | ActionListActivity | `ActionListActivity` | — |
 | ActionListManagerActivity | `ActionListManagerActivity` | — |
@@ -395,7 +395,7 @@
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `BackKeyTest`、`ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
-| BrowserActivity | `BrowserActivity` | `ActionTogglesAfterSettingsTest`、`ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
+| BrowserActivity | `BrowserActivity` | `ActionTogglesAfterSettingsTest`、`ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BackKeyTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
 | 判別タブ終了 設定 | `CloseAutoSelectActivity` | — |
 | ブラウザ設定 | `CreateSettingsShortCut` | — |

@@ -235,6 +235,7 @@ class AbpDefaultSubscriptionsTest {
     private class MemoryDao(initial: List<AbpEntity>) : AbpDao {
         val entries = initial.toMutableList()
         var failUrl: String? = null
+        override fun observeAll() = throw UnsupportedOperationException()
         override suspend fun getAll(): List<AbpEntity> {
             delay(1)
             return entries.toList()
