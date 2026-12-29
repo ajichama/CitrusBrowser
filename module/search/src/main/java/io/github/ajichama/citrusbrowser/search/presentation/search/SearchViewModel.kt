@@ -26,7 +26,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.ajichama.citrusbrowser.core.utility.utils.ui
 import io.github.ajichama.citrusbrowser.search.domain.usecase.SearchViewUseCase
 import io.github.ajichama.citrusbrowser.search.model.SearchSuggestModel
-import io.github.ajichama.citrusbrowser.ui.extensions.addOnPropertyChangedCallback
 import io.github.ajichama.citrusbrowser.ui.extensions.decodePunyCodeUrl
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import kotlinx.coroutines.Dispatchers

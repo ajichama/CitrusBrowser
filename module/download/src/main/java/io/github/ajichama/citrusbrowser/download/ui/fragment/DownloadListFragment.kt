@@ -84,7 +84,7 @@ class DownloadListFragment : Fragment(), ActivityClient.ActivityClientListener, 
         recyclerView.addItemDecoration(DividerItemDecoration(activity))
         recyclerView.layoutManager = layoutManager
 
-        adapter = DownloadListAdapter(activity, viewLifecycleOwner, downloadsDao, this)
+        adapter = DownloadListAdapter(activity, downloadsDao, this)
         val decoration = StickyHeaderDecoration(adapter)
         adapter.decoration = decoration
         recyclerView.addItemDecoration(decoration)

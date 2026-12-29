@@ -17,6 +17,7 @@
 package io.github.ajichama.citrusbrowser.adblock.ui.original
 
 import androidx.core.os.BundleCompat
+import androidx.core.widget.doAfterTextChanged
 
 import android.content.Context
 import android.net.Uri
@@ -69,8 +70,7 @@ class AdBlockImportFragment : Fragment() {
         val fragmentManager = parentFragmentManager
         val uri = arguments?.let { BundleCompat.getParcelable(it, ARG_URI, Uri::class.java) } ?: throw IllegalArgumentException()
 
-        binding.lifecycleOwner = viewLifecycleOwner
-        binding.viewModel = viewModel
+        bindViews()
         viewModel.event.observe(viewLifecycleOwner, this::onButtonClick)
 
         var input: ByteArray? = null
@@ -104,6 +104,29 @@ class AdBlockImportFragment : Fragment() {
                 listener!!.onImport(adBlocks)
                 fragmentManager.popBackStack()
             }
+        }
+    }
+
+    private fun bindViews() {
+        binding.apply {
+            okButton.setOnClickListener { viewModel.onOkClick() }
+            cancelButton.setOnClickListener { viewModel.onCancelClick() }
+            excludeCheckBox.setOnCheckedChangeListener { _, isChecked ->
+                if (viewModel.isExclude.value != isChecked) viewModel.isExclude *= isChecked
+            }
+            editText.doAfterTextChanged {
+                val text = it?.toString() ?: ""
+                if (viewModel.text.value != text) viewModel.text *= text
+            }
+        }
+        viewModel.isButtonEnable.observe(viewLifecycleOwner) {
+            binding.okButton.isEnabled = it
+            binding.cancelButton.isEnabled = it
+        }
+        viewModel.isExclude.observe(viewLifecycleOwner) { binding.excludeCheckBox.isChecked = it }
+        viewModel.text.observe(viewLifecycleOwner) {
+            // 入力の途中で同じ文字を入れ直すと、カーソルが先頭へ戻る。
+            if (binding.editText.text.toString() != it) binding.editText.setText(it)
         }
     }
 
