@@ -18,7 +18,6 @@ package io.github.ajichama.citrusbrowser.download.ui.fragment
 
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
-import android.net.Uri
 import android.text.format.DateFormat
 import android.text.format.Formatter
 import android.util.SparseBooleanArray
@@ -28,7 +27,6 @@ import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.core.util.forEach
-import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
 import ca.barrenechea.widget.recyclerview.decoration.StickyHeaderAdapter
 import ca.barrenechea.widget.recyclerview.decoration.StickyHeaderDecoration
@@ -46,7 +44,6 @@ import java.util.*
 
 class DownloadListAdapter(
     private val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
     private val dao: DownloadsDao,
     private val listener: OnRecyclerMenuListener
 ) : RecyclerView.Adapter<DownloadListAdapter.InfoHolder>(),
@@ -88,7 +85,7 @@ class DownloadListAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InfoHolder {
         val binding = FragmentDownloadListItemBinding.inflate(inflater, parent, false)
-        return InfoHolder(lifecycleOwner, binding)
+        return InfoHolder(binding)
     }
 
     override fun onBindViewHolder(holder: InfoHolder, position: Int, payloads: MutableList<Any>) {
@@ -99,20 +96,11 @@ class DownloadListAdapter(
     override fun onBindViewHolder(holder: InfoHolder, position: Int) {
         val item = items[position]
 
-        holder.binding.formatter = timeFormatter
-        holder.binding.info = item
+        holder.binding.filenameTextView.text = item.name
+        holder.binding.urlTextView.text = item.url
+        holder.binding.timeTextView.text = timeFormatter.format(item.startTime)
         holder.binding.foreground.background =
             if (isMultiSelectMode && isSelected(position)) foregroundOverlay else null
-
-        holder.binding.urlTextView.text = if (item.url.startsWith("data:")) {
-            var end = item.url.indexOf(';')
-            if (end < 0) {
-                end = item.url.indexOf(',')
-            }
-            item.url.substring(5, end)
-        } else {
-            Uri.parse(item.url).host
-        }
 
         updateState(holder, item)
 
@@ -268,14 +256,7 @@ class DownloadListAdapter(
 
     override fun getItemCount() = items.size
 
-    class InfoHolder(
-        val lifecycleOwner: LifecycleOwner,
-        val binding: FragmentDownloadListItemBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
-        init {
-            binding.lifecycleOwner = lifecycleOwner
-        }
-    }
+    class InfoHolder(val binding: FragmentDownloadListItemBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun getHeaderId(position: Int): Long {
         calendar.timeInMillis = items[position].startTime

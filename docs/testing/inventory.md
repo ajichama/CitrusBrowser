@@ -11,7 +11,7 @@
 | 設定の項目（値を持つもの） | 171 | 48 | 28% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 50 | 44% |
-| 画面 | 46 | 12 | 26% |
+| 画面 | 46 | 13 | 28% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -391,7 +391,7 @@
 | ActionListManagerActivity | `ActionListManagerActivity` | — |
 | ActionStringActivity | `ActionStringActivity` | — |
 | ActivityListActivity | `ActivityListActivity` | — |
-| 広告ブロック設定 | `AdBlockActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest` |
+| 広告ブロック設定 | `AdBlockActivity` | `AdBlockImportScreenTest`、`AdBlockScreenTest`、`AdBlockSettingsRoutingTest` |
 | AddGestureActivity | `AddGestureActivity` | — |
 | ブックマーク | `BookmarkActivity` | `BackKeyTest`、`ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
@@ -402,7 +402,7 @@
 | カスタムアクション設定 | `CustomSingleActionActivity` | — |
 | DebugActivity | `DebugActivity` | `PageInitiatedNavigationTest` |
 | DebugFileListActivity | `DebugFileListActivity` | — |
-| ダウンロード | `DownloadListActivity` | — |
+| ダウンロード | `DownloadListActivity` | `DownloadListScreenTest` |
 | FastDownloadActivity | `FastDownloadActivity` | — |
 | GestureListActivity | `GestureListActivity` | — |
 | GestureTestActivity | `GestureTestActivity` | — |
