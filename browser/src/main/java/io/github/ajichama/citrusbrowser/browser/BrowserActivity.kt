@@ -374,7 +374,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
                 toolbar.scrollTabTo(tabManagerIn.currentTabNo)
             }
 
-            handleIntent(intent)
+            if (isReplayedIntent(intent.flags, intent.extras != null)) setIntent(Intent()) else handleIntent(intent)
         }
 
         if (tabManagerIn.isEmpty) {

@@ -25,7 +25,10 @@
         <intent
             android:action="io.github.ajichama.citrusbrowser.action.newTab"
             android:targetPackage="io.github.ajichama.citrusbrowser"
-            android:targetClass="io.github.ajichama.citrusbrowser.browser.BrowserActivity"/>
+            android:targetClass="io.github.ajichama.citrusbrowser.browser.BrowserActivity">
+            <!-- 更新の後にシステムが送り直した Intent と見分ける印（ReplayedIntent.kt） -->
+            <extra android:name="from_shortcut" android:value="true" />
+        </intent>
     </shortcut>
 
     <shortcut
