@@ -25,8 +25,8 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 | 版 | 下限 | 理由 |
 |---|---|---|
 | 1.0.x | Android 7.0（API 24） | |
-| 1.1.x（今） | Android 8.0（API 26） | Android 7 の WebView は 2023年の版で更新が止まっている。GeckoView の下限とも揃う |
-| 1.2.0 | Android 10（API 29） | Android 8・9 の WebView も更新が止まっている。WebView が更新され続ける端末だけにする |
+| 1.1.x | Android 8.0（API 26） | Android 7 の WebView は 2023年の版で更新が止まっている。GeckoView の下限とも揃う |
+| 1.2.0（今） | Android 10（API 29） | Android 8・9 の WebView も更新が止まっている。WebView が更新され続ける端末だけにする |
 
 - 下限を上げる1つ前の版のリリースノートで、次の版から対象外になる Android の版を予告します。対象外になった端末でも、それまでの版はそのまま使えます（GitHub Releases に残します）。
 - 各段階の前に、新しい下限の Android で動作を確かめます。
