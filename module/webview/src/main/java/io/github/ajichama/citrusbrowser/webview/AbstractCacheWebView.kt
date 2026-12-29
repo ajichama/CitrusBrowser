@@ -19,7 +19,6 @@ package io.github.ajichama.citrusbrowser.webview
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Paint
-import android.os.Build
 import android.net.Uri
 import android.os.Message
 import android.print.PrintDocumentAdapter
@@ -203,12 +202,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         }
     }
 
-    override fun clearFormData() {
-        for (web in tabs) {
-            web.webView.clearFormData()
-        }
-    }
-
     override fun clearMatches() {
         for (web in tabs) {
             web.webView.clearMatches()
@@ -245,9 +238,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         get() = currentPage.webView.hitTestResult
 
     @Suppress("OverridingDeprecatedMember", "DEPRECATION")
-    override fun getHttpAuthUsernamePassword(host: String, realm: String): Array<String>? =
-            currentPage.webView.getHttpAuthUsernamePassword(host, realm)
-
     override val originalUrl: String?
         get() = currentPage.webView.originalUrl
 
@@ -317,12 +307,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     }
 
     @Suppress("OverridingDeprecatedMember", "DEPRECATION")
-    override fun setHttpAuthUsernamePassword(host: String, realm: String, username: String, password: String) {
-        for (web in tabs) {
-            web.webView.setHttpAuthUsernamePassword(host, realm, username, password)
-        }
-    }
-
     override fun setNetworkAvailable(networkUp: Boolean) {
         for (web in tabs) {
             web.webView.setNetworkAvailable(networkUp)
@@ -547,12 +531,7 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         toSetting.javaScriptCanOpenWindowsAutomatically = fromSetting.javaScriptCanOpenWindowsAutomatically
         toSetting.layoutAlgorithm = fromSetting.layoutAlgorithm
         toSetting.webTheme = fromSetting.webTheme
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            toSetting.safeBrowsingEnabled = fromSetting.safeBrowsingEnabled
-        } else {
-            @Suppress("DEPRECATION")
-            toSetting.saveFormData = fromSetting.saveFormData
-        }
+        toSetting.safeBrowsingEnabled = fromSetting.safeBrowsingEnabled
 
         //Unknown get
         toSetting.appCacheEnabled = fromSetting.appCacheEnabled

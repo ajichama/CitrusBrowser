@@ -104,8 +104,6 @@ interface CustomWebView {
 
     fun clearCache(includeDiskFiles: Boolean)
 
-    fun clearFormData()
-
     fun clearHistory()
 
     fun clearMatches()
@@ -123,8 +121,6 @@ interface CustomWebView {
     fun flingScroll(vx: Int, vy: Int)
 
     @Deprecated("")
-    fun getHttpAuthUsernamePassword(host: String, realm: String): Array<String>?
-
     fun goBack()
 
     fun goBackOrForward(steps: Int)
@@ -164,8 +160,6 @@ interface CustomWebView {
     fun setDownloadListener(listener: DownloadListener?)
 
     @Deprecated("")
-    fun setHttpAuthUsernamePassword(host: String, realm: String, username: String, password: String)
-
     fun setNetworkAvailable(networkUp: Boolean)
 
     fun setScrollBarStyle(style: Int)

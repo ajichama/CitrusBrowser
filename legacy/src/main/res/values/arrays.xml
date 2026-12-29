@@ -5,7 +5,6 @@
         <item>@string/caches</item>
         <item>@string/cookies</item>
         <item>@string/passwords</item>
-        <item>@string/formData</item>
         <item>@string/html5Database</item>
         <item>@string/geolocation_permissions</item>
         <item>@string/history</item>
@@ -16,7 +15,6 @@
         <item>0</item>
         <item>1</item>
         <item>2</item>
-        <item>3</item>
         <item>4</item>
         <item>5</item>
         <item>6</item>

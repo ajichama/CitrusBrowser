@@ -133,7 +133,6 @@
     <string name="clear_cookie">Clear cookies</string>
     <string name="clear_database">Clear HTML5 databases</string>
     <string name="clear_password">Clear passwords</string>
-    <string name="clear_formdata">Clear formdata</string>
     <string name="clear_favicon">Clear favicon cache</string>
     <string name="close_all_tabs">Close all tabs</string>
     <string name="search">Search</string>
@@ -282,10 +281,7 @@
     <string name="download_service">download service</string>
     <string name="download_notify">Download state</string>
 
-    <string name="permission_probrem">Insufficient permission</string>
-    <string name="request_permission_storage_setting">Please tap [Permissions] and enable storage</string>
     <string name="confirm_permission_storage">You need storage access to use this function</string>
-    <string name="confirm_permission_storage_app">You need storage access to use this app</string>
     <string name="request_permission_location_setting">Please tap [Permissions] and enable location</string>
 
     <string name="not_bookmark_file">This file is not bookmark html file.</string>
@@ -318,7 +314,6 @@
     <string name="caches">Caches</string>
     <string name="cookies">Cookies</string>
     <string name="passwords">Passwords</string>
-    <string name="formData">Form data</string>
     <string name="html5Database">HTML5 Databases</string>
     <string name="geolocation_permissions">Geolocation permissions</string>
     <string name="recent_search_queries">Recent search queries</string>

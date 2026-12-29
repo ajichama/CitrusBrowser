@@ -113,7 +113,6 @@
     <string name="clear_cookie">Limpar cookies</string>
     <string name="clear_database">Limpar banco de dados HTML5</string>
     <string name="clear_password">Limpar senhas</string>
-    <string name="clear_formdata">Limpar dados de formulário</string>
     <string name="clear_favicon">Limpar cache de ícone favorito</string>
     <string name="close_all_tabs">Fechar todas guias</string>
     <string name="search">Pesquisar</string>
@@ -254,10 +253,7 @@
     <string name="download_service">Serviço de download</string>
     <string name="download_notify">Estado do download</string>
 
-    <string name="permission_probrem">Permissão insuficiente</string>
-    <string name="request_permission_storage_setting">Toque em [direito de acesso] e ative o armazenamento</string>
     <string name="confirm_permission_storage">Você precisa de acesso de armazenamento para usar esta função</string>
-    <string name="confirm_permission_storage_app">Você precisa de acesso de armazenamento para usar este app</string>
 
     <string name="not_bookmark_file">Este arquivo não é um arquivo html de marcador.</string>
 
@@ -286,7 +282,6 @@
     <string name="caches">Caches</string>
     <string name="cookies">Cookies</string>
     <string name="passwords">Senhas</string>
-    <string name="formData">Dados de formulário</string>
     <string name="html5Database">Banco de dados HTML5</string>
     <string name="geolocation_permissions">Permissões de geolocalização</string>
     <string name="recent_search_queries">Consultas de pesquisas recentes</string>

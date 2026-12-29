@@ -42,7 +42,7 @@ public class HttpAuthRequestDialog {
         String username = null;
         String password = null;
         if (handler.useHttpAuthUsernamePassword()) {
-            String[] credentials = WebViewUtils.getHttpAuthUsernamePassword(mContext, view, host, realm);
+            String[] credentials = WebViewUtils.getHttpAuthUsernamePassword(mContext, host, realm);
             if (credentials != null && credentials.length == 2) {
                 username = credentials[0];
                 password = credentials[1];
@@ -71,7 +71,7 @@ public class HttpAuthRequestDialog {
                         public void onClick(DialogInterface dialog, int which) {
                             String username = nameEditText.getText().toString();
                             String password = passEditText.getText().toString();
-                            WebViewUtils.setHttpAuthUsernamePassword(mContext, view, host, realm, username, password);
+                            WebViewUtils.setHttpAuthUsernamePassword(mContext, host, realm, username, password);
                             handler.proceed(username, password);
                         }
                     })

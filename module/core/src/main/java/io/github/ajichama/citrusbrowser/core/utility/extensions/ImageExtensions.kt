@@ -22,15 +22,13 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.VectorDrawable
-import android.os.Build
-import androidx.annotation.RequiresApi
 
 fun Drawable.getBitmap(): Bitmap {
     return if (this is BitmapDrawable) {
         bitmap
     } else if (this is VectorDrawable) {
         getBitmap()
-    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is AdaptiveIconDrawable) {
+    } else if (this is AdaptiveIconDrawable) {
         getBitmap()
     } else {
         throw IllegalArgumentException("unsupported drawable type : ${javaClass.name}")
@@ -45,7 +43,6 @@ fun VectorDrawable.getBitmap(): Bitmap {
     return bitmap
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 fun AdaptiveIconDrawable.getBitmap(): Bitmap {
     val width = intrinsicWidth
     val height = intrinsicHeight

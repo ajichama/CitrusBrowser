@@ -16,9 +16,7 @@
 
 package io.github.ajichama.citrusbrowser.webview
 
-import android.os.Build
 import android.webkit.WebSettings
-import androidx.annotation.RequiresApi
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import io.github.ajichama.citrusbrowser.core.utility.utils.PageColorMode
@@ -59,14 +57,6 @@ class CitrusWebSettings(private val origin: WebSettings, private val onPageColor
         get() = origin.loadWithOverviewMode
         set(overview) {
             origin.loadWithOverviewMode = overview
-        }
-
-    var saveFormData: Boolean
-        @Deprecated("")
-        get() = origin.saveFormData
-        @Deprecated("")
-        set(save) {
-            origin.saveFormData = save
         }
 
     var savePassword: Boolean
@@ -262,17 +252,13 @@ class CitrusWebSettings(private val origin: WebSettings, private val onPageColor
         }
 
     var safeBrowsingEnabled: Boolean
-        @RequiresApi(api = Build.VERSION_CODES.O)
         get() = origin.safeBrowsingEnabled
-        @RequiresApi(api = Build.VERSION_CODES.O)
         set(enabled) {
             origin.safeBrowsingEnabled = enabled
         }
 
     var disabledActionModeMenuItems: Int
-        @RequiresApi(api = Build.VERSION_CODES.N)
         get() = origin.disabledActionModeMenuItems
-        @RequiresApi(api = Build.VERSION_CODES.N)
         set(menuItems) {
             origin.disabledActionModeMenuItems = menuItems
         }

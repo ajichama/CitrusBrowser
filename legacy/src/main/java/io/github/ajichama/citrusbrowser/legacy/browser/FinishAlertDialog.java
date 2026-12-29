@@ -20,7 +20,6 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -122,7 +121,6 @@ public class FinishAlertDialog extends CustomDialogPreference {
             final CheckBox cookieCheckBox = view.findViewById(R.id.cookieCheckBox);
             final CheckBox databaseCheckBox = view.findViewById(R.id.databaseCheckBox);
             final CheckBox passwordCheckBox = view.findViewById(R.id.passwordCheckBox);
-            final CheckBox formdataCheckBox = view.findViewById(R.id.formdataCheckBox);
             final CheckBox faviconCheckBox = view.findViewById(R.id.faviconCheckBox);
             final CheckBox closeallCheckBox = view.findViewById(R.id.closeallCheckBox);
             final CheckBox historyCheckBox = view.findViewById(R.id.deleteHistoryCheckBox);
@@ -137,7 +135,6 @@ public class FinishAlertDialog extends CustomDialogPreference {
             cookieCheckBox.setChecked((def & 0x02) != 0);
             databaseCheckBox.setChecked((def & 0x04) != 0);
             passwordCheckBox.setChecked((def & 0x08) != 0);
-            formdataCheckBox.setChecked((def & 0x10) != 0);
             historyCheckBox.setChecked((def & 0x20) != 0);
             searchCheckBox.setChecked((def & 0x40) != 0);
             geoCheckBox.setChecked((def & 0x80) != 0);
@@ -147,11 +144,6 @@ public class FinishAlertDialog extends CustomDialogPreference {
                 closeallCheckBox.setVisibility(View.GONE);
             //else
             //	closeallCheckBox.setChecked((def & 0x1000) != 0);
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                formdataCheckBox.setVisibility(View.GONE);
-                formdataCheckBox.setChecked(false);
-            }
 
             AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
 
@@ -171,9 +163,6 @@ public class FinishAlertDialog extends CustomDialogPreference {
 
                         if (passwordCheckBox.isChecked())
                             new_settings |= 0x08;
-
-                        if (formdataCheckBox.isChecked())
-                            new_settings |= 0x10;
 
                         if (historyCheckBox.isChecked())
                             new_settings |= 0x20;

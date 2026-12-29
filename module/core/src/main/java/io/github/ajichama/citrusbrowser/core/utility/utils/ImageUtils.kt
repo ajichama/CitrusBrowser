@@ -19,24 +19,14 @@ package io.github.ajichama.citrusbrowser.core.utility.utils
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import java.io.File
 import java.io.IOException
 
 // 画像保存時の標準サブディレクトリ名
 private const val DIRECTORY_NAME = "CitrusBrowser"
 
 fun ContentResolver.savePictureAsPng(fileName: String, bitmap: Bitmap): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        savePictureAsPngQ(fileName, bitmap)
-    } else {
-        savePictureAsPngClassic(fileName, bitmap)
-    }
-}
-
-private fun ContentResolver.savePictureAsPngQ(fileName: String, bitmap: Bitmap): Boolean {
     val values = createContentValues(fileName).apply {
         put(MediaStore.Images.Media.IS_PENDING, 1)
         put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$DIRECTORY_NAME")
@@ -57,30 +47,6 @@ private fun ContentResolver.savePictureAsPngQ(fileName: String, bitmap: Bitmap):
         true
     } catch (e: IOException) {
         delete(uri, null, null)
-        false
-    }
-}
-
-@Suppress("DEPRECATION")
-private fun ContentResolver.savePictureAsPngClassic(fileName: String, bitmap: Bitmap): Boolean {
-    val picturesDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-    val directory = File(picturesDirectory, DIRECTORY_NAME)
-
-    if (!directory.exists()) directory.mkdirs()
-
-    val file = File(directory, fileName)
-
-    return try {
-        file.outputStream().use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-
-        val values = createContentValues(fileName).apply {
-            put(MediaStore.Images.Media.DATA, file.absolutePath)
-        }
-
-        insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) != null
-    } catch (e: IOException) {
         false
     }
 }

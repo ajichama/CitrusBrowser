@@ -12,7 +12,6 @@
 package io.github.ajichama.citrusbrowser
 
 import android.graphics.Color
-import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,7 +39,6 @@ class FullscreenCutoutInsetsTest {
 
     @Test(timeout = 180_000)
     fun pageTopFollowsStatusBarVisibility() {
-        assumeTrue("画面の切り欠きは Android 9 以降", Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
         val enabledOverlay = enableCutoutOverlayIfAvailable()
         val saved = Saved()
         try {

@@ -113,7 +113,6 @@
     <string name="clear_cookie">Очистити куки</string>
     <string name="clear_database">Очистити базу даних HTML5</string>
     <string name="clear_password">Очистити паролі</string>
-    <string name="clear_formdata">Очистити дані форм</string>
     <string name="clear_favicon">Очистити кеш піктограм</string>
     <string name="close_all_tabs">Закрити всі вкладки</string>
     <string name="search">Пошук</string>
@@ -255,10 +254,7 @@
     <string name="download_service">менеджер завантажень</string>
     <string name="download_notify">Статус завантаження</string>
 
-    <string name="permission_probrem">Недостатній дозвіл</string>
-    <string name="request_permission_storage_setting">Будь ласка, натисніть [право доступу] і увімкніть зберігання</string>
     <string name="confirm_permission_storage">Для використання цієї функції потрібен доступ до зберігання</string>
-    <string name="confirm_permission_storage_app">Для використання цього додатка потрібен доступ до зберігання</string>
 
     <string name="not_bookmark_file">Цей файл не є HTML-файлом закладок.</string>
 
@@ -287,7 +283,6 @@
     <string name="caches">Кеш-пам\'ять</string>
     <string name="cookies">Куки</string>
     <string name="passwords">Паролі</string>
-    <string name="formData">Дані форм</string>
     <string name="html5Database">База даних HTML5</string>
     <string name="geolocation_permissions">Дозволи геолокації</string>
     <string name="recent_search_queries">Недавні пошукові запити</string>

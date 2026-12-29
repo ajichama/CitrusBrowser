@@ -30,12 +30,12 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 
 - 下限を上げる1つ前の版のリリースノートで、次の版から対象外になる Android の版を予告します。対象外になった端末でも、それまでの版はそのまま使えます（GitHub Releases に残します）。
 - 各段階の前に、新しい下限の Android で動作を確かめます。
-- 1.2.0 での引き上げは、1.1.3 のリリースノートで予告しました。下限を上げて不要になる古い Android 向けの分岐は、1.2.0 であわせて整理します（[#71](https://github.com/ajichama/CitrusBrowser/issues/71)）。
+- 1.2.0 での引き上げは、1.1.3 のリリースノートで予告しました。下限を上げて不要になった古い Android 向けの分岐は、1.2.0 であわせて整理しました（[#71](https://github.com/ajichama/CitrusBrowser/issues/71)）。
 
 ### 順番
 
 1. **1.2.0: 下限を Android 10 へ、不具合の修正と、前からある要望**（[Milestone 1.2.0](https://github.com/ajichama/CitrusBrowser/milestone/3)）
-   - 不具合: [#154](https://github.com/ajichama/CitrusBrowser/issues/154)「Webバー」がページの先頭に重なる・[#175](https://github.com/ajichama/CitrusBrowser/issues/175) Android 16 で、キーの「戻る」を押すとページが2つ戻る
+   - 不具合: [#154](https://github.com/ajichama/CitrusBrowser/issues/154)「Webバー」がページの先頭に重なる・[#175](https://github.com/ajichama/CitrusBrowser/issues/175) Android 16 で、キーの「戻る」を押すとページが2つ戻る・[#190](https://github.com/ajichama/CitrusBrowser/issues/190) Android 16・17 で、「戻るボタンの長押し」に割り当てた操作が動かない・[#193](https://github.com/ajichama/CitrusBrowser/issues/193) 暗いテーマで、フォルダの一覧の文字が黒い
    - 機能: [#172](https://github.com/ajichama/CitrusBrowser/issues/172) フィルタの更新中の表示・[#69](https://github.com/ajichama/CitrusBrowser/issues/69) 起動し直した後も、タブごとのスクリプト・画像の切り替えを保つ（中）・[#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）
    - 基盤: [#71](https://github.com/ajichama/CitrusBrowser/issues/71) 下限を Android 10 へ・[#178](https://github.com/ajichama/CitrusBrowser/issues/178) コードの近代化の第1弾（広告ブロック・ダウンロード・共通の画面部品から legacy-kapt を外す）
 2. **その次のマイナーの版**
@@ -66,7 +66,7 @@ Google Play の公開は並行して進めます。
 
 ## 候補
 
-本体は minSdk 26 です（2026-11-20 に 23 から 24 へ、1.1.0 で 26 へ変更。1.2.0 で 29 へ上げる予定は上の「対応する Android の下限」）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
+本体は minSdk 29 です（2026-11-20 に 23 から 24 へ、1.1.0 で 26 へ、1.2.0 で 29 へ変更。理由は上の「対応する Android の下限」）。androidx.webkit は今は 1.15.0 で、1.16 以降の機能が必要になった時点で更新します。WebView の機能は、端末の WebView の版によっても使えるかが変わります（Android 6 の WebView は 106、Android 7 は 119、Android 8・9 は 138 で更新が止まる）。
 
 | 番号 | 機能 | 内容 | WebView での実現性 | 実装量 | 利便性への影響 |
 |---|---|---|---|---|---|
@@ -84,9 +84,9 @@ Google Play の公開は並行して進めます。
 - 未使用タブの自動クローズ
 - ページの読み上げ（リーダーモードの本文を TTS で読む）
 - リーダーモードの本文抽出を Readability.js（Apache-2.0）に置き換える
-- PDF の内蔵表示（androidx.pdf は minSdk 28 のため、28 未満の端末は OS 標準の PdfRenderer か pdf.js（Apache-2.0）で代わりに表示する）
+- PDF の内蔵表示（androidx.pdf は minSdk 28。1.2.0 で下限が 29 になり、対応するすべての端末で使える）
 - デスクトップ表示時の UA と Client Hints の一致（setMobile 等は webkit 1.9 から使え、1.15.0 のままでもほぼ揃えられる。フォームファクタの上書きは webkit 1.16 以降）
-- ユーザースクリプトの GM_* API（隔離ワールドへの注入は webkit 1.16 以降。minSdk 24 にしたため、webkit の更新で使える）
+- ユーザースクリプトの GM_* API（隔離ワールドへの注入は webkit 1.16 以降。minSdk 24 以上にしたため、webkit の更新で使える）
 - Dynamic Color の任意適用
 - パスワードの自動入力が動くかの確認と、OS の自動入力の設定への案内
 - Custom Tabs の提供元になる（他のアプリから Citrus でページを開く）

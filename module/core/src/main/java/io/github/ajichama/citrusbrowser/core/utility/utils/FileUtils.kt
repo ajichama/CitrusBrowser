@@ -16,7 +16,6 @@
 
 package io.github.ajichama.citrusbrowser.core.utility.utils
 
-import android.os.Build
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_UNKNOWN
@@ -25,7 +24,7 @@ import io.github.ajichama.citrusbrowser.core.utility.extensions.toSortedList
 import java.util.Locale
 
 fun createUniqueFileName(root: DocumentFile, fileName: String, suffix: String): String {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && root.uri.scheme == "file") {
+    if (root.uri.scheme == "file") {
         return fileName
     }
 

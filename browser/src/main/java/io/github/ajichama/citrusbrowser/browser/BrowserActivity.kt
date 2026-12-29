@@ -1330,10 +1330,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         if (finish_clear and 0x08 != 0) {
             WebViewDatabase.getInstance(applicationContext).clearHttpAuthUsernamePassword()
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O && finish_clear and 0x10 != 0) {
-            @Suppress("DEPRECATION")
-            WebViewDatabase.getInstance(applicationContext).clearFormData()
-        }
         if (finish_clear and 0x20 != 0) {
             val manager = BrowserHistoryManager.getInstance(this)
             manager.deleteAll()
@@ -1400,11 +1396,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         web.webView.isFocusableInTouchMode = true
         web.webView.isFocusable = true
         web.webView.setBackgroundColor(0)
-        @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            web.webView.isDrawingCacheEnabled = false
-            web.webView.setWillNotCacheDrawing(true)
-        }
         webClient.initWebSetting(web)
         val enableCookie = if (AppPrefs.private_mode.get())
             AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
@@ -1687,10 +1678,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
                 it.mWebView.setAcceptThirdPartyCookies(
                     CookieManager.getInstance(), enableCookie && AppPrefs.accept_third_cookie.get())
 
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                    @Suppress("DEPRECATION")
-                    settings.saveFormData = noPrivate && AppPrefs.save_formdata.get()
-                }
                 settings.databaseEnabled = noPrivate && AppPrefs.web_db.get()
                 settings.domStorageEnabled = noPrivate && AppPrefs.web_dom_db.get()
                 settings.geolocationEnabled = noPrivate && AppPrefs.web_geolocation.get()
@@ -1886,27 +1873,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             }
             is PermissionResult.NeverAskAgain -> {
                 openRequestPermissionSettings(getString(R.string.request_permission_location_setting))
-                false
-            }
-            else -> false
-        }
-    }
-
-    override suspend fun requestStoragePermission(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return true
-        return handleStoragePermissionResult(
-            asyncPermissions.request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        )
-    }
-
-    private suspend fun handleStoragePermissionResult(result: PermissionResult): Boolean {
-        return when (result) {
-            is PermissionResult.Granted -> true
-            is PermissionResult.ShouldShowRationale -> {
-                return handleStoragePermissionResult(result.proceed())
-            }
-            is PermissionResult.NeverAskAgain -> {
-                openRequestPermissionSettings(getString(R.string.request_permission_storage_setting))
                 false
             }
             else -> false

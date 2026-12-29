@@ -72,11 +72,7 @@ class CitrusBrowserApplication : Application(), BrowserApplication {
     }
 
     private fun isMainProcess(): Boolean {
-        val name = if (android.os.Build.VERSION.SDK_INT >= 28) {
-            Application.getProcessName()
-        } else {
-            runCatching { java.io.File("/proc/self/cmdline").readText().trimEnd(Char(0)) }.getOrNull()
-        }
+        val name = Application.getProcessName()
         return name.isNullOrEmpty() || name == packageName
     }
 
