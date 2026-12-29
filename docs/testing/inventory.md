@@ -134,13 +134,13 @@
 | ページ設定 › UserAgent | Chromeに偽装する | 設定 | `fake_chrome` | — |
 | ページ設定 › テキストエンコーディング | デフォルトエンコード | 設定 | `default_encoding` | `BrowserTabSmokeTest` |
 | ページ設定 › テキストエンコーディング | テキストエンコード設定 | 入口 | `web_encode_list` | — |
-| ページ設定 | JavaScriptを有効にする | 設定 | `javascript` | `BrowserTabSmokeTest` |
+| ページ設定 | JavaScriptを有効にする | 設定 | `javascript` | `BrowserTabSmokeTest`、`TabSwitchesAfterRestartTest` |
 | ページ設定 | ページを全体表示で開く | 設定 | `load_overview` | `PortableImportTest` |
 | ページ設定 | ページを常に広域表示する | 設定 | `web_wideview` | — |
 | ページ設定 | ページのポップアップを許可する | 設定 | `web_popup` | `PortableImportTest` |
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
-| ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
+| ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest`、`TabSwitchesAfterRestartTest` |
 | ページ設定 | ファストバック | 設定 | `fast_back` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | — |
@@ -287,8 +287,8 @@
 | 1222 | フォーカス左 | `FOCUS_LEFT` | — |
 | 1223 | フォーカス右 | `FOCUS_RIGHT` | — |
 | 1224 | フォーカスビューをクリック | `FOCUS_CLICK` | — |
-| 2000 | JavaScriptの切替 | `TOGGLE_JS` | `BrowserTabSmokeTest` |
-| 2001 | 画像読み込みの切替 | `TOGGLE_IMAGE` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
+| 2000 | JavaScriptの切替 | `TOGGLE_JS` | `BrowserTabSmokeTest`、`TabSwitchesAfterRestartTest` |
+| 2001 | 画像読み込みの切替 | `TOGGLE_IMAGE` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest`、`TabSwitchesAfterRestartTest` |
 | 2002 | Cookieの切替 | `TOGGLE_COOKIE` | — |
 | 2200 | UserScriptの切替 | `TOGGLE_USERJS` | `ActionTogglesAfterSettingsTest`、`BackKeyTest` |
 | 2300 | ナビゲートロックの切替 | `TOGGLE_NAV_LOCK` | — |

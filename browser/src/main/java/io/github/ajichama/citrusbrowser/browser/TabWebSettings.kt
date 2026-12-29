@@ -26,6 +26,12 @@ internal data class TabWebSettings(
 ) {
     companion object {
         /**
+         * タブと一緒に保存する値（#69）。前回当てた全体の値 [applied] とも、今の全体の値 [global] とも違うときだけ、
+         * タブで変えたものとみなす。それ以外は null（全体の設定に従う）。
+         */
+        fun <T : Any> overrideOf(tab: T, applied: T?, global: T): T? = tab.takeIf { it != applied && it != global }
+
+        /**
          * 設定の画面から戻ったときに、タブへ当てる値を決める。
          * 前回当てた全体の値 [previous] と違う項目は、タブで変えたものとして [tab] の値を残し、
          * それ以外は新しい全体の値 [global] にする。[previous] が null（まだ一度も当てていない）なら全体の値。

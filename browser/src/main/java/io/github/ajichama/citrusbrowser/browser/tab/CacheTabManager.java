@@ -263,6 +263,7 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
         if (!cleared) {
             synchronized (mTabCache) {
                 for (MainTabData tabData : mTabCache.values()) {
+                    mWebBrowser.rememberTabSwitches(tabData);
                     mTabStorage.saveWebView(tabData);
                 }
             }
@@ -396,6 +397,7 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
 
     @Override
     public void onCacheOverflow(MainTabData tabData) {
+        mWebBrowser.rememberTabSwitches(tabData);
         mTabStorage.saveWebView(tabData);
         mTabStorage.saveIndexData();
         tabData.mWebView.setEmbeddedTitleBarMethod(null);

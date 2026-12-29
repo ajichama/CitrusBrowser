@@ -150,6 +150,26 @@ public class TabIndexData implements Serializable {
         this.pinning = pinning;
     }
 
+    // 操作でそのタブだけ切り替えたスクリプト・画像の値（#69）。null は、全体の設定のままであること。
+    private Boolean javaScriptOverride;
+    private Boolean loadImagesOverride;
+
+    public Boolean getJavaScriptOverride() {
+        return javaScriptOverride;
+    }
+
+    public void setJavaScriptOverride(Boolean javaScriptOverride) {
+        this.javaScriptOverride = javaScriptOverride;
+    }
+
+    public Boolean getLoadImagesOverride() {
+        return loadImagesOverride;
+    }
+
+    public void setLoadImagesOverride(Boolean loadImagesOverride) {
+        this.loadImagesOverride = loadImagesOverride;
+    }
+
     // プライベートタブ（#15）。ファイルへは保存しない（実行中だけの印）。
     private transient boolean privateTab;
 

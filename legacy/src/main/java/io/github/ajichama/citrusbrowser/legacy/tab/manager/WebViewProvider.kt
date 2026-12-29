@@ -22,4 +22,7 @@ import io.github.ajichama.citrusbrowser.webview.WebViewType
 interface WebViewProvider {
     /** [privateTab] が true なら、プライベートタブの WebView を作る（#15）。 */
     fun makeWebView(@WebViewType cacheType: Int, privateTab: Boolean): CustomWebView
+
+    /** 操作でそのタブだけ切り替えた設定を、ページを開き直す前の WebView に当てる（#69）。 */
+    fun applyTabSwitches(web: CustomWebView, data: TabIndexData)
 }
