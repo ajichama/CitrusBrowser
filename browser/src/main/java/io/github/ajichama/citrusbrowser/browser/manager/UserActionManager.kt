@@ -156,6 +156,8 @@ class UserActionManager(private val context: Context, private val browser: Brows
         controller.run(hardButton.back_press.action)
     }
 
+    val hasBackKeyLongAction get() = hardButton.back_lpress.action.isNotEmpty()
+
     fun onBackKeyLong() {
         controller.run(hardButton.back_lpress.action)
     }

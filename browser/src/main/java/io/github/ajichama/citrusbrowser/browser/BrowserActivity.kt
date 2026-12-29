@@ -771,6 +771,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         }
     }
 
+    override val hasBackKeyLongPressAction get() = userActionManager.hasBackKeyLongAction
+
     override fun onBackKeyLongPressed() {
         userActionManager.onBackKeyLong()
     }

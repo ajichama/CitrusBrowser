@@ -13,6 +13,7 @@ package io.github.ajichama.citrusbrowser
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.ViewConfiguration
@@ -24,6 +25,7 @@ import io.github.ajichama.citrusbrowser.bookmark.item.BookmarkFolder
 import io.github.ajichama.citrusbrowser.bookmark.repository.BookmarkManager
 import io.github.ajichama.citrusbrowser.bookmark.util.BookmarkIdGenerator
 import io.github.ajichama.citrusbrowser.bookmark.view.BookmarkActivity
+import io.github.ajichama.citrusbrowser.browser.BrowserActivity
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
 import io.github.ajichama.citrusbrowser.legacy.action.manager.HardButtonActionManager
 import io.github.ajichama.citrusbrowser.legacy.settings.activity.MainSettingsActivity
@@ -58,13 +60,23 @@ class BackKeyTest {
                 longPress(fixture)
                 val title = settledTitle(fixture, id)
                 val ran = fixture.onActivity { it.isEnableUserScript } != before
-                // 長押しがアプリに届かない OS では、操作の代わりに1つ戻る。どちらか1つだけが起きる。
+                // Android 13 は押し始めがアプリに届かないので、操作の代わりに1つ戻る。
+                assertEquals("長押しに割り当てた操作の実行", Build.VERSION.SDK_INT != Build.VERSION_CODES.TIRAMISU, ran)
                 assertEquals("長押しの操作の実行=$ran のときのページが違います", if (ran) titles[2] else titles[1], title)
             }
         } finally {
             if (fixture.onActivity { it.isEnableUserScript } != before) {
                 fixture.run(id, SingleAction.makeInstance(SingleAction.TOGGLE_USERJS))
             }
+        }
+    }
+
+    /** 長押しに何も割り当てていなければ、長く押しても、離したときに1つ戻る（#190）。 */
+    @Test(timeout = 60_000)
+    fun longPressWithoutActionGoesBackOnePage() = withThreePages { fixture, id, titles ->
+        withLongPressAction(fixture, null) {
+            longPress(fixture)
+            assertEquals("割り当てのない長押しで、1つ前のページになりません", titles[1], settledTitle(fixture, id))
         }
     }
 
@@ -85,7 +97,27 @@ class BackKeyTest {
 
     /** ブックマークの画面では、フォルダの階層を1つずつ戻り、いちばん上で閉じる。 */
     @Test(timeout = 60_000)
-    fun eachPressGoesUpOneBookmarkFolder() = withEngineNavigationFixture { fixture ->
+    fun eachPressGoesUpOneBookmarkFolder() = withInnerBookmarkFolder { fixture ->
+        repeat(2) {
+            fixture.pressBack()
+            Thread.sleep(1_500)
+            assertTrue("${it + 1}回目の「戻る」で、ブックマークの画面が閉じました", isInFront(BookmarkActivity::class.java))
+        }
+        fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
+    }
+
+    /** ブックマークの画面の長押しは、フォルダの階層によらず画面を閉じる（#190）。 */
+    @Test(timeout = 60_000)
+    fun longPressClosesBookmarkScreen() = withInnerBookmarkFolder { fixture ->
+        longPress(fixture, BookmarkActivity::class.java)
+        Thread.sleep(1_500)
+        assertEquals("長押しの後に、ブックマークの画面が前面にあるか",
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU, isInFront(BookmarkActivity::class.java))
+        if (isInFront(BookmarkActivity::class.java)) fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
+    }
+
+    /** 2階層のフォルダの中を開いた、ブックマークの画面を前面に出す。 */
+    private fun withInnerBookmarkFolder(test: (WebViewEngineNavigationFixture) -> Unit) = withEngineNavigationFixture { fixture ->
         val context = instrumentation.targetContext
         val manager = BookmarkManager.getInstance(context)
         // 保存はせず、プロセスの中の一覧にだけ足して、最後に外す。
@@ -98,12 +130,7 @@ class BackKeyTest {
             }
             fixture.onActivity { it.startActivity(Intent(it, BookmarkActivity::class.java).putExtra("id", inner.id)) }
             fixture.await("ブックマークの画面が前面") { isInFront(BookmarkActivity::class.java) }
-            repeat(2) {
-                fixture.pressBack()
-                Thread.sleep(1_500)
-                assertTrue("${it + 1}回目の「戻る」で、ブックマークの画面が閉じました", isInFront(BookmarkActivity::class.java))
-            }
-            fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
+            test(fixture)
         } finally {
             fixture.ui { manager.remove(manager.root, outer) }
         }
@@ -126,29 +153,30 @@ class BackKeyTest {
     }
 
     /** 保存はせず、プロセスの中の割り当てだけを変えて、最後に戻す。 */
-    private fun withLongPressAction(fixture: WebViewEngineNavigationFixture, id: Int, test: () -> Unit) {
+    private fun withLongPressAction(fixture: WebViewEngineNavigationFixture, id: Int?, test: () -> Unit) {
         val action = HardButtonActionManager.getInstance(instrumentation.targetContext.applicationContext).back_lpress.action
         val saved = action.toList()
         try {
-            fixture.ui { action.clear(); action.add(SingleAction.makeInstance(id)) }
+            fixture.ui { action.clear(); if (id != null) action.add(SingleAction.makeInstance(id)) }
             test()
         } finally {
             fixture.ui { action.clear(); action.addAll(saved) }
         }
     }
 
-    private fun isInFront(screen: Class<out Activity>): Boolean {
+    private fun isInFront(screen: Class<out Activity>, condition: (Activity) -> Boolean = { true }): Boolean {
         var found = false
         instrumentation.runOnMainSync {
-            found = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { screen.isInstance(it) }
+            found = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { screen.isInstance(it) && condition(it) }
         }
         return found
     }
 
-    private fun longPress(fixture: WebViewEngineNavigationFixture) = press(fixture, ViewConfiguration.getLongPressTimeout() + 600L)
+    private fun longPress(fixture: WebViewEngineNavigationFixture, screen: Class<out Activity> = BrowserActivity::class.java) =
+        press(fixture, ViewConfiguration.getLongPressTimeout() + 600L, screen = screen)
 
-    private fun press(fixture: WebViewEngineNavigationFixture, holdMillis: Long, canceled: Boolean = false) {
-        fixture.await("窓がフォーカスを得る") { fixture.onActivity { it.hasWindowFocus() } }
+    private fun press(fixture: WebViewEngineNavigationFixture, holdMillis: Long, canceled: Boolean = false, screen: Class<out Activity> = BrowserActivity::class.java) {
+        fixture.await("${screen.simpleName} の窓がフォーカスを得る") { isInFront(screen) { it.hasWindowFocus() } }
         val down = SystemClock.uptimeMillis()
         instrumentation.sendKeySync(KeyEvent(down, down, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 0))
         Thread.sleep(holdMillis)
