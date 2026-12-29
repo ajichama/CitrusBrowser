@@ -52,9 +52,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-/** [startUrl] を渡すと、ほかのアプリからリンクを開いたときと同じく、起動と同時にその URL を開く。 */
-internal fun withEngineNavigationFixture(startUrl: String? = null, test: (WebViewEngineNavigationFixture) -> Unit) {
-    val fixture = WebViewEngineNavigationFixture(startUrl)
+/**
+ * [startUrl] を渡すと、ほかのアプリからリンクを開いたときと同じく、起動と同時にその URL を開く。
+ * [replayedUrl] を渡すと、アプリの更新の後にシステムがタスクを開き直すときと同じ Intent で起動する。
+ */
+internal fun withEngineNavigationFixture(
+    startUrl: String? = null,
+    replayedUrl: String? = null,
+    test: (WebViewEngineNavigationFixture) -> Unit,
+) {
+    val fixture = WebViewEngineNavigationFixture(startUrl, replayedUrl)
     var failure: Throwable? = null
     try {
         fixture.start()
@@ -70,7 +77,10 @@ internal fun withEngineNavigationFixture(startUrl: String? = null, test: (WebVie
 }
 
 /** 設定値・保存履歴を変更せず、実 Activity が既に所有する executor を使う。 */
-internal class WebViewEngineNavigationFixture(private val startUrl: String? = null) : AutoCloseable {
+internal class WebViewEngineNavigationFixture(
+    private val startUrl: String? = null,
+    private val replayedUrl: String? = null,
+) : AutoCloseable {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val lifecycle = ActivityLifecycleMonitorRegistry.getInstance()
     private val browser = AtomicReference<BrowserActivity>()
@@ -102,9 +112,11 @@ internal class WebViewEngineNavigationFixture(private val startUrl: String? = nu
             }
             // Browser が起動 Intent を消費するため、Intent 照合に依存する Scenario は使わない。
             instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, BrowserActivity::class.java).apply {
-                action = if (startUrl == null) Intent.ACTION_MAIN else Intent.ACTION_VIEW
-                if (startUrl != null) data = android.net.Uri.parse(startUrl)
+                val url = startUrl ?: replayedUrl
+                action = if (url == null) Intent.ACTION_MAIN else Intent.ACTION_VIEW
+                if (url != null) data = android.net.Uri.parse(url)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (replayedUrl != null) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             })
         }
         await("本体が RESUMED") {
