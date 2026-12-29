@@ -35,7 +35,7 @@ open class LongPressFixActivity : ThemeActivity() {
         onBackKeyLongPressed()
     }
 
-    private val backPress: BackPressTracker = BackPressTracker { start ->
+    private val backPress: BackPressTracker = BackPressTracker(HeldBackKey.shared) { start ->
         handler.removeCallbacks(longPress)
         if (start) handler.postDelayed(longPress, longPressTimeout.toLong())
     }
@@ -56,7 +56,7 @@ open class LongPressFixActivity : ThemeActivity() {
             if (backEvent.touchX == 0f && backEvent.touchY == 0f) {
                 backPress.press(hasBackKeyLongPressAction)
             } else {
-                backPress.cancel()
+                backPress.gesture()
             }
         }
 
@@ -71,6 +71,9 @@ open class LongPressFixActivity : ThemeActivity() {
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
     }
+
+    /** 前の画面で離していないキーは、[BackPressTracker] が見分ける。 */
+    override fun ignoreBackKeyHeldOnPreviousScreen() = Unit
 
     override fun onStop() {
         super.onStop()

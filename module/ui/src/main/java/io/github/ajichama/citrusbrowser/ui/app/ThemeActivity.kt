@@ -20,8 +20,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
@@ -53,6 +56,29 @@ open class ThemeActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         setupEdgeToEdgeInsets()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Android 13 以前では、ほかの画面で押し始めたキーを離しても戻らない（12 以前）か、長押しを見分けられない（13）。
+        if (HeldBackKey.shared.isHeld && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ignoreBackKeyHeldOnPreviousScreen()
+    }
+
+    /** 「戻る」の長押しでこの画面が開いたとき、押したままのキーを離したことでは閉じない。次に押したときは閉じる。 */
+    protected open fun ignoreBackKeyHeldOnPreviousScreen() {
+        onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            /** 新しく押し始めた。 */
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                HeldBackKey.shared.isHeld = false
+                remove()
+            }
+
+            override fun handleOnBackPressed() {
+                remove()
+                // 前の画面で離していたら、これは新しい「戻る」。
+                if (HeldBackKey.shared.isHeld) HeldBackKey.shared.isHeld = false else onBackPressedDispatcher.onBackPressed()
+            }
+        })
     }
 
     // Android 15〜17 (API 35〜37) の Edge-to-Edge 強制化に伴い、システムバー・画面の切り欠き・IME の余白を適用する

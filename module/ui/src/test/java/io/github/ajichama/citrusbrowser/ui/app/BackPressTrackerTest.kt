@@ -23,7 +23,8 @@ import org.junit.Test
 
 class BackPressTrackerTest {
     private var timer = false
-    private val tracker = BackPressTracker { timer = it }
+    private val held = HeldBackKey()
+    private val tracker = BackPressTracker(held) { timer = it }
 
     @Test
     fun shortPressGoesBackOnceByCallbackOrKey() {
@@ -73,12 +74,51 @@ class BackPressTrackerTest {
         assertFalse(tracker.releaseByKey(canceled = false))
     }
 
+    /**
+     * 長押しの操作で画面が切り替わると、前の画面には取り消しが、次の画面には離したことだけが届く。
+     * Android 14・15・17 では通知だけ、16 では通知と取り消し済みのキー、12 以前ではキーだけが届く。
+     */
+    @Test
+    fun releaseAfterLongPressOnPreviousScreenDoesNotGoBack() {
+        val next = BackPressTracker(held) {}
+        val cancels = listOf<() -> Unit>({ tracker.cancel() }, { tracker.releaseByKey(canceled = true) }, {})
+        for (cancelPrevious in cancels) {
+            tracker.press(true)
+            tracker.onLongPress()
+            cancelPrevious()
+            assertFalse(next.releaseByCallback())
+            assertFalse(next.releaseByKey(canceled = true))
+            assertTrue("次の「戻る」", next.releaseByCallback())
+
+            tracker.press(true)
+            tracker.onLongPress()
+            cancelPrevious()
+            assertFalse(next.releaseByKey(canceled = false))
+            assertTrue("次の「戻る」", next.releaseByCallback())
+        }
+    }
+
+    /** 離したことがアプリに届かなくても、次に押し始めた「戻る」とジェスチャーは無視しない。 */
+    @Test
+    fun newPressOrGestureGoesBackAfterLostRelease() {
+        val next = BackPressTracker(held) {}
+        tracker.press(true)
+        tracker.onLongPress()
+        next.press(true)
+        assertTrue(next.releaseByCallback())
+        tracker.press(true)
+        tracker.onLongPress()
+        next.gesture()
+        assertTrue(next.releaseByCallback())
+    }
+
     /** 端からのジェスチャーは、押し始めを数えない。取り消しの後にも前の長押しを残さない。 */
     @Test
     fun gestureGoesBackEvenAfterACanceledLongPress() {
         tracker.press(true)
         tracker.onLongPress()
         tracker.cancel()
+        tracker.gesture()
         assertTrue(tracker.releaseByCallback())
     }
 }

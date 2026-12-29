@@ -8,9 +8,9 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 49 | 29% |
+| 設定の項目（値を持つもの） | 171 | 50 | 29% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 50 | 44% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
 | 画面 | 46 | 13 | 28% |
 | メニューの項目 | 61 | 0 | 0% |
 
@@ -34,7 +34,7 @@
 | 操作設定 | タブアクション | 入口 | `ps_tab_action` | — |
 | 操作設定 › タブアクション | 感度 (距離) | 設定 | `tab_action_sensitivity` | — |
 | 操作設定 | ブックマーク設定 | 入口 | `ps_bookmark` | — |
-| 操作設定 › ブックマーク設定 | ブックマークフォルダの位置を記憶 | 設定 | `save_bookmark_folder` | — |
+| 操作設定 › ブックマーク設定 | ブックマークフォルダの位置を記憶 | 設定 | `save_bookmark_folder` | `BackKeyTest` |
 | 操作設定 › ブックマーク設定 | ブックマークアイコンアクション | 設定 | `open_bookmark_new_tab` | — |
 | 操作設定 › ブックマーク設定 | アイコンアクション | 設定 | `open_bookmark_icon_action` | — |
 | 操作設定 › ブックマーク設定 › アイテムオプション設定 | サイト | 入口 | `bookmark_option_site` | — |
@@ -321,7 +321,7 @@
 | 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `SearchFromSearchBoxTest`、`ShowSearchBoxActionTest` |
 | 35001 | 検索バーへ貼り付け | `PASTE_SEARCHBOX` | `PasteSearchBoxActionTest` |
 | 35002 | クリップボードのテキストを開く | `PASTE_GO` | `PasteGoSingleActionTest` |
-| 35010 | ブックマーク | `SHOW_BOOKMARK` | — |
+| 35010 | ブックマーク | `SHOW_BOOKMARK` | `BackKeyTest` |
 | 35011 | 履歴 | `SHOW_HISTORY` | — |
 | 35012 | ダウンロード一覧 | `SHOW_DOWNLOADS` | — |
 | 35013 | 設定 | `SHOW_SETTINGS` | `BackKeyTest` |

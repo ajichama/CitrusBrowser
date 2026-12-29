@@ -17,12 +17,24 @@
 package io.github.ajichama.citrusbrowser.ui.app
 
 /**
+ * 長押しの操作が動いた後、まだ離していないか。
+ * 操作で画面が開いたり閉じたりすると、キーを離したことは次の画面に届く。次の画面がそれで戻らないように、画面をまたいで持つ。
+ */
+internal class HeldBackKey {
+    var isHeld = false
+
+    companion object {
+        val shared = HeldBackKey()
+    }
+}
+
+/**
  * 「戻る」を押してから離すまでを追い、離したときに1つ戻るかを決める。
  * 長押しの操作が動いたら戻らない。どの場合も、操作と「戻る」のどちらか1つだけが起きる。
  *
  * @param setTimer 長押しの時間を測り始める（true）か、やめる（false）。時間が来たら [onLongPress] を呼ぶ。
  */
-internal class BackPressTracker(private val setTimer: (Boolean) -> Unit) {
+internal class BackPressTracker(private val held: HeldBackKey, private val setTimer: (Boolean) -> Unit) {
     private var pressing = false
     private var longPressed = false
 
@@ -30,17 +42,26 @@ internal class BackPressTracker(private val setTimer: (Boolean) -> Unit) {
     fun press(hasLongPressAction: Boolean) {
         pressing = true
         longPressed = false
+        held.isHeld = false
         setTimer(hasLongPressAction)
+    }
+
+    /** 端からのジェスチャーの始まり。長押しは測らない。 */
+    fun gesture() {
+        cancel()
+        held.isHeld = false
     }
 
     fun onLongPress() {
         longPressed = true
+        held.isHeld = true
     }
 
-    /** OS の戻る通知が決まった。ジェスチャーは押し始めを数えないので、長押しの後でなければ戻る。 */
+    /** OS の戻る通知が決まった。ジェスチャーは押し始めを数えないので、長押しの後（前の画面での長押しを含む）でなければ戻る。 */
     fun releaseByCallback(): Boolean {
-        val goBack = !longPressed
+        val goBack = !longPressed && !held.isHeld
         cancel()
+        held.isHeld = false
         return goBack
     }
 
@@ -48,6 +69,8 @@ internal class BackPressTracker(private val setTimer: (Boolean) -> Unit) {
     fun releaseByKey(canceled: Boolean): Boolean {
         val goBack = pressing && !longPressed && !canceled
         cancel()
+        // 長押しで画面が切り替わると、前の画面に取り消しが届く。まだ離していないので、印を残す。
+        if (!canceled) held.isHeld = false
         return goBack
     }
 
