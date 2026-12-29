@@ -72,6 +72,13 @@ open class LongPressFixActivity : ThemeActivity() {
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
     }
 
+    override fun onStop() {
+        super.onStop()
+        // 押している間に画面が裏へ回ったら、長押しの操作を動かさない。長押しの後だったことは残す
+        // （長押しで別の画面を開いた後に離しても、戻らないようにするため）。
+        handler.removeCallbacks(longPress)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             when (event.action) {
