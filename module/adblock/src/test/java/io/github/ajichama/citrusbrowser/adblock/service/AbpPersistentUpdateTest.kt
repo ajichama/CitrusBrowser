@@ -202,6 +202,7 @@ class AbpPersistentUpdateTest {
     private class MemoryDao(var entry: AbpEntity?) : AbpDao {
         var beforeMetadata: suspend () -> Unit = {}
         override suspend fun getAll() = listOfNotNull(entry)
+        override fun observeAll() = throw UnsupportedOperationException()
         override suspend fun getById(id: Int) = entry?.takeIf { it.entityId == id }
         override suspend fun inset(abpEntity: AbpEntity): Long = error("再挿入は禁止です。")
         override suspend fun inset(entities: List<AbpEntity>) = error("再挿入は禁止です。")

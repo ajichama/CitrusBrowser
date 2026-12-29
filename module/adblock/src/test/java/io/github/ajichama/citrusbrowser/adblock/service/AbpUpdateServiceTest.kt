@@ -359,6 +359,7 @@ class AbpUpdateServiceTest {
         var checkedWrites = 0
         var beforeMetadata: () -> Unit = {}
         override suspend fun getAll() = listOfNotNull(entry)
+        override fun observeAll() = throw UnsupportedOperationException()
         override suspend fun getById(id: Int) = entry?.takeIf { it.entityId == id }
         override suspend fun inset(abpEntity: AbpEntity): Long = throw AssertionError("購読を再挿入してはいけません。")
         override suspend fun inset(entities: List<AbpEntity>) = throw AssertionError("購読を再挿入してはいけません。")

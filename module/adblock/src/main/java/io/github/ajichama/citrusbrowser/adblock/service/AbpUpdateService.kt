@@ -91,7 +91,7 @@ class AbpUpdateService internal constructor(
                 // バルク再試行やプロセス復元時に、同じ要求で成功した購読を再取得しない。
                 if (current.lastLocalUpdate >= requestedAt && !needsUpdate(current, System.currentTimeMillis())) return@withLock AbpUpdateOutcome.NotModified
                 if (automatic && !needsUpdate(current, System.currentTimeMillis())) return@withLock AbpUpdateOutcome.NotModified
-                val outcome = updateInternal(current, forceUpdate)
+                val outcome = AbpUpdateProgress.shared.running(id) { updateInternal(current, forceUpdate) }
                 if (outcome == AbpUpdateOutcome.Changed) {
                     LocalEventBus.getDefault().notify(BROADCAST_ACTION_UPDATE_AD_BLOCK_DATA)
                 }
