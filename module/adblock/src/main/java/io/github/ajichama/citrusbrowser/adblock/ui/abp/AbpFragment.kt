@@ -19,6 +19,7 @@ package io.github.ajichama.citrusbrowser.adblock.ui.abp
 import android.os.Bundle
 import android.view.*
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -36,12 +37,14 @@ import io.github.ajichama.citrusbrowser.adblock.filter.unified.getFilterDir
 import io.github.ajichama.citrusbrowser.adblock.repository.abp.AbpDatabase
 import io.github.ajichama.citrusbrowser.adblock.repository.abp.AbpEntity
 import io.github.ajichama.citrusbrowser.adblock.repository.abp.AbpFilterStore
+import io.github.ajichama.citrusbrowser.adblock.service.AbpUpdateProgress
 import io.github.ajichama.citrusbrowser.adblock.service.AbpUpdateScheduler
 import io.github.ajichama.citrusbrowser.ui.extensions.applyIconColor
 import io.github.ajichama.citrusbrowser.ui.widget.recycler.OnRecyclerListener
 import javax.inject.Inject
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -53,7 +56,6 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
     internal lateinit var abpDatabase: AbpDatabase
 
     private lateinit var adapter: AbpEntityAdapter
-    private var reloadGeneration = 0
     private val workModel: AbpWorkViewModel by viewModels()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -64,8 +66,8 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
         val activity = activity ?: throw IllegalStateException()
         val recyclerView: RecyclerView = view.findViewById(R.id.recyclerView)
         val fab: FloatingActionButton = view.findViewById(R.id.fab)
+        val updateProgress: View = view.findViewById(R.id.updateProgress)
         adapter = AbpEntityAdapter(activity, mutableListOf(), this@AbpFragment)
-        reloadFromDatabase()
         recyclerView.run {
             layoutManager = LinearLayoutManager(activity)
             adapter = this@AbpFragment.adapter
@@ -77,8 +79,16 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
         val workManager = WorkManager.getInstance(requireContext().applicationContext)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // 更新・有効の切り替え・追加・削除のどれでも、DB が変わるたびに今の値を表示する。
+                launch { abpDatabase.abpDao().observeAll().collect(::showItems) }
+                launch {
+                    // 手動の更新は、失敗の後に間をおいてやり直すのを待つ間も、終わるまで線を出す。
+                    AbpUpdateProgress.shared.state.combine(workModel.pending, ::Pair).collect { (progress, pending) ->
+                        adapter.progress = progress
+                        updateProgress.isVisible = progress.isActive || pending.isNotEmpty()
+                    }
+                }
                 // view が作り直されても、SavedState の実 ID から終端の観測を再接続する。
-                reloadFromDatabase()
                 launch { workModel.errors.collect { Toast.makeText(requireContext(), R.string.abp_update_failed, Toast.LENGTH_SHORT).show() } }
                 launch {
                     // enqueue 完了と SavedState 保存の間に終了した場合も、永続タグから再接続する。
@@ -96,7 +106,6 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
                             val id = UUID.fromString(token.substringAfter(':'))
                             val info = workManager.getWorkInfoByIdFlow(id).first { it == null || it.state.isFinished }
                             if (workModel.finish(token)) {
-                                reloadFromDatabase()
                                 val message = when {
                                     info == null -> R.string.abp_update_expired
                                     info.state != WorkInfo.State.SUCCEEDED -> R.string.abp_update_failed
@@ -124,12 +133,10 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
 
     override fun onRecyclerItemClicked(v: View, position: Int) {
         val appContext = context?.applicationContext ?: return
-        reloadGeneration++
         val entity = adapter.items[position]
         entity.enabled = !entity.enabled
         lifecycleScope.launch {
             abpDatabase.abpDao().setEnabled(entity.entityId, entity.enabled)
-            reloadFromDatabase()
             if (entity.enabled && entity.isNeedUpdate()) {
                 enqueueUpdate(appContext, entity.entityId)
             }
@@ -145,7 +152,6 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
 
     override fun onAddEntity(entity: AbpEntity) {
         val appContext = context?.applicationContext ?: return
-        reloadGeneration++
         lifecycleScope.launch {
             if (entity.entityId > 0) {
                 val previousUrl = abpDatabase.abpDao().getById(entity.entityId)?.url
@@ -156,7 +162,6 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
             } else {
                 entity.entityId = abpDatabase.abpDao().inset(entity).toInt()
             }
-            reloadFromDatabase()
             enqueueUpdate(appContext, entity.entityId)
         }
     }
@@ -175,17 +180,10 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
 
     override fun onDelete(index: Int, entity: AbpEntity) {
         val appContext = context?.applicationContext ?: return
-        reloadGeneration++
         lifecycleScope.launch {
             abpDatabase.abpDao().delete(entity)
             val dir = appContext.getFilterDir()
             AbpFilterStore(dir).delete(entity.entityId)
-            val i = adapter.items.indexOf(entity)
-            if (i >= 0) {
-                adapter.items.removeAt(i)
-                adapter.notifyItemRemoved(i)
-            }
-            reloadFromDatabase()
         }
     }
 
@@ -203,16 +201,9 @@ class AbpFragment : Fragment(), OnRecyclerListener, AddAbpDialog.OnAddItemListen
         workModel.enqueue(entityId) { AbpUpdateScheduler.manualAwait(context, entityId) }
     }
 
-    private fun reloadFromDatabase() {
-        val generation = ++reloadGeneration
-        if (!isAdded || view == null) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val current = abpDatabase.abpDao().getAll()
-            if (generation != reloadGeneration || !isAdded || view == null) return@launch
-            // 通信開始時の古い entity を差し戻さず、削除・URL 編集・無効化の現在値を表示する。
-            adapter.items.clear()
-            adapter.items.addAll(current)
-            adapter.notifyDataSetChanged()
-        }
+    private fun showItems(current: List<AbpEntity>) {
+        adapter.items.clear()
+        adapter.items.addAll(current)
+        adapter.notifyDataSetChanged()
     }
 }
