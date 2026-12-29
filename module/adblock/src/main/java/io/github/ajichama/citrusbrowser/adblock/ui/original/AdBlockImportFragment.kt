@@ -27,14 +27,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import io.github.ajichama.citrusbrowser.adblock.R
 import io.github.ajichama.citrusbrowser.adblock.databinding.FragmentAdBlockImportBinding
 import io.github.ajichama.citrusbrowser.adblock.filter.fastmatch.AdBlockDecoder
 import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlock
-import io.github.ajichama.citrusbrowser.core.utility.utils.ui
 
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -73,10 +75,16 @@ class AdBlockImportFragment : Fragment() {
         bindViews()
         viewModel.event.observe(viewLifecycleOwner, this::onButtonClick)
 
+        // 大きなファイルを読み取っている間に作り直されたときは、読み取りをやめているので、もう一度押せるようにする。
+        viewModel.isButtonEnable *= true
+
         var input: ByteArray? = null
         try {
             input = activity.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         } catch (e: IOException) {
+            e.printStackTrace()
+        } catch (e: SecurityException) {
+            // 画面が作り直されるまでに、ファイルを読む許可がなくなっていることがある。
             e.printStackTrace()
         }
 
@@ -86,14 +94,17 @@ class AdBlockImportFragment : Fragment() {
             viewModel.isExclude *= false
 
             okCallback = {
-                ui {
+                viewLifecycleOwner.lifecycleScope.launch {
                     viewModel.text *= getString(R.string.now_loading)
                     viewModel.isButtonEnable *= false
                     val adBlocks = withContext(Dispatchers.Default) {
                         AdBlockDecoder.decode(Scanner(ByteArrayInputStream(input)), true)
                     }
-                    listener!!.onImport(adBlocks)
-                    parentFragmentManager.popBackStack()
+                    // 裏に回っている間は画面を切り替えられないので、前面に戻るまで待つ。
+                    viewLifecycleOwner.withStarted {
+                        listener!!.onImport(adBlocks)
+                        parentFragmentManager.popBackStack()
+                    }
                 }
             }
         } else {

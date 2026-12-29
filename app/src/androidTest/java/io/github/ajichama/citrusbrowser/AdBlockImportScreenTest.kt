@@ -1,3 +1,14 @@
+/*
+ * Copyright (C) 2026 CitrusBrowser contributors
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software distributed
+ * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+ * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License.
+ */
+
 package io.github.ajichama.citrusbrowser
 
 import android.content.Intent
@@ -118,6 +129,25 @@ class AdBlockImportScreenTest {
                 assertEquals(activity.getString(AdBlockR.string.adblock_file_large_mes), text.text.toString())
                 assertNull("案内を編集できます", text.keyListener)
                 activity.findViewById<Button>(AdBlockR.id.okButton).performClick()
+            }
+            await(scenario, "取り込みの画面が閉じません", shown = false)
+        }
+        assertEquals(setOf("$tag-large.example"), imported())
+    }
+
+    /** 大きなファイルを読み取っている間に画面が作り直されても落ちず、もう一度取り込める。 */
+    @Test(timeout = 90_000)
+    fun recreationWhileReadingLargeFileDoesNotCrash() {
+        val filler = "#" + "x".repeat(1023) + "\n"
+        openImport(filler.repeat(12_000) + "$tag-large.example\n") { scenario ->
+            scenario.onActivity { it.findViewById<Button>(AdBlockR.id.okButton).performClick() }
+            scenario.recreate()
+            await(scenario, "作り直した後に、取り込みの画面が出ません", shown = true)
+            Thread.sleep(2_000)
+            scenario.onActivity { activity ->
+                val ok = activity.findViewById<Button>(AdBlockR.id.okButton)
+                assertTrue("作り直した後に、OK を押せません", ok.isEnabled)
+                ok.performClick()
             }
             await(scenario, "取り込みの画面が閉じません", shown = false)
         }
