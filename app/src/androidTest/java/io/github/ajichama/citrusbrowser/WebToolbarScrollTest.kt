@@ -118,10 +118,37 @@ class WebToolbarScrollTest {
         assertFalse("移った先のページは動かない", fixture.scrollY(top) != 0)
     }
 
-    private fun withBars(url: Int, tab: Int, test: (WebViewEngineNavigationFixture) -> Unit) = withEngineNavigationFixture { fixture ->
+    @Test
+    fun bottomBarReturnsTogetherWithWebBarAtTop() = bottomBarReturnsAtTop(progress = BOTTOM_ALWAYS)
+
+    /** 「上部」にもバーがあるときは、下部のバーは「上部」のバーに合わせて動く。 */
+    @Test
+    fun bottomBarReturnsTogetherWithWebBarAndTopBarAtTop() = bottomBarReturnsAtTop(progress = TOP)
+
+    private fun bottomBarReturnsAtTop(progress: Int) = withBars(url = WEB, tab = BOTTOM, progress = progress) { fixture ->
+        val top = fixture.newTab()
+        loadTallPage(fixture, top, "webbar_bottom_top")
+        val id = fixture.newTab()
+        loadTallPage(fixture, id, "webbar_bottom")
+        fixture.await("開いた直後は、上下のバーが見える") { fixture.urlBar() != null && fixture.tabBar() != null }
+
+        swipe(1700, 700)
+        fixture.await("読み進めると、上下とも隠れる") { fixture.urlBar() == null && fixture.tabBar() == null }
+        fixture.eval(id, "window.scrollTo(0,0)")
+        fixture.await("ページが先頭へ移ると、Webバーが現れる") { fixture.urlBar() != null }
+        fixture.await("ページが先頭へ移ると、下部のバーも現れる") { fixture.tabBar() != null }
+
+        swipe(1700, 700)
+        fixture.await("もう一度、上下とも隠れる") { fixture.urlBar() == null && fixture.tabBar() == null }
+        fixture.onActivity { it.setCurrentTab(it.indexOf(top)) }
+        fixture.await("一番上を表示しているタブへ移ると、Webバーが現れる") { fixture.urlBar() != null }
+        fixture.await("一番上を表示しているタブへ移ると、下部のバーも現れる") { fixture.tabBar() != null }
+    }
+
+    private fun withBars(url: Int, tab: Int, progress: Int = BOTTOM_ALWAYS, test: (WebViewEngineNavigationFixture) -> Unit) = withEngineNavigationFixture { fixture ->
         place(AppPrefs.toolbar_url, url)
         place(AppPrefs.toolbar_tab, tab)
-        place(AppPrefs.toolbar_progress, BOTTOM_ALWAYS)
+        place(AppPrefs.toolbar_progress, progress)
         place(AppPrefs.toolbar_custom1, BOTTOM_ALWAYS)
         fixture.recreate()
         fixture.reapplyPreferences()
@@ -184,6 +211,7 @@ class WebToolbarScrollTest {
     private companion object {
         /** ツールバーの位置の値（ToolbarManager の LOCATION_*）。 */
         const val TOP = 0
+        const val BOTTOM = 1
         const val WEB = 2
         const val WEB_FIXED = 3
         const val BOTTOM_ALWAYS = 8

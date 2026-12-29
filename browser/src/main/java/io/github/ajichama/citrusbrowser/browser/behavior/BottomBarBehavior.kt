@@ -53,8 +53,14 @@ class BottomBarBehavior(context: Context, attrs: AttributeSet) : androidx.coordi
             val height = hidden * bottomBarHeight / topToolbar.height
 
             bottomBar.translationY = Math.min(height, bottomBarHeight).toFloat()
+        } else if (webToolbar.height != 0 && dependency.top == 0) {
+            // 「上部」のバーが無いときは、指の動きで下のバーを動かす（BrowserToolbarManager.onWebViewScroll）。
+            // 「先頭へ」のリンクやタブの切り替えで「Webバー」が現れるときは指が動かないので、ここで一緒に出す。
+            bottomBar.translationY = 0f
         }
-        return true
+        // true を返すと、指のスクロールの後に上のバーが一度に動いたとき（タブの切り替えなど）の通知が、1回飛ばされる。
+        // 上の計算は何度呼ばれても同じ結果になるので、飛ばさせない。
+        return false
     }
 
     fun setExpanded(expanded: Boolean) {
