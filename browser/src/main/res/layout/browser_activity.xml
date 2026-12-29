@@ -43,7 +43,17 @@
                 <com.google.android.material.appbar.AppBarLayout
                     android:id="@+id/appbar"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    app:layout_behavior="io.github.ajichama.citrusbrowser.browser.behavior.TopBarBehavior">
+
+                    <!-- 「Webバー」のツールバー。ページの一番上でだけ現れる（#154）。途中で戻るバーより上に置く -->
+                    <LinearLayout
+                        android:id="@+id/webToolbar"
+                        style="@style/ToolbarStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        app:layout_scrollFlags="scroll" />
 
                     <LinearLayout
                         android:id="@+id/topToolbar"

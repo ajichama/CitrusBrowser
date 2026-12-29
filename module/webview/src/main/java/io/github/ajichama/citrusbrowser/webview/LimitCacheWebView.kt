@@ -293,7 +293,6 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         val bundle = Bundle()
         tabData.webView.saveState(bundle)
         tabSaveData.put(tabData.id, bundle)
-        tabData.webView.setEmbeddedTitleBarMethod(null)
         tabData.webView.destroy()
     }
 

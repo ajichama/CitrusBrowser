@@ -183,7 +183,9 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         }
     }
 
-    private val scrollChangedListener: OnScrollChangedListener = { webView, _, t, _, _ ->
+    private val scrollChangedListener: OnScrollChangedListener = { webView, _, t, _, oldT ->
+        // はじいた勢いや、ページの中の「先頭へ」のリンクで一番上に着いたとき。指で戻している間は TopBarBehavior が動かす。
+        if (t <= 0 && oldT > 0 && !webView.isTouching) toolbar.showWebToolbar(true)
         binding.apply {
             webViewFastScroller.onPageScroll()
             webViewPageFastScroller?.onScrollWebView(webView)
@@ -324,7 +326,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         binding.topToolbar.viewTreeObserver.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
                 binding.topToolbar.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                binding.coordinator.setToolbarHeight(binding.topToolbar.height)
+                binding.coordinator.setToolbarHeight(binding.webToolbar.height + binding.topToolbar.height)
                 tabManager.onLayoutCreated()
                 binding.bottomAlwaysOverlayToolbarPadding.height = binding.bottomAlwaysOverlayToolbar.height
             }
@@ -534,7 +536,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         ViewCompat.setOnApplyWindowInsetsListener(appbar) { view, insets ->
             val statusBarShown = insets.isVisible(WindowInsetsCompat.Type.statusBars())
             val cutoutTop = insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
-            val hasTopToolbar = binding.topToolbar.height > 0 || binding.topAlwaysToolbar.height > 0
+            val hasTopToolbar = binding.webToolbar.height > 0 || binding.topToolbar.height > 0 || binding.topAlwaysToolbar.height > 0
             view.updatePadding(top = if (!statusBarShown && hasTopToolbar) cutoutTop else 0)
             insets
         }
@@ -542,6 +544,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         val reapply = View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if ((bottom > top) != (oldBottom > oldTop)) ViewCompat.requestApplyInsets(appbar)
         }
+        binding.webToolbar.addOnLayoutChangeListener(reapply)
         binding.topToolbar.addOnLayoutChangeListener(reapply)
         binding.topAlwaysToolbar.addOnLayoutChangeListener(reapply)
     }
@@ -791,7 +794,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         binding.toolbarPadding.setBlackColorMode(mode)
         binding.bottomAlwaysOverlayToolbarPadding.setBlackColorMode(mode)
 
-        webViewBehavior.adjustWebView(tab, binding.topToolbar.height + binding.bottomOverlayLayout.height)
+        webViewBehavior.adjustWebView(tab, binding.webToolbar.height + binding.topToolbar.height + binding.bottomOverlayLayout.height)
     }
 
     override fun onPageFinished() {
@@ -1019,8 +1022,6 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             val persist = !isPrivateMode && !oldWeb.isPrivate && stateUrl.isNotEmpty()
             closedTabs.push(ClosedTabs.Entry(outState, stateUrl, oldData.title.orEmpty(), oldData.tabType, persist))
         }
-
-        oldWeb.setEmbeddedTitleBarMethod(null)
 
         val closedUrl = oldData.url
         tabManagerIn.remove(target)

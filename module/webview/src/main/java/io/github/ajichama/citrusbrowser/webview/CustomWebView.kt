@@ -186,8 +186,6 @@ interface CustomWebView {
 
     fun setMyOnScrollChangedListener(l: OnScrollChangedListener?)
 
-    fun setEmbeddedTitleBarMethod(view: View?): Boolean
-
     fun notifyFindDialogDismissedMethod(): Boolean
 
     fun setOverScrollModeMethod(arg: Int): Boolean

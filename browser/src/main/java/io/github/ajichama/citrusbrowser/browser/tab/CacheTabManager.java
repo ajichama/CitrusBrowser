@@ -251,7 +251,6 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
     public void destroy() {
         synchronized (mTabCache) {
             for (MainTabData data : mTabCache.values()) {
-                data.mWebView.setEmbeddedTitleBarMethod(null);
                 data.mWebView.destroy();
             }
         }
@@ -400,7 +399,6 @@ public class CacheTabManager implements TabManager, TabCache.OnCacheOverFlowList
         mWebBrowser.rememberTabSwitches(tabData);
         mTabStorage.saveWebView(tabData);
         mTabStorage.saveIndexData();
-        tabData.mWebView.setEmbeddedTitleBarMethod(null);
         tabData.mWebView.destroy();
         int index = mTabStorage.indexOf(tabData.getId());
         tabFaviconManager.setFavicon(mTabView.get(index), mTabStorage.getIndexData(index));

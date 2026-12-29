@@ -60,11 +60,13 @@ interface ToolbarManager {
     fun scrollTabTo(position: Int)
     fun removeTab(no: Int)
     fun addTab(id: Int, view: View)
-    fun setWebViewTitleBar(web: CustomWebView, combine: Boolean)
+    fun setWebViewTitleBar(combine: Boolean)
+
+    /** 「Webバー」を使っていれば、隠れていても出す（ページの一番上へ移ったとき）。 */
+    fun showWebToolbar(animate: Boolean)
     fun setOnTabClickListener(l: TabLayout.OnTabClickListener)
     fun showGeolocationPermissionPrompt(view: View)
     fun hideGeolocationPermissionPrompt(view: View)
-    fun isContainsWebToolbar(ev: MotionEvent): Boolean
     fun onWebViewScroll(web: CustomWebView, e1: MotionEvent, e2: MotionEvent, distanceX: Float, distanceY: Float)
     fun onWebViewTapUp()
 
