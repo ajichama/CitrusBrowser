@@ -99,7 +99,6 @@ import io.github.ajichama.citrusbrowser.ui.dialog.JsAlertDialog
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import io.github.ajichama.citrusbrowser.ui.settings.PreferenceConstants
 import io.github.ajichama.citrusbrowser.ui.theme.ThemeData
-import io.github.ajichama.citrusbrowser.ui.utils.checkStoragePermission
 import io.github.ajichama.citrusbrowser.ui.widget.longToast
 import io.github.ajichama.citrusbrowser.webview.CustomWebChromeClient
 import io.github.ajichama.citrusbrowser.webview.CustomWebView
@@ -367,12 +366,7 @@ class WebClient(
         // ページの配色は、書き込んだときにだけ WebView へ反映される（読み出しは包みの側の値）ので、常に書き込む。
         setting.webTheme = tabSettings.webTheme
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            setting.safeBrowsingEnabled = AppPrefs.safe_browsing.get()
-        } else {
-            @Suppress("DEPRECATION")
-            setting.saveFormData = noPrivate && AppPrefs.save_formdata.get()
-        }
+        setting.safeBrowsingEnabled = AppPrefs.safe_browsing.get()
 
         setting.setAppCachePath(activity.appCacheFilePath)
 
@@ -946,15 +940,7 @@ class WebClient(
     private fun onDownloadStart(web: CustomWebView, url: String, userAgent: String, contentDisposition: String, mimetype: String, contentLength: Long) {
         val referrer = web.url
         if (url.startsWith("blob")) {
-            if (controller.applicationContextInfo.checkStoragePermission()) {
-                web.evaluateJavascript(activity.getBlobDownloadJavaScript(url, controller.secretKey), null)
-            } else {
-                ui {
-                    if (controller.requestStoragePermission()) {
-                        web.evaluateJavascript(activity.getBlobDownloadJavaScript(url, controller.secretKey), null)
-                    }
-                }
-            }
+            web.evaluateJavascript(activity.getBlobDownloadJavaScript(url, controller.secretKey), null)
             return
         }
 
@@ -993,15 +979,7 @@ class WebClient(
     }
 
     private fun actionDownload(url: String, referrer: String?, userAgent: String, contentDisposition: String, mimetype: String, contentLength: Long) {
-        if (controller.applicationContextInfo.checkStoragePermission()) {
-            activity.showDialog(DownloadDialog(url, userAgent, contentDisposition, mimetype, contentLength, referrer), "download")
-        } else {
-            ui {
-                if (controller.requestStoragePermission()) {
-                    activity.showDialog(DownloadDialog(url, userAgent, contentDisposition, mimetype, contentLength, referrer), "download")
-                }
-            }
-        }
+        activity.showDialog(DownloadDialog(url, userAgent, contentDisposition, mimetype, contentLength, referrer), "download")
     }
 
     private fun actionOpen(url: String, referrer: String?, userAgent: String, contentDisposition: String, mimetype: String, contentLength: Long) {

@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Rect
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -179,7 +178,6 @@ class PageColorWebViewTest {
     }
 
     @Test fun algorithmDarkensPlainPageOnlyWhenAllowed() {
-        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
         create()
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING))
         mode(PageColorMode.SITE_DARK)
@@ -189,7 +187,6 @@ class PageColorWebViewTest {
         awaitLuminance(dark = true)
     }
 
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
     private fun awaitLuminance(dark: Boolean) {
         val deadline = SystemClock.elapsedRealtime() + 5000
         var luminance = -1.0

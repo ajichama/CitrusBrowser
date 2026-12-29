@@ -101,7 +101,7 @@ class FullscreenBarsTest {
                 BrowserActivity::class.java.getDeclaredMethod("setFullscreenIfEnable").apply { isAccessible = true }.invoke(activity)
             }
             fixture.load(id, fixture.server.page("video_" + "abcd"[index]))
-            fixture.eval(id, "document.body.innerHTML='<div id=v style=\"position:fixed;inset:0;background:#ff00ff\"></div>';" +
+            fixture.eval(id, "document.body.innerHTML='<div id=v style=\"position:fixed;top:0;left:0;width:100%;height:100%;background:#ff00ff\"></div>';" +
                 "document.getElementById('v').onclick=function(){this.requestFullscreen()};1")
             Thread.sleep(500)
             tapCenter(fixture, id)

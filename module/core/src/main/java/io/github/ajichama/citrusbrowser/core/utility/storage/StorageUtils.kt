@@ -22,15 +22,11 @@ import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
-import androidx.annotation.RequiresApi
 import java.io.File
 import java.lang.reflect.InvocationTargetException
 
 
-fun Context.getStorageList(): List<StorageInfo> = getStorageListApi24()
-
-@RequiresApi(Build.VERSION_CODES.N)
-private fun Context.getStorageListApi24(): List<StorageInfo> {
+fun Context.getStorageList(): List<StorageInfo> {
     val storages = getStorages()
     val storageList = mutableListOf<StorageInfo>()
     storages.forEach {
@@ -44,7 +40,6 @@ private fun Context.getStorageListApi24(): List<StorageInfo> {
     return storageList
 }
 
-@RequiresApi(Build.VERSION_CODES.N)
 fun Context.getStorages(): List<StorageVolume> {
     val manager = getSystemService(Context.STORAGE_SERVICE) as StorageManager
     return manager.storageVolumes
@@ -52,7 +47,6 @@ fun Context.getStorages(): List<StorageVolume> {
 
 // getPath のリフレクションは、directory が無い API 30 未満の分岐だけで使う。
 @SuppressLint("SoonBlockedPrivateApi")
-@RequiresApi(Build.VERSION_CODES.N)
 fun StorageVolume.resolvePath(): String? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         return directory?.absolutePath

@@ -19,8 +19,6 @@ package io.github.ajichama.citrusbrowser.core.utility.storage
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.utility.utils.BrowserSchemeCompat
@@ -30,12 +28,7 @@ const val DEFAULT_DOWNLOAD_PATH = "citrus://download"
 
 fun Uri.toDocumentFile(context: Context): DocumentFile {
     if (BrowserSchemeCompat.normalizeUrl(toString()) == DEFAULT_DOWNLOAD_PATH) {
-        return DocumentFile.fromFile(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            File("/Downloads")
-        } else {
-            @Suppress("DEPRECATION")
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        })
+        return DocumentFile.fromFile(File("/Downloads"))
     }
     return when (scheme) {
         ContentResolver.SCHEME_CONTENT -> if (isTreeUri()) {

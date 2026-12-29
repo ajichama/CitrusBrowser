@@ -113,7 +113,6 @@
     <string name="clear_cookie">Очистить cookies</string>
     <string name="clear_database">Очистить базы данных HTML5</string>
     <string name="clear_password">Очистить пароли</string>
-    <string name="clear_formdata">Очистить данные форм</string>
     <string name="clear_favicon">Очистить кеш значков</string>
     <string name="close_all_tabs">Закрыть все вкладки</string>
     <string name="search">Поиск</string>
@@ -253,10 +252,7 @@
     <string name="download_service">служба загрузки</string>
     <string name="download_notify">Состояние загрузки</string>
 
-    <string name="permission_probrem">Недостаточно разрешений</string>
-    <string name="request_permission_storage_setting">Нажмите [Разрешить доступ] и включите хранилище</string>
     <string name="confirm_permission_storage">Для использования этой функции необходим доступ к хранилищу</string>
-    <string name="confirm_permission_storage_app">Для использования этого приложения необходим доступ к хранилищу</string>
 
     <string name="not_bookmark_file">Этот файл не является HTML-файлом закладок.</string>
 
@@ -285,7 +281,6 @@
     <string name="caches">Кеш</string>
     <string name="cookies">Cookies</string>
     <string name="passwords">Пароли</string>
-    <string name="formData">Данные форм</string>
     <string name="html5Database">Базы данных HTML5</string>
     <string name="geolocation_permissions">Разрешения на геолокацию</string>
     <string name="recent_search_queries">Последние поисковые запросы</string>

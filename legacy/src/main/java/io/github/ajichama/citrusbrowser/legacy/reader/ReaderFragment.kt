@@ -18,7 +18,6 @@ package io.github.ajichama.citrusbrowser.legacy.reader
 
 import android.graphics.Typeface
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.Spanned
 import android.text.style.ImageSpan
@@ -37,7 +36,6 @@ import io.github.ajichama.citrusbrowser.legacy.R
 import io.github.ajichama.citrusbrowser.ui.dialog.ProgressDialog
 import io.github.ajichama.citrusbrowser.ui.extensions.decodePunyCodeUrlHost
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
-import io.github.ajichama.citrusbrowser.ui.utils.checkStoragePermission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -68,8 +66,7 @@ class ReaderFragment : Fragment() {
 
         val fontPath = AppPrefs.reader_text_font.get()
         if (fontPath.isNotEmpty()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && fontPath.startsWith("content")) {
+            if (fontPath.startsWith("content")) {
                 val fd = runCatching { requireContext().contentResolver.openFileDescriptor(Uri.parse(fontPath), "r") }.getOrNull()
                 if (fd != null) {
                     fd.use { bodyTextView.typeface = Typeface.Builder(it.fileDescriptor).build() }
@@ -77,10 +74,7 @@ class ReaderFragment : Fragment() {
                     Toast.makeText(activity, R.string.font_not_found, Toast.LENGTH_SHORT).show()
                 }
             } else {
-                if (!activity.checkStoragePermission()) {
-                    Toast.makeText(activity, R.string.font_not_found, Toast.LENGTH_SHORT).show()
-                    return
-                }
+                // Android 9 以前で選んだフォントは、アプリの中へ写したファイルの場所で保存されている。
                 val isPath = fontPath.startsWith('/')
                 val path = if (isPath) fontPath else Uri.parse(fontPath).path!!
                 val font = File(path)

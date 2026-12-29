@@ -96,7 +96,6 @@ public class AppPrefs {
     public static final IntContainer download_action = new IntContainer("download_action", PreferenceConstants.DOWNLOAD_AUTO);
     public static final StringContainer download_folder = new StringContainer("download_folder", DEFAULT_DOWNLOAD_PATH);
     public static final BooleanContainer pause_web_background = new BooleanContainer("pause_web_background", true);
-    public static final BooleanContainer save_formdata = new BooleanContainer("save_formdata", true);
     //TODO: Restore this when Google fixes the bug where the WebView is blank after calling onPause followed by onResume.
     //public static final BooleanContainer pause_web_tab_change = new BooleanContainer("pause_web_tab_change", true);
     public static final BooleanContainer web_app_cache = new BooleanContainer("web_app_cache", true);

@@ -92,7 +92,6 @@ import io.github.ajichama.citrusbrowser.ui.dialog.SeekBarDialog
 import io.github.ajichama.citrusbrowser.ui.extensions.decodePunyCodeUrl
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import io.github.ajichama.citrusbrowser.ui.utils.PackageUtils
-import io.github.ajichama.citrusbrowser.ui.utils.checkStoragePermission
 import io.github.ajichama.citrusbrowser.ui.utils.makeUrlFromQuery
 import io.github.ajichama.citrusbrowser.ui.widget.ContextMenuTitleView
 import io.github.ajichama.citrusbrowser.webview.CustomWebView
@@ -1067,13 +1066,8 @@ class ActionExecutor(
                     @Suppress("DEPRECATION")
                     controller.activity.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createOneShot(
-                            (action as VibrationSingleAction).time.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
-                } else {
-                    @Suppress("DEPRECATION")
-                    vibrator.vibrate((action as VibrationSingleAction).time.toLong())
-                }
+                vibrator.vibrate(VibrationEffect.createOneShot(
+                        (action as VibrationSingleAction).time.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
             }
             SingleAction.TOAST -> Toast.makeText(controller.applicationContextInfo, (action as ToastAction).text, Toast.LENGTH_SHORT).show()
             SingleAction.PRIVATE -> {
@@ -1148,33 +1142,15 @@ class ActionExecutor(
     }
 
     private fun CustomWebView.saveBlob(url: String, type: Int) {
-        requireStoragePermission {
-            webView.evaluateJavascript(controller.activity.getBlobDownloadJavaScript(url, controller.secretKey, type), null)
-        }
+        webView.evaluateJavascript(controller.activity.getBlobDownloadJavaScript(url, controller.secretKey, type), null)
     }
 
     private fun DownloadDialog.show() {
-        requireStoragePermission {
-            show(controller.activity.supportFragmentManager, "")
-        }
+        show(controller.activity.supportFragmentManager, "")
     }
 
     private fun DownloadFile.download() {
-        requireStoragePermission {
-            controller.activity.download(getDownloadFolderUri(controller.applicationContextInfo), this, null)
-        }
-    }
-
-    private inline fun requireStoragePermission(crossinline block: () -> Unit) {
-        if (controller.applicationContextInfo.checkStoragePermission()) {
-            block()
-        } else {
-            ui {
-                if (controller.requestStoragePermission()) {
-                    block()
-                }
-            }
-        }
+        controller.activity.download(getDownloadFolderUri(controller.applicationContextInfo), this, null)
     }
 
     private fun performNewTabLink(perform: Int, tab: MainTabData, url: String, @TabType type: Int): Boolean {

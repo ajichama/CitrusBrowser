@@ -114,7 +114,6 @@
     <string name="clear_cookie">Çerezleri temizle</string>
     <string name="clear_database">HTML5 veritabanını temizle</string>
     <string name="clear_password">Şifreleri temizle</string>
-    <string name="clear_formdata">Form verilerini temizle</string>
     <string name="clear_favicon">Favicon önbelleğini temizle</string>
     <string name="close_all_tabs">Tüm sekmeleri kapat</string>
     <string name="search">Ara</string>
@@ -255,10 +254,7 @@
     <string name="download_service">indirme hizmeti</string>
     <string name="download_notify">İndirme durumu</string>
 
-    <string name="permission_probrem">Yetersiz izin</string>
-    <string name="request_permission_storage_setting">Lütfen [erişim hakkı] üzerine dokunun ve depolamayı etkinleştirin</string>
     <string name="confirm_permission_storage">Bu işlevi kullanmak için depolama erişimine ihtiyacınız var.</string>
-    <string name="confirm_permission_storage_app">Bu uygulamayı kullanmak için depolama erişimine ihtiyacınız var.</string>
 
     <string name="not_bookmark_file">Bu dosya yer imi html dosyası değil.</string>
 
@@ -287,7 +283,6 @@
     <string name="caches">Önbellekler</string>
     <string name="cookies">Çerezler</string>
     <string name="passwords">Şifreler</string>
-    <string name="formData">Form verisi</string>
     <string name="html5Database">HTML5 Veritabanları</string>
     <string name="geolocation_permissions">Coğrafi konum izinleri</string>
     <string name="recent_search_queries">Son arama sorguları</string>

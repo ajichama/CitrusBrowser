@@ -18,11 +18,11 @@
 object Build {
     const val compile_sdk_version = 37
     const val build_tools_version = "37.0.0"
-    const val min_sdk_version = 26
+    const val min_sdk_version = 29
     const val target_sdk_version = 37
 }
 
-// Gecko プレビューだけの要件。本体（API26 以上）の SDK・依存 graph へ混ぜない。
+// Gecko プレビューだけの要件。本体（API29 以上）の SDK・依存 graph へ混ぜない。
 object GeckoPreview {
     const val minSdk = 26
     const val compileSdk = 37

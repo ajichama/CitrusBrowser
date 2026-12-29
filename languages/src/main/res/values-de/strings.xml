@@ -113,7 +113,6 @@
     <string name="clear_cookie">Cookies löschen</string>
     <string name="clear_database">HTML5 Datenbanken löschen</string>
     <string name="clear_password">Passwörter löschen</string>
-    <string name="clear_formdata">Formulardaten löschen</string>
     <string name="clear_favicon">Zwischenspeicher Seiten-Logos (FavIcons) löschen</string>
     <string name="close_all_tabs">Alle Reiter schließen</string>
     <string name="search">Suchen</string>
@@ -254,10 +253,7 @@
     <string name="download_service">Download-Service</string>
     <string name="download_notify">Download Status</string>
 
-    <string name="permission_probrem">Unzureichende Berechtigung</string>
-    <string name="request_permission_storage_setting">Bitte tippen Sie auf [Zugriffsrecht] und aktivieren Sie die Speicherung.</string>
     <string name="confirm_permission_storage">Sie benötigen Speicherzugriff, um diese Funktion nutzen zu können.</string>
-    <string name="confirm_permission_storage_app">Sie benötigen Speicherzugriff, um diese Anwendung nutzen zu können.</string>
 
     <string name="not_bookmark_file">Diese Datei ist keine Lesezeichen-HTML-Datei.</string>
 
@@ -286,7 +282,6 @@
     <string name="caches">Zwischenspeicher</string>
     <string name="cookies">Cookies</string>
     <string name="passwords">Passwörter</string>
-    <string name="formData">Formulardaten</string>
     <string name="html5Database">HTML5 Datenbanken</string>
     <string name="geolocation_permissions">Geolokalisierungsberechtigungen</string>
     <string name="recent_search_queries">Letzte Suchanfragen</string>

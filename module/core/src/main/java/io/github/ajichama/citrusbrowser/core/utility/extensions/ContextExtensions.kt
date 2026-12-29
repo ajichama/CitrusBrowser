@@ -22,7 +22,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Point
-import android.os.Build
 import android.util.TypedValue
 import android.view.WindowManager
 import android.webkit.WebSettings
@@ -117,12 +116,7 @@ fun Context.getVersionName(): String {
 
 fun Context.getVersionCode(): Long {
     val info = packageManager.getPackageInfo(packageName, 0)
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        info.longVersionCode
-    } else {
-        @Suppress("DEPRECATION")
-        info.versionCode.toLong()
-    }
+    return info.longVersionCode
 }
 
 fun Context.getBitmap(drawableId: Int): Bitmap {

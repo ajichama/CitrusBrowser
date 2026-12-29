@@ -18,8 +18,6 @@ package io.github.ajichama.citrusbrowser.legacy.settings.activity
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
@@ -28,8 +26,6 @@ import io.github.ajichama.citrusbrowser.core.READER_FONT_NAME
 import io.github.ajichama.citrusbrowser.legacy.R
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
 
 class ReaderSettingsFragment : CitrusPreferenceFragment() {
     private lateinit var readerTextFont: Preference
@@ -77,23 +73,7 @@ class ReaderSettingsFragment : CitrusPreferenceFragment() {
                 val file = File(context.filesDir, READER_FONT_NAME)
                 if (file.exists()) file.delete()
 
-                val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    it.toString()
-                } else {
-                    var path = Uri.fromFile(file).toString()
-                    try {
-                        context.contentResolver.openInputStream(it)?.use { input ->
-                            FileOutputStream(file).use { os ->
-                                input.copyTo(os)
-                            }
-                        }
-                    } catch (e: IOException) {
-                        path = ""
-                    }
-                    path
-                }
-
-                setReaderFont(uri)
+                setReaderFont(it.toString())
             }
         }
     }

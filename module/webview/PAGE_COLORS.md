@@ -23,7 +23,7 @@
 - アプリUIと独立した明暗、`matchMedia`とサイトCSSの反映
 - 設定を切り替えてもDOM入力・JavaScriptの状態・読込回数を保持すること
 - コピーと復元、旧グローバル値の単一key移行、ActivityへのContext連鎖
-- API26以上かつ対応WebViewで、ページ描画のPixelCopyによる自動暗色化確認
+- 対応WebViewで、ページ描画のPixelCopyによる自動暗色化確認
 
 実機で`PageColorWebViewTest`の5件が初回・最終再実行とも失敗・スキップ0ですべて成功しました。既存DOMの入力・JavaScript状態・読込回数を保持した配色切替、アプリUIからの独立、旧key移行、コピー・復元、ActivityへのContext連鎖、PixelCopyでの暗色化を確認しています。
 

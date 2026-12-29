@@ -22,7 +22,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.appcompat.app.AlertDialog
 import androidx.documentfile.provider.DocumentFile
@@ -35,17 +34,8 @@ import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 
 
 fun createFileOpenIntent(context: Context, uri: Uri, mimeType: String, name: String): Intent {
-    val target = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
-            val provider = (context.applicationContext as BrowserApplication).providerManager.downloadFileProvider
-            provider.getUriFromUri(uri)
-        }
-        else -> {
-            val provider = (context.applicationContext as BrowserApplication).providerManager.downloadFileProvider
-            val path = uri.path ?: ""
-            if (uri.scheme == "file") provider.getUriFromPath(path) else provider.getUriFromUri(uri)
-        }
-    }
+    val provider = (context.applicationContext as BrowserApplication).providerManager.downloadFileProvider
+    val target = provider.getUriFromUri(uri)
 
     var resolvedMineType = getMimeType(name)
     if (resolvedMineType == MIME_TYPE_UNKNOWN) {
@@ -63,11 +53,10 @@ private const val MIME_TYPE_APK = "application/vnd.android.package-archive"
 /**
  * アプリ内からダウンロードしたファイルを開く。
  * APK を開くときに、このアプリが「不明なアプリのインストール」を許可されていなければ、
- * 理由を示して設定の画面へ案内する（Android 8 以降）。
+ * 理由を示して設定の画面へ案内する。
  */
 fun Context.startFileOpenActivity(intent: Intent) {
-    if (intent.type == MIME_TYPE_APK && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-        !packageManager.canRequestPackageInstalls()) {
+    if (intent.type == MIME_TYPE_APK && !packageManager.canRequestPackageInstalls()) {
         AlertDialog.Builder(this)
             .setTitle(R.string.install_unknown_apps_title)
             .setMessage(R.string.install_unknown_apps_message)
@@ -90,25 +79,23 @@ fun getDownloadFolderUri(context: Context): Uri {
 }
 
 fun Context.registerDownloadNotification() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        val service = NotificationChannel(
-            NOTIFICATION_CHANNEL_DOWNLOAD_SERVICE,
-            getString(R.string.download_service),
-            NotificationManager.IMPORTANCE_MIN)
+    val service = NotificationChannel(
+        NOTIFICATION_CHANNEL_DOWNLOAD_SERVICE,
+        getString(R.string.download_service),
+        NotificationManager.IMPORTANCE_MIN)
 
-        service.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+    service.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
 
-        val notify = NotificationChannel(
-                NOTIFICATION_CHANNEL_DOWNLOAD_NOTIFY,
-                getString(R.string.download_notify),
-                NotificationManager.IMPORTANCE_LOW)
+    val notify = NotificationChannel(
+            NOTIFICATION_CHANNEL_DOWNLOAD_NOTIFY,
+            getString(R.string.download_notify),
+            NotificationManager.IMPORTANCE_LOW)
 
-        notify.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+    notify.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
 
-        manager.createNotificationChannels(listOf(service, notify))
-    }
+    manager.createNotificationChannels(listOf(service, notify))
 }
 
 fun DownloadFileInfo.createFileOpenIntent(context: Context, downloadedFile: DocumentFile): Intent {

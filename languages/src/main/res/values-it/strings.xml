@@ -113,7 +113,6 @@
     <string name="clear_cookie">Cancella cookie</string>
     <string name="clear_database">Cancella database HTML5</string>
     <string name="clear_password">Cancella password</string>
-    <string name="clear_formdata">Cancella i dati del modulo</string>
     <string name="clear_favicon">Cancella la cache dei favicon</string>
     <string name="close_all_tabs">Chiudi tutte le schede</string>
     <string name="search">Ricerca</string>
@@ -250,10 +249,7 @@
     <string name="download_service">Servizio di download</string>
     <string name="download_notify">Stato del download</string>
 
-    <string name="permission_probrem">Iautorizzazione insufficiente</string>
-    <string name="request_permission_storage_setting">Si prega di toccare [accesso a destra] e abilitare la memorizzazione</string>
     <string name="confirm_permission_storage">È necessario l\'accesso all\'archiviazione per utilizzare questa funzione</string>
-    <string name="confirm_permission_storage_app">Hai bisogno dell\'accesso all\'archiviazione per utilizzare questa app</string>
 
     <string name="not_bookmark_file">Questo file non è un file segnalibro html</string>
 
@@ -282,7 +278,6 @@
     <string name="caches">Cache</string>
     <string name="cookies">Cookie</string>
     <string name="passwords">Password</string>
-    <string name="formData">Dati del modulo</string>
     <string name="html5Database">Banche dati HTML5</string>
     <string name="geolocation_permissions">Autorizzazioni di geolocalizzazione</string>
     <string name="recent_search_queries">Query di ricerca recenti</string>

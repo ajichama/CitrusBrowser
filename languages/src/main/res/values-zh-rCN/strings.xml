@@ -114,7 +114,6 @@
     <string name="clear_cookie">清除 Cookie</string>
     <string name="clear_database">清除 HTML5 数据库</string>
     <string name="clear_password">清除密码</string>
-    <string name="clear_formdata">清除表单数据</string>
     <string name="clear_favicon">清除网站图标缓存</string>
     <string name="close_all_tabs">关闭所有标签页</string>
     <string name="search">搜索</string>
@@ -255,10 +254,7 @@
     <string name="download_service">下载服务</string>
     <string name="download_notify">下载状态</string>
 
-    <string name="permission_probrem">权限不足</string>
-    <string name="request_permission_storage_setting">请点击 [访问权限] 并启用存储空间权限</string>
     <string name="confirm_permission_storage">需要存储空间权限以使用此功能</string>
-    <string name="confirm_permission_storage_app">需要存储空间权限以使用此应用</string>
 
     <string name="not_bookmark_file">此文件不是书签 html 文件。</string>
 
@@ -287,7 +283,6 @@
     <string name="caches">缓存</string>
     <string name="cookies">Cookie</string>
     <string name="passwords">密码</string>
-    <string name="formData">表单数据</string>
     <string name="html5Database">HTML5 数据库</string>
     <string name="geolocation_permissions">地理位置信息权限</string>
     <string name="recent_search_queries">最近搜索记录</string>

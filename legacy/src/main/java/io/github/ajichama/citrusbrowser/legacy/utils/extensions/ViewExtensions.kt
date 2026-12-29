@@ -20,13 +20,10 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
-import android.os.Build
 import android.provider.MediaStore
-import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.documentfile.provider.DocumentFile
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_MHTML
-import io.github.ajichama.citrusbrowser.core.utility.extensions.getWritableFileOrNull
 import io.github.ajichama.citrusbrowser.core.utility.log.ErrorReport
 import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeType
 import io.github.ajichama.citrusbrowser.core.utility.utils.ui
@@ -47,17 +44,6 @@ import java.io.IOException
 
 fun CustomWebView.saveArchive(downloadsDao: DownloadsDao, root: DocumentFile, file: DownloadFile) {
     ui {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            val outFile = root.uri.getWritableFileOrNull()
-
-            if (outFile != null && outFile.exists()) {
-                val downloadedFile = File(outFile, file.name!!)
-                saveWebArchiveMethod(downloadedFile.toString())
-                onDownload(webView.context, downloadsDao, root, file, DocumentFile.fromFile(downloadedFile), true, downloadedFile.length())
-                return@ui
-            }
-        }
-
         val context = webView.context
         val tmpFile = File(context.cacheDir, "page.tmp")
         saveWebArchiveMethod(tmpFile.absolutePath)
@@ -77,7 +63,7 @@ fun CustomWebView.saveArchive(downloadsDao: DownloadsDao, root: DocumentFile, fi
 
             val name = file.name!!
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && root.uri.scheme == "file") {
+            if (root.uri.scheme == "file") {
                 context.copyArchive(downloadsDao, tmpFile, name, file)
                 return@ui
             }
@@ -103,7 +89,6 @@ fun CustomWebView.saveArchive(downloadsDao: DownloadsDao, root: DocumentFile, fi
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.Q)
 private suspend fun Context.copyArchive(downloadsDao: DownloadsDao, tmpFile: File, name: String, file: DownloadFile) {
     val values = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, name)

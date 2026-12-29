@@ -16,18 +16,14 @@
 
 package io.github.ajichama.citrusbrowser.download.ui
 
-import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.widget.Toast
 import dagger.hilt.android.AndroidEntryPoint
-import jp.hazuki.asyncpermissions.AsyncPermissions
-import jp.hazuki.asyncpermissions.PermissionResult
 import io.github.ajichama.citrusbrowser.core.MIME_TYPE_UNKNOWN
 import io.github.ajichama.citrusbrowser.core.utility.storage.toDocumentFile
 import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeTypeFromExtension
@@ -42,8 +38,6 @@ import io.github.ajichama.citrusbrowser.download.core.downloader.Downloader
 import io.github.ajichama.citrusbrowser.download.getDownloadDocumentFile
 import io.github.ajichama.citrusbrowser.ui.app.ThemeActivity
 import io.github.ajichama.citrusbrowser.ui.dialog.ProgressDialog
-import io.github.ajichama.citrusbrowser.ui.utils.checkStoragePermission
-import io.github.ajichama.citrusbrowser.ui.utils.openRequestPermissionSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -71,14 +65,6 @@ class FastDownloadActivity : ThemeActivity() {
         }
 
         ui {
-            if (!checkStoragePermission()) {
-                val permissions = AsyncPermissions(this@FastDownloadActivity)
-                if (!requestStoragePermission(permissions)) {
-                    finish()
-                    return@ui
-                }
-            }
-
             val dialog = ProgressDialog(getString(R.string.now_downloading))
             dialog.show(supportFragmentManager, "dialog")
             val uri = withContext(Dispatchers.Default) {
@@ -154,27 +140,6 @@ class FastDownloadActivity : ThemeActivity() {
         }
 
         return if (result) info.root.toDocumentFile(this).findFile(info.name)?.uri else null
-    }
-
-    private suspend fun requestStoragePermission(asyncPermissions: AsyncPermissions): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return true
-        return handleStoragePermissionResult(
-            asyncPermissions.request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        )
-    }
-
-    private suspend fun handleStoragePermissionResult(result: PermissionResult): Boolean {
-        return when (result) {
-            is PermissionResult.Granted -> true
-            is PermissionResult.ShouldShowRationale -> {
-                return handleStoragePermissionResult(result.proceed())
-            }
-            is PermissionResult.NeverAskAgain -> {
-                openRequestPermissionSettings(getString(R.string.request_permission_storage_setting))
-                false
-            }
-            else -> false
-        }
     }
 
     companion object {

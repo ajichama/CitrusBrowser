@@ -114,7 +114,6 @@
     <string name="clear_cookie">Sütik törlése</string>
     <string name="clear_database">HTML5 adatbázisok törlése</string>
     <string name="clear_password">Jelszavak törlése</string>
-    <string name="clear_formdata">Űrlapadatok törlése</string>
     <string name="clear_favicon">Favicon gyorsítótár törlése</string>
     <string name="close_all_tabs">Összes lap bezárása</string>
     <string name="search">Keresés</string>
@@ -255,10 +254,7 @@
     <string name="download_service">letöltési szolgáltatás</string>
     <string name="download_notify">Letöltés állapota</string>
 
-    <string name="permission_probrem">Nincsenek meg a szükséges engedélyek </string>
-    <string name="request_permission_storage_setting">Kérem koppintson [hozzáférési jogra] és engedélyezze a tárhelyet</string>
     <string name="confirm_permission_storage">Ehhez a funkcióhoz tárhely hozzáférési engedély szükséges</string>
-    <string name="confirm_permission_storage_app">Ennek az alkalmazásnak a használatához engedély szükséges a tárhelyhez</string>
 
     <string name="not_bookmark_file">Ez a fájl nem egy html könyvjelző fájl.</string>
 
@@ -287,7 +283,6 @@
     <string name="caches">Gyorsítótárak</string>
     <string name="cookies">Sütik</string>
     <string name="passwords">Jelszavak</string>
-    <string name="formData">Űrlapadatok</string>
     <string name="html5Database">HTML5 Adatbázisok</string>
     <string name="geolocation_permissions">Helymeghatározási engedélyek</string>
     <string name="recent_search_queries">Legutóbbi keresési kulcsszavak</string>

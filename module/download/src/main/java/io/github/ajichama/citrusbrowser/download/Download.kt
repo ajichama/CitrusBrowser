@@ -19,7 +19,6 @@ package io.github.ajichama.citrusbrowser.download
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import io.github.ajichama.citrusbrowser.core.utility.storage.toDocumentFile
 import io.github.ajichama.citrusbrowser.core.utility.utils.ui
 import io.github.ajichama.citrusbrowser.download.core.data.DownloadFile
@@ -74,7 +73,7 @@ fun Context.reDownload(id: Long) {
 }
 
 internal fun checkValidRootDir(root: Uri): Boolean {
-    return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || root.scheme != "file"
+    return root.scheme != "file"
 }
 
 fun String.convertToTmpDownloadUrl(): String {

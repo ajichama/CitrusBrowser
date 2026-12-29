@@ -111,7 +111,6 @@ class ClearBrowserDataAlertDialog @JvmOverloads constructor(context: Context, at
                 }
                 1 -> CookieManager.getInstance().removeAllCookies(null)
                 2 -> WebViewDatabase.getInstance(con.applicationContext).clearHttpAuthUsernamePassword()
-                3 -> WebViewDatabase.getInstance(con).clearFormData()
                 4 -> BrowserManager.clearWebDatabase()
                 5 -> BrowserManager.clearGeolocation()
                 6 -> {

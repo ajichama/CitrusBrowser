@@ -130,7 +130,9 @@
         <item name="android:scrollbarSize">4dp</item>
     </style>
 
-    <style name="EditTextStyle" parent="@style/Widget.AppCompat.EditText"/>
+    <style name="EditTextStyle" parent="@style/Widget.AppCompat.EditText">
+        <item name="android:importantForAutofill">noExcludeDescendants</item>
+    </style>
 
     <style name="Widget.MaterialProgressBar.ProgressBar.Horizontal" parent="android:Widget.ProgressBar.Horizontal">
         <!--
