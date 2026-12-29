@@ -408,7 +408,7 @@
 | GestureTestActivity | `GestureTestActivity` | — |
 | HandleIntentActivity | `HandleIntentActivity` | — |
 | オープンソースライセンス | `LicensesActivity` | `LicensesInsetsTest` |
-| 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`BackKeyTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
+| 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`BackKeyTest`、`BookmarkFolderListColorsTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
 | マルチタッチジェスチャ設定 | `MultiFingerSettingsActivity` | — |
 | OpenWithActivity | `OpenWithActivity` | — |
 | パターンマッチ | `PatternUrlActivity` | — |
