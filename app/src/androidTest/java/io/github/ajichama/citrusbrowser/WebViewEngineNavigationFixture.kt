@@ -201,12 +201,16 @@ internal class WebViewEngineNavigationFixture(private val startUrl: String? = nu
 
     /** 内部の URL（citrus:speeddial など）を専用のタブで開き、読み込みが終わるまで待つ。 */
     fun loadInternal(id: Long, url: String) {
+        // URL と読み込み中の印だけでは、同じ URL を開き直したときに、新しいページの要素がまだ無いうちに待ちが終わることがある。
+        // 前のページに印を付け、印の無い新しいページの読み込みが終わるまで待つ。
+        eval(id, "window.__beforeInternalLoad=1")
         ui {
             activity.setCurrentTab(activity.indexOf(id))
             activity.loadUrl(tab(id), url, false)
         }
         await("内部のページ $url の読み込み") {
-            ui { !tab(id).isInPageLoad && (tab(id).url ?: "").startsWith(url) }
+            ui { !tab(id).isInPageLoad && (tab(id).url ?: "").startsWith(url) } &&
+                eval(id, "!window.__beforeInternalLoad && document.readyState === 'complete'") == "true"
         }
     }
 
