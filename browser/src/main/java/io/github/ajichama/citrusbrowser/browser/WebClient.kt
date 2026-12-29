@@ -83,6 +83,7 @@ import io.github.ajichama.citrusbrowser.legacy.settings.activity.MainSettingsAct
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDialAsyncManager
 import io.github.ajichama.citrusbrowser.legacy.speeddial.SpeedDialHtml
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
+import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabIndexData
 import io.github.ajichama.citrusbrowser.legacy.toolbar.sub.GeolocationPermissionToolbar
 import io.github.ajichama.citrusbrowser.legacy.userjs.UserScript
 import io.github.ajichama.citrusbrowser.legacy.userjs.UserScriptDatabase
@@ -313,6 +314,26 @@ class WebClient(
         rendering = renderingMode,
         webTheme = webSettings.webTheme,
     )
+
+    /**
+     * 操作でそのタブだけ切り替えたスクリプト・画像を、タブの一覧に書き留める（#69）。
+     * サイトごとの設定が当てている間は、当てる前の値を見る（そのサイトの値を、ほかのページへ持ち越さないため）。
+     */
+    fun rememberTabSwitches(tab: MainTabData) {
+        val settings = tab.mWebView.webSettings
+        val beforePattern = tab.resetAction
+        val applied = appliedTabSettings
+        tab.tabIndexData.javaScriptOverride = TabWebSettings.overrideOf(
+            beforePattern?.javaScriptEnable ?: settings.javaScriptEnabled, applied?.javaScript, AppPrefs.javascript.get())
+        tab.tabIndexData.loadImagesOverride = TabWebSettings.overrideOf(
+            beforePattern?.loadImage ?: settings.loadsImagesAutomatically, applied?.loadImages, !AppPrefs.block_web_images.get())
+    }
+
+    /** [rememberTabSwitches] で書き留めた値を、ページを開き直す前の WebView に当てる（#69）。 */
+    fun applyTabSwitches(web: CustomWebView, data: TabIndexData) {
+        data.javaScriptOverride?.let { web.webSettings.javaScriptEnabled = it }
+        data.loadImagesOverride?.let { web.webSettings.loadsImagesAutomatically = it }
+    }
 
     /**
      * WebView に設定を当てる。タブごとに変えられる項目は [tabSettings] の値を当て、

@@ -21,9 +21,9 @@ import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 
 class WebSettingResetAction(tabData: MainTabData) {
     private val userAgent: String?
-    private val javaScriptEnable: Boolean
+    val javaScriptEnable: Boolean
     private val navLockEnable: Boolean
-    private val loadImage: Boolean
+    val loadImage: Boolean
     private val thirdCookie: Boolean
     private val renderingMode: Int
     private val webTheme: Int

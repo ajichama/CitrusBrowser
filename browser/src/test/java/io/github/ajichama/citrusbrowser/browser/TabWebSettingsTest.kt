@@ -18,6 +18,20 @@ class TabWebSettingsTest {
     private val mobile = TabWebSettings(true, true, "mobile", 100, "UTF-8", 0, 0)
 
     @Test
+    fun savesOnlyValuesSwitchedInTab() {
+        // 全体がオンのままで、タブだけオフ。
+        assertEquals(false, TabWebSettings.overrideOf(false, true, true))
+        // 切り替えていない。
+        assertEquals(null, TabWebSettings.overrideOf(true, true, true))
+        // 全体の設定を変えた直後で、まだタブに当てていない。
+        assertEquals(null, TabWebSettings.overrideOf(true, true, false))
+        // タブでオフにした後、全体もオフになった。
+        assertEquals(null, TabWebSettings.overrideOf(false, true, false))
+        // まだ一度も全体の値を当てていない。
+        assertEquals(false, TabWebSettings.overrideOf(false, null, true))
+    }
+
+    @Test
     fun firstApplyUsesGlobalValues() {
         val tab = mobile.copy(loadImages = false, textZoom = 150)
         assertEquals(mobile, TabWebSettings.resolve(tab, null, mobile))

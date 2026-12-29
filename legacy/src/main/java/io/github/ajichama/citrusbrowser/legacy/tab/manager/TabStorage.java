@@ -164,6 +164,7 @@ public class TabStorage {
         if (bundle == null) bundle = new Bundle();
         CustomWebView webView = provider.makeWebView(webViewFactory.getMode(bundle), data.isPrivateTab());
         webView.setIdentityId(data.getId());
+        provider.applyTabSwitches(webView, data);
         MainTabData tab = data.getMainTabData(webView, tabView);
         if (listener != null) {
             listener.onWebViewCreated(tab);
@@ -298,6 +299,8 @@ public class TabStorage {
     private static final String JSON_NAME_PARENT = "parent";
     private static final String JSON_NAME_NAV_LOCK = "nav";
     private static final String JSON_NAME_PINNING = "pin";
+    private static final String JSON_NAME_JAVASCRIPT = "js";
+    private static final String JSON_NAME_LOAD_IMAGES = "img";
 
     private List<TabIndexData> loadIndexJson(File file) {
         List<TabIndexData> tabIndexDataList = new ArrayList<>();
@@ -341,6 +344,12 @@ public class TabStorage {
                                 case JSON_NAME_PINNING:
                                     tabIndexData.setPinning(reader.nextBoolean());
                                     break;
+                                case JSON_NAME_JAVASCRIPT:
+                                    tabIndexData.setJavaScriptOverride(reader.nextBoolean());
+                                    break;
+                                case JSON_NAME_LOAD_IMAGES:
+                                    tabIndexData.setLoadImagesOverride(reader.nextBoolean());
+                                    break;
                                 default:
                                     reader.skipValue();
                                     break;
@@ -382,6 +391,14 @@ public class TabStorage {
                 writer.value(data.isNavLock());
                 writer.name(JSON_NAME_PINNING);
                 writer.value(data.isPinning());
+                if (data.getJavaScriptOverride() != null) {
+                    writer.name(JSON_NAME_JAVASCRIPT);
+                    writer.value(data.getJavaScriptOverride());
+                }
+                if (data.getLoadImagesOverride() != null) {
+                    writer.name(JSON_NAME_LOAD_IMAGES);
+                    writer.value(data.getLoadImagesOverride());
+                }
                 writer.endObject();
             }
             writer.endArray();

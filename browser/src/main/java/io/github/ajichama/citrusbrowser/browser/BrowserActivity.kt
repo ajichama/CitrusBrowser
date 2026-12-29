@@ -97,6 +97,7 @@ import io.github.ajichama.citrusbrowser.legacy.tab.BrowserTabManager
 import io.github.ajichama.citrusbrowser.legacy.tab.TabListLayout
 import io.github.ajichama.citrusbrowser.legacy.tab.UiTabManager
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
+import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabIndexData
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabManager
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabStorage
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.WebViewProvider
@@ -1413,6 +1414,11 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         }
         return web
     }
+
+    override fun applyTabSwitches(web: CustomWebView, data: TabIndexData) = webClient.applyTabSwitches(web, data)
+
+    /** 操作でそのタブだけ切り替えた設定を、タブの一覧に書き留める（#69）。 */
+    fun rememberTabSwitches(tab: MainTabData) = webClient.rememberTabSwitches(tab)
 
     override fun openInCurrentTab(url: String) {
         loadUrl(tabManagerIn.currentTabData, url, BrowserManager.LOAD_URL_TAB_CURRENT_FORCE)
