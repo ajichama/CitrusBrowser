@@ -29,6 +29,7 @@ import io.github.ajichama.citrusbrowser.browser.BrowserActivity
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
 import io.github.ajichama.citrusbrowser.legacy.action.manager.HardButtonActionManager
 import io.github.ajichama.citrusbrowser.legacy.settings.activity.MainSettingsActivity
+import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -97,42 +98,73 @@ class BackKeyTest {
 
     /** ブックマークの画面では、フォルダの階層を1つずつ戻り、いちばん上で閉じる。 */
     @Test(timeout = 60_000)
-    fun eachPressGoesUpOneBookmarkFolder() = withInnerBookmarkFolder { fixture ->
-        repeat(2) {
-            fixture.pressBack()
-            Thread.sleep(1_500)
-            assertTrue("${it + 1}回目の「戻る」で、ブックマークの画面が閉じました", isInFront(BookmarkActivity::class.java))
+    fun eachPressGoesUpOneBookmarkFolder() = withEngineNavigationFixture { fixture ->
+        withInnerBookmarkFolder(fixture) {
+            repeat(2) {
+                fixture.pressBack()
+                Thread.sleep(1_500)
+                assertTrue("${it + 1}回目の「戻る」で、ブックマークの画面が閉じました", isInFront(BookmarkActivity::class.java))
+            }
+            fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
         }
-        fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
     }
 
-    /** ブックマークの画面の長押しは、フォルダの階層によらず画面を閉じる（#190）。 */
+    /** ブックマークの画面の長押しは、フォルダの階層によらず画面を閉じる（#190）。離しても、下のブラウザのページは戻らない。 */
     @Test(timeout = 60_000)
-    fun longPressClosesBookmarkScreen() = withInnerBookmarkFolder { fixture ->
-        longPress(fixture, BookmarkActivity::class.java)
-        Thread.sleep(1_500)
-        assertEquals("長押しの後に、ブックマークの画面が前面にあるか",
-            Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU, isInFront(BookmarkActivity::class.java))
-        if (isInFront(BookmarkActivity::class.java)) fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
+    fun longPressClosesOnlyBookmarkScreen() = withThreePages { fixture, id, titles ->
+        withInnerBookmarkFolder(fixture) {
+            longPress(fixture, BookmarkActivity::class.java)
+            Thread.sleep(1_500)
+            assertEquals("長押しの後に、ブックマークの画面が前面にあるか",
+                Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU, isInFront(BookmarkActivity::class.java))
+            if (isInFront(BookmarkActivity::class.java)) fixture.awaitScreenAndReturn(BookmarkActivity::class.java)
+            assertEquals("ブックマークの画面を閉じた長押しで、ページも戻りました", titles[2], settledTitle(fixture, id))
+            press(fixture, holdMillis = 50)
+            assertEquals("画面を閉じた後の「戻る」で、1つ前のページになりません", titles[1], settledTitle(fixture, id))
+        }
+    }
+
+    /** 長押しの操作で開いた画面は、キーを離しても閉じない。次の「戻る」では閉じる。 */
+    @Test(timeout = 60_000)
+    fun screenOpenedByLongPressStaysAfterRelease() = withThreePages { fixture, id, titles ->
+        val screens = mapOf(
+            SingleAction.SHOW_BOOKMARK to BookmarkActivity::class.java,
+            SingleAction.SHOW_SETTINGS to MainSettingsActivity::class.java,
+        )
+        for ((action, screen) in screens) withLongPressAction(fixture, action) {
+            longPress(fixture)
+            Thread.sleep(1_500)
+            // Android 13 は押し始めがアプリに届かないので、操作の代わりに1つ戻る。
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) return@withLongPressAction
+            assertTrue("長押しで開いた ${screen.simpleName} が、離したときに閉じました", isInFront(screen))
+            fixture.awaitScreenAndReturn(screen)
+            assertEquals("${screen.simpleName} から戻ったときに、ページも戻りました", titles[2], settledTitle(fixture, id))
+        }
     }
 
     /** 2階層のフォルダの中を開いた、ブックマークの画面を前面に出す。 */
-    private fun withInnerBookmarkFolder(test: (WebViewEngineNavigationFixture) -> Unit) = withEngineNavigationFixture { fixture ->
+    private fun withInnerBookmarkFolder(fixture: WebViewEngineNavigationFixture, test: () -> Unit) {
         val context = instrumentation.targetContext
         val manager = BookmarkManager.getInstance(context)
         // 保存はせず、プロセスの中の一覧にだけ足して、最後に外す。
         val outer = BookmarkFolder("back-key-outer", manager.root, BookmarkIdGenerator.getNewId())
         val inner = BookmarkFolder("back-key-inner", outer, BookmarkIdGenerator.getNewId())
+        val saveFolder = AppPrefs.saveBookmarkFolder.get()
         try {
             fixture.ui {
+                // 開いていたフォルダを覚える設定が入だと、保存の値が変わる。
+                AppPrefs.saveBookmarkFolder.set(false)
                 outer.add(inner)
                 manager.root.add(outer)
             }
             fixture.onActivity { it.startActivity(Intent(it, BookmarkActivity::class.java).putExtra("id", inner.id)) }
             fixture.await("ブックマークの画面が前面") { isInFront(BookmarkActivity::class.java) }
-            test(fixture)
+            test()
         } finally {
-            fixture.ui { manager.remove(manager.root, outer) }
+            fixture.ui {
+                manager.remove(manager.root, outer)
+                AppPrefs.saveBookmarkFolder.set(saveFolder)
+            }
         }
     }
 
