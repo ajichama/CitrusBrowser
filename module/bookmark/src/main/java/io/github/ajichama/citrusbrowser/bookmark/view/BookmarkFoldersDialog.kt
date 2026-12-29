@@ -68,7 +68,8 @@ class BookmarkFoldersDialog(private val context: Context, private val manager: B
             .create()
 
 
-        mListView.adapter = object : ArrayAdapter<BookmarkFolder>(context.applicationContext, 0, mFolderList) {
+        // 行は画面のテーマで作る。アプリ全体のテーマで作ると、暗いテーマでも文字が黒くなる（#193）。
+        mListView.adapter = object : ArrayAdapter<BookmarkFolder>(context, 0, mFolderList) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = convertView
                     ?: View.inflate(context, android.R.layout.simple_list_item_1, null)

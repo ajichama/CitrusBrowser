@@ -71,6 +71,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | 操作で切り替えた全画面とバーの表示が、設定どおりに続く（全画面で隠す設定のバー、設定の画面から戻った後） | 効く（計測 `FullscreenBarsTest`、判断は単体 `ToolbarDisplayTest`） | |
 | ページの全画面（動画など）の間は、通知領域を開いて閉じた後もシステムのバーを隠したままにする | 効く（計測 `FullscreenBarsTest`、判断は単体 `SystemBarPolicyTest`） | 画面を消して点けた後、キーボードを閉じた後は手動 |
 | アイコンの色付け（明るい・暗いテーマ） | 効く（計測 `ImageTintLayoutsTest`） | |
+| ブックマークのフォルダを選ぶ一覧の文字（明るい・暗いテーマ） | 背景に対して読める色で出る（計測 `BookmarkFolderListColorsTest`） | |
 | 設定の各画面が、落ちずに開く | 効く（計測 `SettingsScreensSmokeTest`、全画面） | 各項目の値が効くかは、上の集計のとおり一部だけ |
 | 設定内の検索 | 値（単体 `SettingsSearchTest`） | |
 | 見た目全体（色・余白・文字の崩れ） | | 手動（画面の画像の比較はしていない） |
