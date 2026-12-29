@@ -25,13 +25,29 @@
 
 ## テストへの参加
 
-Google Play での一般公開に向けて、クローズドテスト（12人以上が14日間続けて参加する条件）を行っています。参加すると、テストの間の更新（と一般公開の後の更新）が Google Play から自動で届きます。
+Google Play でテスト版を配信しています。Android 10 以上の端末と Google アカウントがあれば、無料で参加できます（12人以上に14日間以上続けて参加してもらうことが一般公開の条件となるため、ご協力お願いします）。
 
-1. [Google グループ (citrusbrowser-testers)](https://groups.google.com/g/citrusbrowser-testers) に参加します（メンバーの一覧は非公開の設定のため、ほかの参加者にメールアドレスや名前は表示されません）。
-2. 同じ Google アカウントで [Google Play のテストの参加ページ](https://play.google.com/apps/testing/io.github.ajichama.citrusbrowser) を開き、「テスターになる」を選んで、Google Play からインストール（または更新）します。
-3. 参加したら、14日間はアンインストールやテストからの退出をせずにお使いください。
+### Google Play から入れると便利なこと
 
-GitHub Releases の APK と Google Play の版は、同じ鍵で署名しています。上書きで入れられない場合は、「設定 ＞ インポート/エクスポート ＞ 設定のバックアップ」で控えを取ってから入れ直せます。不具合や要望は、テストへの参加の有無にかかわらず [Issues](https://github.com/ajichama/CitrusBrowser/issues) で受け付けています。
+- 新しい版が Google Play から自動で届きます。APK を毎回ダウンロードする必要はありません。
+- ブラウザなどに「不明なアプリのインストール」を許可する必要がありません。
+- GitHub Releases の APK と同じソースから作り、同じ鍵で署名しています。すでに APK で使っている場合も、アンインストールせずに上書きで入れられ、ブックマークや設定は残ります。
+
+### 安全性と個人情報
+
+- 届くのは、Google Play の審査を通った版です。
+- 参加には Google グループを使います。ほかの参加者に、メールアドレスや名前は表示されません。グループを管理する開発者には、メールアドレスと表示名が見えます。テストの配信のためだけに使います。
+- 普段とは別の Google アカウントでも参加できます。
+- テストはいつでもやめられます。
+
+### 参加の手順
+
+1. Google アカウントにログインして [Google グループ](https://groups.google.com/g/citrusbrowser-testers)を開き、グループに参加します。
+2. 同じアカウントで [Google Play のテスト参加ページ](https://play.google.com/apps/testing/io.github.ajichama.citrusbrowser)を開き、「テスターになる」を選びます。
+3. そのページのリンクから Google Play を開き、インストール（すでに入っている場合は更新）します。Google Play の検索には出ません。
+4. 一般公開の条件になっているため、アンインストールやテストからの退出をせずに、普段どおりにお使いください。途中で退出すると、テストとしてカウントされなくなります。
+
+上書きで入れられない場合は、「設定 ＞ インポート/エクスポート ＞ 設定のバックアップ」で控えを取ってから入れ直せます。不具合や要望は、テストへの参加の有無にかかわらず [Issues](https://github.com/ajichama/CitrusBrowser/issues) で受け付けています。
 
 ---
 
