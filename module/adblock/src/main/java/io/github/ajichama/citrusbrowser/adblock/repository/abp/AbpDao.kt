@@ -17,12 +17,17 @@
 package io.github.ajichama.citrusbrowser.adblock.repository.abp
 
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AbpDao {
 
     @Query("SELECT * from abp")
     suspend fun getAll(): List<AbpEntity>
+
+    /** 今の一覧と、その後に変わるたびの一覧。 */
+    @Query("SELECT * from abp")
+    fun observeAll(): Flow<List<AbpEntity>>
 
     @Insert
     suspend fun inset(abpEntity: AbpEntity): Long

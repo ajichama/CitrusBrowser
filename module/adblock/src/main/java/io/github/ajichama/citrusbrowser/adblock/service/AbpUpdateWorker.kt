@@ -56,7 +56,9 @@ class AbpUpdateWorker(context: Context, parameters: WorkerParameters) : Coroutin
             }
             if (!manual && !AbpUpdateScheduler.wifiAllowed(applicationContext)) return@withContext Result.retry()
             val ids = if (id == AbpUpdateScheduler.ALL) updater.entityIds() else listOf(id)
-            val outcomes = ids.map { updater.updateEntity(it, forceUpdate = manual, requestedAt, automatic = !manual) }
+            val update: suspend (Int) -> AbpUpdateOutcome = { updater.updateEntity(it, forceUpdate = manual, requestedAt, automatic = !manual) }
+            // 自動の更新は、更新の必要がなければ何もせずに終わるので、順番待ちは知らせない。
+            val outcomes = if (manual) AbpUpdateProgress.shared.eachWaiting(ids, update) else ids.map { update(it) }
             complete(AbpUpdateOutcome.aggregate(outcomes), manual)
         } catch (error: CancellationException) {
             throw error
