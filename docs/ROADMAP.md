@@ -35,7 +35,7 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 ### 順番
 
 1. **1.2.0: 下限を Android 10 へ、不具合の修正と、前からある要望**（[Milestone 1.2.0](https://github.com/ajichama/CitrusBrowser/milestone/3)）
-   - 不具合: [#154](https://github.com/ajichama/CitrusBrowser/issues/154)「Webバー」がページの先頭に重なる・[#175](https://github.com/ajichama/CitrusBrowser/issues/175) Android 16 で、キーの「戻る」を押すとページが2つ戻る・[#190](https://github.com/ajichama/CitrusBrowser/issues/190) Android 16・17 で、「戻るボタンの長押し」に割り当てた操作が動かない・[#193](https://github.com/ajichama/CitrusBrowser/issues/193) 暗いテーマで、フォルダの一覧の文字が黒い
+   - 不具合: [#154](https://github.com/ajichama/CitrusBrowser/issues/154)「Webバー」がページの先頭に重なる・[#175](https://github.com/ajichama/CitrusBrowser/issues/175) Android 16 で、キーの「戻る」を押すとページが2つ戻る・[#190](https://github.com/ajichama/CitrusBrowser/issues/190) Android 16・17 で、「戻るボタンの長押し」に割り当てた操作が動かない・[#193](https://github.com/ajichama/CitrusBrowser/issues/193) 暗いテーマで、フォルダの一覧の文字が黒い・[#197](https://github.com/ajichama/CitrusBrowser/issues/197) 広告ブロックの一覧へ取り込む画面で、画面が作り直されると落ちる
    - 機能: [#172](https://github.com/ajichama/CitrusBrowser/issues/172) フィルタの更新中の表示・[#69](https://github.com/ajichama/CitrusBrowser/issues/69) 起動し直した後も、タブごとのスクリプト・画像の切り替えを保つ（中）・[#8](https://github.com/ajichama/CitrusBrowser/issues/8) 追加のフィルタリスト（小）
    - 基盤: [#71](https://github.com/ajichama/CitrusBrowser/issues/71) 下限を Android 10 へ・[#178](https://github.com/ajichama/CitrusBrowser/issues/178) コードの近代化の第1弾（広告ブロック・ダウンロード・共通の画面部品から legacy-kapt を外す）
 2. **その次のマイナーの版**

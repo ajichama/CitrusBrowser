@@ -3,9 +3,14 @@
 1,EasyPrivacy,https://easylist.to/easylist/easyprivacy.txt
 1,AdGuard Japanese filter,https://filters.adtidy.org/extension/ublock/filters/7.txt
 1,uBlock filters,https://ublockorigin.github.io/uAssets/filters/filters.txt
+1,uBlock filters – Unbreak（表示の崩れの修正）,https://ublockorigin.github.io/uAssets/filters/unbreak.txt
 0,豆腐フィルタ,https://raw.githubusercontent.com/tofukko/filter/master/Adblock_Plus_list.txt
 0,AdGuard Base filter,https://filters.adtidy.org/extension/ublock/filters/2_without_easylist.txt
 0,AdGuard Mobile Ads filter,https://filters.adtidy.org/extension/ublock/filters/11.txt
 0,uBlock filters – Cookie Notices（Cookie 同意バナー）,https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt
 0,uBlock filters – Annoyances（迷惑要素）,https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt
 0,EasyList Cookie List（Cookie 同意バナー）,https://secure.fanboy.co.nz/fanboy-cookiemonster.txt
+0,uBlock filters – Quick fixes（急ぎの修正）,https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt
+0,uBlock filters – Privacy（追跡の防止）,https://ublockorigin.github.io/uAssets/filters/privacy.txt
+0,uBlock filters – Badware risks（危険なサイト）,https://ublockorigin.github.io/uAssets/filters/badware.txt
+0,AdGuard/uBO – URL Tracking Protection（URL の追跡用パラメータの除去）,https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt

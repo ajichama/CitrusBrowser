@@ -37,15 +37,15 @@ class AbpDefaultSubscriptionsIntegrationTest {
             assertEquals(0, AdBlockPref.get(context).defaultSubscriptionsRevision)
             AbpDefaultSubscriptions.initialize(context, database)
             val initial = database.abpDao().getAll()
-            assertEquals(setOf(CITRUS, EASY_LIST, EASY_PRIVACY, JAPANESE, UBLOCK), initial.filter { it.enabled }.map { it.url }.toSet())
-            assertEquals(5, initial.count { it.enabled })
+            assertEquals(setOf(CITRUS, EASY_LIST, EASY_PRIVACY, JAPANESE, UBLOCK, UNBREAK), initial.filter { it.enabled }.map { it.url }.toSet())
+            assertEquals(6, initial.count { it.enabled })
             assertEquals(initial.size, initial.map { it.url }.toSet().size)
             assertEquals(AbpDefaultSubscriptions.REVISION, AdBlockPref.get(context).defaultSubscriptionsRevision)
 
             AbpDefaultSubscriptions.initialize(context, database)
             val repeated = database.abpDao().getAll()
             assertEquals(initial.map { it.entityId to it.url }.toSet(), repeated.map { it.entityId to it.url }.toSet())
-            assertEquals(5, repeated.count { it.enabled })
+            assertEquals(6, repeated.count { it.enabled })
             assertEquals(AbpDefaultSubscriptions.REVISION, AdBlockPref.get(context).defaultSubscriptionsRevision)
         }
     }
@@ -63,9 +63,11 @@ class AbpDefaultSubscriptionsIntegrationTest {
             AbpDefaultSubscriptions.migrate(context, database)
             val rows = dao.getAll()
             // 版3で加えた Cookie 同意・迷惑要素のリストは、無効の購読候補として追加する。
-            assertEquals(setOf(EASY_LIST, EASY_PRIVACY, JAPANESE, UBLOCK) + ANNOYANCES, rows.map { it.url }.toSet())
-            assertEquals(7, rows.size)
+            assertEquals(setOf(EASY_LIST, EASY_PRIVACY, JAPANESE, UBLOCK) + ANNOYANCES + EXTRAS, rows.map { it.url }.toSet())
+            assertEquals(12, rows.size)
             assertTrue(rows.filter { it.url in ANNOYANCES }.none { it.enabled })
+            // 版4で加えた uBO の追加のリストは、使っている利用者には、どれも無効で追加する（#8）。
+            assertTrue(rows.filter { it.url in EXTRAS }.none { it.enabled })
             val unchanged = dao.getById(existingId)!!
             assertEquals(EASY_LIST, unchanged.url)
             assertFalse(unchanged.enabled)
@@ -84,8 +86,8 @@ class AbpDefaultSubscriptionsIntegrationTest {
             dao.delete(rows.single { it.url == EASY_PRIVACY })
             AbpDefaultSubscriptions.migrate(context, database)
             val afterDeletion = dao.getAll()
-            assertEquals(setOf(EASY_LIST, JAPANESE, UBLOCK) + ANNOYANCES, afterDeletion.map { it.url }.toSet())
-            assertEquals(6, afterDeletion.size)
+            assertEquals(setOf(EASY_LIST, JAPANESE, UBLOCK) + ANNOYANCES + EXTRAS, afterDeletion.map { it.url }.toSet())
+            assertEquals(11, afterDeletion.size)
             assertFalse(dao.getById(existingId)!!.enabled)
             assertEquals(AbpDefaultSubscriptions.REVISION, AdBlockPref.get(context).defaultSubscriptionsRevision)
         }
@@ -123,6 +125,14 @@ class AbpDefaultSubscriptionsIntegrationTest {
         private const val EASY_PRIVACY = "https://easylist.to/easylist/easyprivacy.txt"
         private const val JAPANESE = "https://filters.adtidy.org/extension/ublock/filters/7.txt"
         private const val UBLOCK = "https://ublockorigin.github.io/uAssets/filters/filters.txt"
+        private const val UNBREAK = "https://ublockorigin.github.io/uAssets/filters/unbreak.txt"
+        private val EXTRAS = setOf(
+            UNBREAK,
+            "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+            "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+            "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+            "https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt",
+        )
         private val ANNOYANCES = setOf(
             "https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt",
             "https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt",

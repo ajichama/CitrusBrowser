@@ -48,6 +48,30 @@ class AbpDefaultSubscriptionsTest {
         "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
     )
 
+    private val unbreak = "https://ublockorigin.github.io/uAssets/filters/unbreak.txt"
+    // 版4で加えた uBO の追加のリスト（#8）。
+    private val extras = setOf(
+        unbreak,
+        "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+        "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+        "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+        "https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt",
+    )
+
+    @Test
+    fun unbreakIsEnabledOnlyForNewUsersAndOtherExtrasAreAlwaysCandidates() = runBlocking {
+        val new = Fixture()
+        new.installer().install(defaults, initialize = true)
+        assertEquals(setOf(unbreak), new.dao.entries.filter { it.url in extras && it.enabled }.map { it.url }.toSet())
+
+        val existing = Fixture()
+        existing.revision = 3
+        existing.installer().install(defaults)
+        assertEquals(extras, existing.dao.entries.map { it.url }.toSet())
+        assertTrue(existing.dao.entries.none { it.enabled })
+        assertTrue(existing.dao.entries.none { it.title.isNullOrBlank() })
+    }
+
     @Test
     fun firstInitializationRegistersTheThreeNewDefaultsEnabledWithoutDownloadingLists() = runBlocking {
         val fixture = Fixture()
@@ -75,7 +99,7 @@ class AbpDefaultSubscriptionsTest {
         assertEquals("保存版", original.version)
         assertFalse(privacy.enabled)
         assertEquals(123L, privacy.lastLocalUpdate)
-        assertEquals(setOf(easyList, easyPrivacy, japanese, ublock) + annoyances, fixture.dao.entries.map { it.url }.toSet())
+        assertEquals(setOf(easyList, easyPrivacy, japanese, ublock) + annoyances + extras, fixture.dao.entries.map { it.url }.toSet())
         assertTrue(fixture.dao.entries.single { it.url == japanese }.enabled)
         assertTrue(fixture.dao.entries.single { it.url == ublock }.enabled)
     }
@@ -86,7 +110,7 @@ class AbpDefaultSubscriptionsTest {
         // 移行で有効化して復活させない。追加するのは旧版に無かった EasyPrivacy・AdGuard Japanese・uBlock filters だけ。
         val fixture = Fixture()
         fixture.installer().install(defaults)
-        assertEquals(setOf(easyPrivacy, japanese, ublock) + annoyances, fixture.dao.entries.map { it.url }.toSet())
+        assertEquals(setOf(easyPrivacy, japanese, ublock) + annoyances + extras, fixture.dao.entries.map { it.url }.toSet())
         assertEquals(AbpDefaultSubscriptions.REVISION, fixture.revision)
     }
 
@@ -97,7 +121,7 @@ class AbpDefaultSubscriptionsTest {
         val fixture = Fixture(listOf(kept))
         fixture.revision = 1
         fixture.installer().install(defaults)
-        assertEquals(setOf(japanese, ublock) + annoyances, fixture.dao.entries.map { it.url }.toSet())
+        assertEquals(setOf(japanese, ublock) + annoyances + extras, fixture.dao.entries.map { it.url }.toSet())
         assertSame(kept, fixture.dao.entries.single { it.url == japanese })
         assertFalse(kept.enabled)
         assertTrue(fixture.dao.entries.single { it.url == ublock }.enabled)
@@ -139,7 +163,7 @@ class AbpDefaultSubscriptionsTest {
         assertTrue(fixture.dao.entries.isEmpty())
         fixture.dao.failUrl = null
         fixture.installer().install(defaults)
-        assertEquals(setOf(easyPrivacy, japanese, ublock) + annoyances, fixture.dao.entries.map { it.url }.toSet())
+        assertEquals(setOf(easyPrivacy, japanese, ublock) + annoyances + extras, fixture.dao.entries.map { it.url }.toSet())
         assertEquals(AbpDefaultSubscriptions.REVISION, fixture.revision)
     }
 
@@ -152,10 +176,10 @@ class AbpDefaultSubscriptionsTest {
             fail("移行版の保存失敗を呼出側へ返す必要があります")
         } catch (_: IOException) { }
         assertEquals(0, fixture.revision)
-        assertEquals(6, fixture.dao.entries.size)
+        assertEquals(11, fixture.dao.entries.size)
         fixture.failRevisionWrite = false
         fixture.installer().install(defaults)
-        assertEquals(6, fixture.dao.entries.size)
+        assertEquals(11, fixture.dao.entries.size)
         assertEquals(AbpDefaultSubscriptions.REVISION, fixture.revision)
     }
 
