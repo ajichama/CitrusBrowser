@@ -120,7 +120,6 @@ interface CustomWebView {
 
     fun flingScroll(vx: Int, vy: Int)
 
-    @Deprecated("")
     fun goBack()
 
     fun goBackOrForward(steps: Int)
@@ -159,7 +158,6 @@ interface CustomWebView {
 
     fun setDownloadListener(listener: DownloadListener?)
 
-    @Deprecated("")
     fun setNetworkAvailable(networkUp: Boolean)
 
     fun setScrollBarStyle(style: Int)

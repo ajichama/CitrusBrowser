@@ -237,7 +237,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     override val hitTestResult: WebView.HitTestResult?
         get() = currentPage.webView.hitTestResult
 
-    @Suppress("OverridingDeprecatedMember", "DEPRECATION")
     override val originalUrl: String?
         get() = currentPage.webView.originalUrl
 
@@ -306,7 +305,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         }
     }
 
-    @Suppress("OverridingDeprecatedMember", "DEPRECATION")
     override fun setNetworkAvailable(networkUp: Boolean) {
         for (web in tabs) {
             web.webView.setNetworkAvailable(networkUp)
