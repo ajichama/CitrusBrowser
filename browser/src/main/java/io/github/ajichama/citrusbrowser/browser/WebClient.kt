@@ -261,6 +261,11 @@ class WebClient(
         }
 
         appliedTabSettings = global
+        // まだ開き直していないタブも、書き留めた値が全体の値と同じになったら、開いているタブと同じく全体の設定に従わせる（#69）。
+        controller.tabManager.indexDataList.forEach {
+            if (it.javaScriptOverride == global.javaScript) it.javaScriptOverride = null
+            if (it.loadImagesOverride == global.loadImages) it.loadImagesOverride = null
+        }
 
         forceZoomHandlers.keys.toList().forEach { applyForceZoom(it) }
 

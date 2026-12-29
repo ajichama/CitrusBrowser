@@ -543,17 +543,21 @@ class ActionExecutor(
                 controller.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER))
             }
             SingleAction.TOGGLE_JS -> {
-                val web = controller.getTab(actionTarget).mWebView
+                val tab = controller.getTab(actionTarget)
+                val web = tab.mWebView
                 val to = !web.webSettings.javaScriptEnabled
                 Toast.makeText(controller.applicationContextInfo, if (to) R.string.toggle_enable else R.string.toggle_disable, Toast.LENGTH_SHORT).show()
                 web.webSettings.javaScriptEnabled = to
+                tab.resetAction?.onJavaScriptSwitched(to)
                 web.reload()
             }
             SingleAction.TOGGLE_IMAGE -> {
-                val web = controller.getTab(actionTarget).mWebView
+                val tab = controller.getTab(actionTarget)
+                val web = tab.mWebView
                 val to = !web.webSettings.loadsImagesAutomatically
                 Toast.makeText(controller.applicationContextInfo, if (to) R.string.toggle_enable else R.string.toggle_disable, Toast.LENGTH_SHORT).show()
                 web.webSettings.loadsImagesAutomatically = to
+                tab.resetAction?.onLoadImageSwitched(to)
                 web.reload()
             }
             SingleAction.TOGGLE_COOKIE -> {

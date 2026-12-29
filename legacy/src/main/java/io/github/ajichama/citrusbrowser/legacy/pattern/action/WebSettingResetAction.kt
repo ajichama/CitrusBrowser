@@ -21,9 +21,11 @@ import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 
 class WebSettingResetAction(tabData: MainTabData) {
     private val userAgent: String?
-    val javaScriptEnable: Boolean
+    var javaScriptEnable: Boolean
+        private set
     private val navLockEnable: Boolean
-    val loadImage: Boolean
+    var loadImage: Boolean
+        private set
     private val thirdCookie: Boolean
     private val renderingMode: Int
     private val webTheme: Int
@@ -38,6 +40,20 @@ class WebSettingResetAction(tabData: MainTabData) {
         thirdCookie = CookieManager.getInstance().acceptThirdPartyCookies(tabData.mWebView.webView)
         renderingMode = tabData.mWebView.renderingMode
         webTheme = settings.webTheme
+    }
+
+    /**
+     * 操作でそのタブのスクリプトを切り替えた。サイトごとの設定が決めている項目でなければ、設定が外れた後もその値を続ける（#69）。
+     * [patternAction] が null なのは、ヘルプのページのためにスクリプトを動かしている間。
+     */
+    fun onJavaScriptSwitched(enabled: Boolean) {
+        if (patternAction?.javaScriptSetting == WebSettingPatternAction.UNDEFINED) javaScriptEnable = enabled
+    }
+
+    /** 操作でそのタブの画像を切り替えた。扱いは [onJavaScriptSwitched] と同じ。 */
+    fun onLoadImageSwitched(enabled: Boolean) {
+        val pattern = patternAction
+        if (pattern == null || pattern.loadImage == WebSettingPatternAction.UNDEFINED) loadImage = enabled
     }
 
     fun reset(tab: MainTabData) {
