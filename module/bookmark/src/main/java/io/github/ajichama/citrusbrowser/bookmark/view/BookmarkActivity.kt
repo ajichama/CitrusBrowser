@@ -57,6 +57,8 @@ class BookmarkActivity : LongPressFixActivity() {
         }
     }
 
+    override val hasBackKeyLongPressAction get() = true
+
     override fun onBackKeyLongPressed() {
         finish()
     }

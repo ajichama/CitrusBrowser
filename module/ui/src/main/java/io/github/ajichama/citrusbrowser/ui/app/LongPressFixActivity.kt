@@ -22,6 +22,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.ViewConfiguration
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 
 @SuppressLint("Registered")
@@ -29,22 +30,40 @@ open class LongPressFixActivity : ThemeActivity() {
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout()
     private val handler = Handler(Looper.getMainLooper())
 
-    private var time: Long = 0
-    private var waiting: Boolean = false
+    private val longPress: Runnable = Runnable {
+        backPress.onLongPress()
+        onBackKeyLongPressed()
+    }
 
-    private val longPress = Runnable { onBackKeyLongPressed() }
+    private val backPress: BackPressTracker = BackPressTracker { start ->
+        handler.removeCallbacks(longPress)
+        if (start) handler.postDelayed(longPress, longPressTimeout.toLong())
+    }
+
+    /** 長押しの操作があるか。なければ、長く押しても、離したときに1つ戻る。 */
+    protected open val hasBackKeyLongPressAction: Boolean get() = false
 
     /**
-     * OS からの戻る通知（ジェスチャー・画面のボタン・キー）を onBackKeyPressed() へ渡す。
-     * キーを離したときに届くものは OS の版で違う。Android 12 以前はキーだけ、13〜15 と 17 はこの通知だけ、
-     * 16 はこの通知の後に、取り消し済み（isCanceled）にしたキーも届く。
+     * OS からの戻る通知（ジェスチャー・画面のボタン・キー）を受ける。
+     * 届くものは OS の版で違う。Android 12 以前はキーだけ、13〜15 と 17 はこの通知だけ、
+     * 16 のキーは、この通知に加えて、押すキーと、取り消し済み（isCanceled）の離すキーも届く。
+     * 押し始めの通知（handleOnBackStarted）は Android 14 から届く。13 では長押しを見分けられない。
      */
     private val backPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackStarted(backEvent: BackEventCompat) {
+            // ボタンとキーの押し始めは、位置が (0, 0) で届く。swipeEdge は、Android 15 以前では左端と同じ値になる。
+            // 端からのジェスチャーは指の位置が届く。途中で指を止めても長押しにしない。
+            if (backEvent.touchX == 0f && backEvent.touchY == 0f) {
+                backPress.press(hasBackKeyLongPressAction)
+            } else {
+                backPress.cancel()
+            }
+        }
+
+        override fun handleOnBackCancelled() = backPress.cancel()
+
         override fun handleOnBackPressed() {
-            // 長押しの操作が動いた後に、キーを離した通知では戻らない。
-            val afterLongPress = waiting && isLongPressed()
-            stopWaiting()
-            if (!afterLongPress) onBackKeyPressed()
+            if (backPress.releaseByCallback()) onBackKeyPressed()
         }
     }
 
@@ -56,36 +75,20 @@ open class LongPressFixActivity : ThemeActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             when (event.action) {
-                KeyEvent.ACTION_DOWN -> if (!waiting || event.repeatCount == 0) {
-                    handler.removeCallbacks(longPress)
-                    waiting = true
-                    time = System.currentTimeMillis()
-                    handler.postDelayed(longPress, longPressTimeout.toLong())
-                }
+                // 押し続けの繰り返しは数えない。長押しで開いた画面に届くと、離したときにその画面を閉じてしまう。
+                KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) backPress.press(hasBackKeyLongPressAction)
                 KeyEvent.ACTION_UP -> {
-                    stopWaiting()
                     // 取り消し済みのキーでは戻らない（通知で戻った後の重複か、OS が取り消した入力）。
-                    if (!event.isCanceled && !isLongPressed()) {
-                        onBackKeyPressed()
-                    }
+                    if (backPress.releaseByKey(event.isCanceled)) onBackKeyPressed()
                     return true
                 }
-                else -> stopWaiting()
+                else -> backPress.cancel()
             }
         }
         return super.dispatchKeyEvent(event)
     }
 
-    private fun isLongPressed() = System.currentTimeMillis() - time >= longPressTimeout
-
-    private fun stopWaiting() {
-        handler.removeCallbacks(longPress)
-        waiting = false
-    }
-
-    fun onDestroyActionMode() {
-        handler.removeCallbacks(longPress)
-    }
+    fun onDestroyActionMode() = backPress.cancel()
 
     open fun onBackKeyPressed() {
         backPressedCallback.isEnabled = false
