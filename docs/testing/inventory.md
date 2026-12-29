@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 設定の項目（値を持つもの） | 172 | 48 | 28% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
-| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 49 | 43% |
+| 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 50 | 44% |
 | 画面 | 46 | 12 | 26% |
 | メニューの項目 | 61 | 0 | 0% |
 
@@ -291,7 +291,7 @@
 | 2000 | JavaScriptの切替 | `TOGGLE_JS` | `BrowserTabSmokeTest` |
 | 2001 | 画像読み込みの切替 | `TOGGLE_IMAGE` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest` |
 | 2002 | Cookieの切替 | `TOGGLE_COOKIE` | — |
-| 2200 | UserScriptの切替 | `TOGGLE_USERJS` | `ActionTogglesAfterSettingsTest` |
+| 2200 | UserScriptの切替 | `TOGGLE_USERJS` | `ActionTogglesAfterSettingsTest`、`BackKeyTest` |
 | 2300 | ナビゲートロックの切替 | `TOGGLE_NAV_LOCK` | — |
 | 5000 | ページ情報 | `PAGE_INFO` | — |
 | 5001 | URLのコピー | `COPY_URL` | — |
@@ -325,7 +325,7 @@
 | 35010 | ブックマーク | `SHOW_BOOKMARK` | — |
 | 35011 | 履歴 | `SHOW_HISTORY` | — |
 | 35012 | ダウンロード一覧 | `SHOW_DOWNLOADS` | — |
-| 35013 | 設定 | `SHOW_SETTINGS` | — |
+| 35013 | 設定 | `SHOW_SETTINGS` | `BackKeyTest` |
 | 35014 | スピードダイアルを開く | `OPEN_SPEED_DIAL` | — |
 | 35020 | ブックマークの追加 | `ADD_BOOKMARK` | — |
 | 35021 | スピードダイアルに追加 | `ADD_SPEED_DIAL` | — |
@@ -394,7 +394,7 @@
 | ActivityListActivity | `ActivityListActivity` | — |
 | 広告ブロック設定 | `AdBlockActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest` |
 | AddGestureActivity | `AddGestureActivity` | — |
-| ブックマーク | `BookmarkActivity` | `ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
+| ブックマーク | `BookmarkActivity` | `BackKeyTest`、`ImportUserSettingsTest`、`PortableImportTest`、`SpeedDialScreenLinkTest` |
 | アクション設定 | `BookmarkOverflowMenuActivity` | `PublicApiReplacementTest` |
 | BrowserActivity | `BrowserActivity` | `ActionTogglesAfterSettingsTest`、`ActivityLeakAfterRecreateTest`、`AdBlockListDialogLeakTest`、`AdBlockSettingsRoutingTest`、`BrowserIntentMigrationTest`、`FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PageInitiatedNavigationTest`、`PinnedTabsAfterExitTest`、`PrivateTabTracesTest`、`TabColorsAfterRestartTest`、`ToolbarLayoutMatrixTest`、`WebViewEngineNavigationFixture` |
 | 履歴 | `BrowserHistoryActivity` | `SpeedDialScreenLinkTest` |
@@ -409,7 +409,7 @@
 | GestureTestActivity | `GestureTestActivity` | — |
 | HandleIntentActivity | `HandleIntentActivity` | — |
 | オープンソースライセンス | `LicensesActivity` | `LicensesInsetsTest` |
-| 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
+| 設定 | `MainSettingsActivity` | `AdBlockScreenTest`、`AdBlockSettingsRoutingTest`、`BackKeyTest`、`ImageTintLayoutsTest`、`PageInitiatedNavigationTest`、`PublicApiReplacementTest`、`WebViewEngineNavigationFixture` |
 | マルチタッチジェスチャ設定 | `MultiFingerSettingsActivity` | — |
 | OpenWithActivity | `OpenWithActivity` | — |
 | パターンマッチ | `PatternUrlActivity` | — |
