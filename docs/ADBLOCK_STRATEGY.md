@@ -10,7 +10,7 @@
 
 ### できていること
 
-- 購読: EasyList、EasyPrivacy、AdGuard Japanese、uBlock filters（既定で有効）。Cookie 同意バナーなどのリストは無効の候補。AdGuard のミラーへの切り替え。
+- 購読: EasyList、EasyPrivacy、AdGuard Japanese、uBlock filters・uBlock filters – Unbreak（既定で有効。Unbreak は 1.2.0 から新しくインストールしたときだけで、更新した利用者には無効の候補として加える）。uBO の Quick fixes・Privacy・Badware risks・URL Tracking Protection と、Cookie 同意バナーなどのリストは無効の候補。AdGuard のミラーへの切り替え。
 - 通信の遮断: 主要なオプション（domain の entity、denyallow、to、method、redirect と redirect-rule、removeparam と urlskip）。urlskip は主フレームの移動だけが対象。
 - 要素の非表示: 通常の CSS と、特殊な要素の非表示（:has-text などの procedural）。
 - scriptlet（ページ内の仕掛けを無効にするスクリプト）: 56種類と、その別名。信頼できるリスト限定の trusted 系を含む。

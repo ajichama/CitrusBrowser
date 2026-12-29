@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.withLock
 
 /** URL の追加だけを行い、既存の有効・無効や取得履歴には触れない。 */
 object AbpDefaultSubscriptions {
-    internal const val REVISION = 3
+    internal const val REVISION = 4
     /**
      * 版ごとに、その版で既定へ加えた URL。移行では、利用者の記録した版より新しい版の URL だけを一度追加する。
      * 古い版の URL を再び追加しないので、利用者が削除した購読は復活しない。
@@ -44,7 +44,18 @@ object AbpDefaultSubscriptions {
             "https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt",
             "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
         ),
+        // uBO の追加のリスト（#8）。unbreak だけは、新規の初期化では有効で登録する。
+        4 to setOf(
+            "https://ublockorigin.github.io/uAssets/filters/unbreak.txt",
+            "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+            "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+            "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+            "https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt",
+        ),
     )
+
+    /** 新規の初期化では有効にするが、すでに使っている利用者には、動きを変えないように無効の候補として加える URL（#8）。 */
+    internal val disabledOnMigration = setOf("https://ublockorigin.github.io/uAssets/filters/unbreak.txt")
 
     internal fun migrationUrlsAfter(revision: Int): Set<String> =
         migrationUrlsByRevision.filterKeys { it > revision }.values.flatten().toSet()
@@ -89,7 +100,13 @@ internal class AbpDefaultSubscriptionInstaller(
             defaults.forEach { candidate ->
                 if ((initialize || candidate.url in migrationUrls) &&
                     existingUrls.add(candidate.url)) {
-                    dao.inset(candidate)
+                    dao.inset(
+                        if (!initialize && candidate.url in AbpDefaultSubscriptions.disabledOnMigration) {
+                            AbpEntity(url = candidate.url, title = candidate.title, enabled = false)
+                        } else {
+                            candidate
+                        }
+                    )
                 }
             }
         }

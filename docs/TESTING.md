@@ -103,7 +103,7 @@ main へは Pull Request を通してだけ入れ、CI のビルドと単体テ�
 | 初めから許可リストに入っている項目は無効で、購読の規則が止める通信を通さないこと（1.1.0 までに有効で入った分は一度だけ無効にし、利用者が有効に戻した項目と、利用者が足した項目は変えない） | 効く（計測 `AdBlockScreenTest`、項目の文字を含む画像の要求がサーバーに届かないか）、値（計測 `ShippedAllowItemsTest`） | |
 | ページ全体を遮断したときに代わりに出すページ（遮断した URL とフィルタを文字として表示） | 値（単体 `BlockedPageHtmlTest`） | |
 | フィルタの一覧に、更新の途中・順番待ち・終わった後の新しい時刻が出ること。更新の間だけ上端の線が出ること。画面の操作によらない更新でも同じこと | 効く（計測 `AbpUpdateProgressScreenTest`）、値（単体 `AbpUpdateProgressTest`） | 失敗の後のやり直しを待つ間の表示は手動 |
-| 購読の既定のリストと、更新の処理 | 効く（計測 `AbpDefaultSubscriptionsIntegrationTest`・`AbpUpdateWorkerTest`）、値（単体） | |
+| 購読の既定のリスト（新しく入れたときと、更新したときの有効・無効の違いを含む）と、更新の処理 | 効く（計測 `AbpDefaultSubscriptionsIntegrationTest`・`AbpUpdateWorkerTest`）、値（単体） | |
 | 実際のサイトでの効き目 | | 手動 |
 
 ### データの取り込み・検索・そのほか
