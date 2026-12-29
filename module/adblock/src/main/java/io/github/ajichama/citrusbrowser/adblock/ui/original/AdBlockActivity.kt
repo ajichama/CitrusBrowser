@@ -31,10 +31,12 @@ class AdBlockActivity : ThemeActivity(), AdBlockMainFragment.OnAdBlockMainListen
         setContentView(R.layout.fragment_base)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        if (savedInstanceState == null)
-            supportFragmentManager.beginTransaction()
-                    .replace(R.id.container, AdBlockMainFragment())
-                    .commit()
+        // 作り直したときは、開いていた画面がそのまま復元される。一覧を開き直すと、上に重なって隠してしまう（#197）。
+        if (savedInstanceState != null) return
+
+        supportFragmentManager.beginTransaction()
+                .replace(R.id.container, AdBlockMainFragment())
+                .commit()
 
         if (intent != null && intent.action != null) {
             when (intent.action) {
