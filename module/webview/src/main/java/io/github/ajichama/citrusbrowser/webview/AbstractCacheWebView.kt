@@ -51,7 +51,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
 
     protected var current = 0
     protected var isFirst = true
-    private var titleBar: View? = null
     private var webLayerType: Int = 0
     private var webLayerPaint: Paint? = null
     override var renderingMode = 0
@@ -209,7 +208,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     }
 
     override fun destroy() {
-        titleBar = null
         for (web in tabs) {
             web.webView.destroy()
         }
@@ -377,15 +375,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         }
     }
 
-    @Synchronized
-    override fun setEmbeddedTitleBarMethod(view: View?): Boolean {
-        for (web in tabs) {
-            web.webView.setEmbeddedTitleBarMethod(null)
-        }
-        titleBar = view
-        return currentPage.webView.setEmbeddedTitleBarMethod(view)
-    }
-
     override fun notifyFindDialogDismissedMethod(): Boolean {
         for (web in tabs) {
             web.webView.notifyFindDialogDismissedMethod()
@@ -464,8 +453,6 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
 
         from.onPause()
         to.onResume()
-        from.setEmbeddedTitleBarMethod(null)
-        to.setEmbeddedTitleBarMethod(titleBar)
         from.setOnMyCreateContextMenuListener(null)
         to.setOnMyCreateContextMenuListener(mCreateContextMenuListenerWrapper)
         from.setWebViewTouchDetector(null)

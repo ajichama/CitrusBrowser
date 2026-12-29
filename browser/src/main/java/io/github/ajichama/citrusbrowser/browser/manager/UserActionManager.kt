@@ -167,10 +167,7 @@ class UserActionManager(private val context: Context, private val browser: Brows
     }
 
     /** Gesture */
-    override fun onGestureStarted(overlay: GestureOverlayView, event: MotionEvent) {
-        if (browser.toolbarManager.isContainsWebToolbar(event))
-            overlay.cancelGesture()
-    }
+    override fun onGestureStarted(overlay: GestureOverlayView, event: MotionEvent) {}
 
     override fun onGestureCancelled(overlay: GestureOverlayView?, event: MotionEvent?) {}
 

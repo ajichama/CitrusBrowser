@@ -19,7 +19,6 @@ package io.github.ajichama.citrusbrowser.browser.manager
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.view.MotionEvent
 import android.view.View
@@ -87,6 +86,9 @@ open class BrowserToolbarManager(
 
     init {
         binding.apply {
+            webToolbar.addView(webToolbarLayout)
+            webToolbar.addView(fixedWebToolbarLayout)
+
             bottomAlwaysToolbar.background =
                 ColorDrawable(context.getResColor(R.color.deep_gray))
 
@@ -155,9 +157,10 @@ open class BrowserToolbarManager(
     override fun changeCurrentTab(to_id: Int, from: MainTabData?, to: MainTabData?) {
         tabBar.changeCurrentTab(to_id)
 
-        from?.mWebView?.setEmbeddedTitleBarMethod(null)
         if (to == null) return
-        setWebViewTitleBar(to.mWebView, !to.isInPageLoad)
+        setWebViewTitleBar(!to.isInPageLoad)
+        // ページの一番上を表示しているタブへ移ったら、前のタブで隠れていた「Webバー」を出す。
+        if (to.mWebView.webScrollY <= 0) showWebToolbar(false)
 
         notifyChangeWebState(to)
     }
@@ -262,7 +265,7 @@ open class BrowserToolbarManager(
 
     override fun notifyChangeWebState(data: MainTabData?) {
         if (data != null)
-            setWebViewTitleBar(data.mWebView, !data.isInPageLoad)
+            setWebViewTitleBar(!data.isInPageLoad)
 
         tabBar.notifyChangeWebState(data)
         urlBar.notifyChangeWebState(data)
@@ -292,17 +295,19 @@ open class BrowserToolbarManager(
         tabBar.addTab(id, view)
     }
 
-    override fun setWebViewTitleBar(web: CustomWebView, combine: Boolean) {
-        // 「Webバー」のツールバーは、読み込みの間は上部のツールバーに、読み込みの後はページの上（固定の Webバー）に置く。
-        // 置き場所はフラグではなく、今の親で判断する。最初はどこにも付いていないので、フラグだけでは付かなかった（#89）。
-        val target: ViewGroup = if (combine) fixedWebToolbarLayout else binding.topToolbar
-        if (webToolbarLayout.parent !== target) {
-            (webToolbarLayout.parent as? ViewGroup)?.removeView(webToolbarLayout)
-            if (combine) fixedWebToolbarLayout.addView(webToolbarLayout, 0) else target.addView(webToolbarLayout)
-        }
-        // 固定の Webバーは、表示中のページにだけ付ける。毎回外してから付け直すと、同じ部品を付け直さない作りのため
-        // 2回目から外れたままになり、URL バーが表示されなかった（#88）。
-        web.setEmbeddedTitleBarMethod(fixedWebToolbarLayout)
+    override fun setWebViewTitleBar(combine: Boolean) {
+        // 「Webバー」のツールバーは、読み込みの間は「上部」のツールバーに、読み込みの後は固定の「Webバー」と同じ所に置く。
+        // 置き場所はフラグではなく、今の親で判断する（#89）。並び順が変わらないよう、どちらでも一番上に置く。
+        val target: ViewGroup = if (combine) binding.webToolbar else binding.topToolbar
+        if (webToolbarLayout.parent === target) return
+        (webToolbarLayout.parent as? ViewGroup)?.removeView(webToolbarLayout)
+        target.addView(webToolbarLayout, 0)
+        // 読み込みが始まったら、ページの途中でも見えるようにする。
+        if (!combine && webToolbarLayout.childCount > 0) binding.appbar.setExpanded(true, false)
+    }
+
+    override fun showWebToolbar(animate: Boolean) {
+        if (binding.webToolbar.height > 0) binding.appbar.setExpanded(true, animate)
     }
 
     override fun setOnTabClickListener(l: TabLayout.OnTabClickListener) {
@@ -315,12 +320,6 @@ open class BrowserToolbarManager(
 
     override fun hideGeolocationPermissionPrompt(view: View) {
         binding.bottomAlwaysOverlayToolbar.removeView(view)
-    }
-
-    override fun isContainsWebToolbar(ev: MotionEvent): Boolean {
-        val rc = Rect()
-        fixedWebToolbarLayout.getGlobalVisibleRect(rc)
-        return rc.contains(ev.rawX.toInt(), ev.rawY.toInt())
     }
 
     override fun onWebViewScroll(web: CustomWebView, e1: MotionEvent, e2: MotionEvent, distanceX: Float, distanceY: Float) {

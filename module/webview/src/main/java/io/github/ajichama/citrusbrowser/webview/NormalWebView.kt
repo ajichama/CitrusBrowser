@@ -23,7 +23,6 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.core.view.NestedScrollingChildHelper
 import androidx.core.view.ViewCompat
@@ -42,7 +41,6 @@ internal class NormalWebView private constructor(
                               defStyle: Int = android.R.attr.webViewStyle, id: Long = -1) :
         this(WebPageThemeContext(context), attrs, defStyle, id)
 
-    private var titleBar: View? = null
     private var nestedOffsetY = 0
     private var doubleTapFling = false
     private var firstY = 0
@@ -148,29 +146,9 @@ internal class NormalWebView private constructor(
         scrollableChangeListener = listener
     }
 
-    override fun setEmbeddedTitleBarMethod(view: View?): Boolean {
-        // 同じ部品でも、ほかの所へ移されて外れていれば付け直す（#88）。
-        if (titleBar !== view || (view != null && view.parent !== this)) {
-            if (titleBar != null) {
-                removeView(titleBar)
-            }
-            if (view != null) {
-                if (view.parent != null) {
-                    (view.parent as ViewGroup).removeView(view)
-                }
-                @Suppress("DEPRECATION")
-                addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, 0, 0))
-                view.translationX = scrollX.toFloat()//can move X
-            }
-            titleBar = view
-        }
-        return true
-    }
-
     override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
         super.onScrollChanged(l, t, oldl, oldt)
         onScrollChangedListener?.invoke(this, l, t, oldl, oldt)
-        titleBar?.translationX = l.toFloat() //can move X
     }
 
     override fun notifyFindDialogDismissedMethod(): Boolean = false
@@ -301,7 +279,6 @@ internal class NormalWebView private constructor(
 
     override fun destroy() {
         setDownloadListener(null)
-        setEmbeddedTitleBarMethod(null)
         setWebViewTouchDetector(null)
         setMyWebChromeClient(null)
         setOnMyCreateContextMenuListener(null)

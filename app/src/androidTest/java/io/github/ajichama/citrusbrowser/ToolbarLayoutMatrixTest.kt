@@ -549,10 +549,7 @@ class ToolbarLayoutMatrixTest {
         val CUSTOM_LOCATIONS = listOf(0, 1, 5, 6)
 
         /** 登録済みの不具合（直したら外す）。 */
-        val KNOWN_ISSUES = listOf(
-            // 「Webバー」「Webバー (固定)」のツールバーが、ページの先頭に重なる（ページの中身を下げる仕組みがない）。
-            KnownIssue(154) { row, message -> row.urlLocation.let { it == 2 || it == 3 } && message.contains("ページの先頭が隠れています") },
-        )
+        val KNOWN_ISSUES = emptyList<KnownIssue>()
 
         /** URL バーの表示の条件（ToolbarVisibilityContainer のビット）。 */
         val VISIBILITIES = listOf(0x01, 0x01 or 0x02, 0x01 or 0x04)

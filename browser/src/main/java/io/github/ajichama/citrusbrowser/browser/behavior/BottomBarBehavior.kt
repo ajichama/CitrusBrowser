@@ -27,6 +27,7 @@ import io.github.ajichama.citrusbrowser.browser.R
 class BottomBarBehavior(context: Context, attrs: AttributeSet) : androidx.coordinatorlayout.widget.CoordinatorLayout.Behavior<LinearLayout>(context, attrs) {
 
     private var isInitialized = false
+    private lateinit var webToolbar: View
     private lateinit var topToolbar: View
     private lateinit var bottomToolbar: View
     private lateinit var bottomBar: View
@@ -34,6 +35,7 @@ class BottomBarBehavior(context: Context, attrs: AttributeSet) : androidx.coordi
     override fun layoutDependsOn(parent: androidx.coordinatorlayout.widget.CoordinatorLayout, bottomBar: LinearLayout, dependency: View): Boolean {
         if (dependency is AppBarLayout) {
             this.bottomBar = bottomBar
+            webToolbar = dependency.findViewById(R.id.webToolbar)
             topToolbar = dependency.findViewById(R.id.topToolbar)
             bottomToolbar = bottomBar.findViewById(R.id.bottomOverlayToolbar)
             isInitialized = true
@@ -46,11 +48,19 @@ class BottomBarBehavior(context: Context, attrs: AttributeSet) : androidx.coordi
         val bottomBarHeight = bottomToolbar.height
 
         if (topToolbar.height != 0) {
-            val height = -dependency.top * bottomBarHeight / topToolbar.height
+            // 「Webバー」は「上部」のバーより上にあり、先に隠れる。下のバーは「上部」のバーが隠れた分だけ動かす。
+            val hidden = Math.max(0, -dependency.top - webToolbar.height)
+            val height = hidden * bottomBarHeight / topToolbar.height
 
             bottomBar.translationY = Math.min(height, bottomBarHeight).toFloat()
+        } else if (webToolbar.height != 0 && dependency.top == 0) {
+            // 「上部」のバーが無いときは、指の動きで下のバーを動かす（BrowserToolbarManager.onWebViewScroll）。
+            // 「先頭へ」のリンクやタブの切り替えで「Webバー」が現れるときは指が動かないので、ここで一緒に出す。
+            bottomBar.translationY = 0f
         }
-        return true
+        // true を返すと、指のスクロールの後に上のバーが一度に動いたとき（タブの切り替えなど）の通知が、1回飛ばされる。
+        // 上の計算は何度呼ばれても同じ結果になるので、飛ばさせない。
+        return false
     }
 
     fun setExpanded(expanded: Boolean) {

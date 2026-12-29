@@ -412,7 +412,6 @@ internal class WebViewEngineNavigationFixture(private val startUrl: String? = nu
                             check(activity.tabManager.currentTabData.id != id)
                             val web = tab(id).mWebView
                             web.onPause()
-                            web.setEmbeddedTitleBarMethod(null)
                             activity.tabManager.remove(index)
                             web.destroy()
                         }

@@ -29,6 +29,7 @@ import io.github.ajichama.citrusbrowser.webview.CustomWebView
 class WebViewBehavior(context: Context, attrs: AttributeSet) : AppBarLayout.ScrollingViewBehavior(context, attrs) {
 
     private var isInitialized = false
+    private lateinit var webToolBar: View
     private lateinit var topToolBar: View
     private lateinit var bottomBar: View
     private lateinit var paddingFrame: View
@@ -39,8 +40,13 @@ class WebViewBehavior(context: Context, attrs: AttributeSet) : AppBarLayout.Scro
     private var paddingHeight = 0
     var isImeShown = false
 
+    /** 表示中のページが、一番上にあるか。 */
+    val isPageAtTop: Boolean
+        get() = (webView?.webScrollY ?: 0) <= 0
+
     override fun layoutDependsOn(parent: androidx.coordinatorlayout.widget.CoordinatorLayout, child: View, dependency: View): Boolean {
         if (dependency is AppBarLayout) {
+            webToolBar = parent.findViewById(R.id.webToolbar)
             topToolBar = parent.findViewById(R.id.topToolbar)
             bottomBar = parent.findViewById(R.id.bottomOverlayLayout)
             paddingFrame = child.findViewById(R.id.toolbarPadding)
@@ -63,7 +69,7 @@ class WebViewBehavior(context: Context, attrs: AttributeSet) : AppBarLayout.Scro
 
             val data = controller.getTabOrNull(webView)
             if (data != null) {
-                adjustWebView(data, topToolBar.height + bottomBar.height)
+                adjustWebView(data, webToolBar.height + topToolBar.height + bottomBar.height)
             }
         }
 

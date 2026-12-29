@@ -38,7 +38,7 @@ TEST_GROUPS=(
   "スクリーンショット:ScreenshotSettingTest"
   # 終わりに画面の切り欠きの模擬を外すと、その反映（アプリの資源の更新と画面の作り直し）が遅れて届き、
   # 同じプロセスで次に動くテストの最中に画面が作り直されることがあるので、FullscreenCutoutInsetsTest は組の最後に置く。
-  "全画面と画面の切り欠き:FullscreenBarsTest,FullscreenCutoutInsetsTest"
+  "「Webバー」と全画面と画面の切り欠き:WebToolbarScrollTest,FullscreenBarsTest,FullscreenCutoutInsetsTest"
   "スピードダイヤルとタブの色と固定したタブと検索と選んだ文字の検索と操作を選ぶ画面:SpeedDialScreenLinkTest,TabColorsAfterRestartTest,TabSwitchesAfterRestartTest,PinnedTabsAfterExitTest,SearchFromSearchBoxTest,SelectionWebSearchTest,ActionActivityDuplicateTest"
   "アイコンの色と公開の API とライセンスの画面と文字の処理のアプリと URL 欄の枠とタブの題とダウンロードの再開と名前:ImageTintLayoutsTest,BookmarkFolderListColorsTest,DownloadListScreenTest,PublicApiReplacementTest,LicensesInsetsTest,TextProcessingAppsVisibleTest,UrlBoxSettingTest,TabTitleEllipsisTest,DownloadResumeTest,DownloadNameTest"
   "ページの開き方と広告ブロック:AdBlockOpeningTest"
