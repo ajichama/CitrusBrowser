@@ -53,6 +53,13 @@ class AdBlockFragment : Fragment(), OnRecyclerListener, AdBlockEditDialog.AdBloc
     private var type: Int = 0
     private var isModified = false
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 取り込みの画面の裏で作り直されると、表示の部品は作られない。それでも使うので、ここで用意する（#197）。
+        type = requireArguments().getInt(ARG_TYPE)
+        provider = AdBlockManager.getProvider(requireContext().applicationContext, type)
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
         return inflater.inflate(R.layout.fragment_ad_block_list, container, false)
@@ -60,10 +67,7 @@ class AdBlockFragment : Fragment(), OnRecyclerListener, AdBlockEditDialog.AdBloc
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val activity = activity ?: return
-        val arguments = arguments ?: return
-        type = arguments.getInt(ARG_TYPE)
         listener!!.setFragmentTitle(type)
-        provider = AdBlockManager.getProvider(activity.applicationContext, type)
         adapter = AdBlockArrayRecyclerAdapter(activity, provider.allItems, this)
         layoutManager = LinearLayoutManager(activity)
 
@@ -150,6 +154,8 @@ class AdBlockFragment : Fragment(), OnRecyclerListener, AdBlockEditDialog.AdBloc
     fun addAll(adBlocks: List<AdBlock>) {
         isModified = true
         provider.addAll(adBlocks)
+        // 取り込みの画面から呼ばれたときは、まだ一覧を表示していない。戻ったときに onViewCreated が読み直す。
+        if (view == null) return
         adapter.clear()
         adapter.addAll(provider.allItems)
         adapter.notifyDataSetChanged()

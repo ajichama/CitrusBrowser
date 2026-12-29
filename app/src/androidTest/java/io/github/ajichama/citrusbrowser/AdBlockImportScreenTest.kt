@@ -5,6 +5,7 @@ import android.net.Uri
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -60,22 +61,42 @@ class AdBlockImportScreenTest {
         assertEquals(setOf("$tag-file.example", "$tag-edited.example") + comment, imported())
     }
 
-    /** 画面を作り直しても、直した中身と「コメントを除く」の入切が残る。 */
+    /** 画面を作り直しても、直した中身と「コメントを除く」の入切が残り、そのまま取り込める（#197）。 */
     @Test(timeout = 60_000)
-    fun editsSurviveRecreation() {
-        openImport("$tag-file.example\n", fromList = false) { scenario ->
+    fun editsAreImportedAfterRecreation() {
+        openImport("$tag-file.example\n") { scenario ->
             scenario.onActivity { activity ->
                 activity.findViewById<CheckBox>(AdBlockR.id.excludeCheckBox).performClick()
-                activity.findViewById<EditText>(AdBlockR.id.editText).append("$tag-edited.example\n")
+                activity.findViewById<EditText>(AdBlockR.id.editText).append("#$tag-edited.example\n")
             }
             scenario.recreate()
             await(scenario, "作り直した後に、取り込みの画面が出ません", shown = true)
             scenario.onActivity { activity ->
-                assertEquals("$tag-file.example\n$tag-edited.example\n",
+                assertEquals("$tag-file.example\n#$tag-edited.example\n",
                     activity.findViewById<EditText>(AdBlockR.id.editText).text.toString())
                 assertEquals(false, activity.findViewById<CheckBox>(AdBlockR.id.excludeCheckBox).isChecked)
+                activity.findViewById<Button>(AdBlockR.id.okButton).performClick()
+            }
+            await(scenario, "取り込みの画面が閉じません", shown = false)
+            // 戻った一覧に、取り込んだ項目が並ぶ。
+            scenario.onActivity { activity ->
+                val items = activity.findViewById<RecyclerView>(AdBlockR.id.recyclerView).adapter
+                assertEquals(list.allItems.size, items?.itemCount)
             }
         }
+        assertEquals(setOf("$tag-file.example", "#$tag-edited.example"), imported())
+    }
+
+    /** 取り込みの画面を開いたまま作り直して、そのまま閉じても落ちない（#197）。 */
+    @Test(timeout = 60_000)
+    fun closingAfterRecreationDoesNotCrash() {
+        openImport("$tag-close.example\n") { scenario ->
+            scenario.recreate()
+            await(scenario, "作り直した後に、取り込みの画面が出ません", shown = true)
+        }
+        // 閉じた後の処理は裏で動くので、落ちるならその間に落ちる。
+        Thread.sleep(1_000)
+        assertEquals(emptySet<String>(), imported())
     }
 
     @Test(timeout = 60_000)
@@ -105,11 +126,10 @@ class AdBlockImportScreenTest {
 
     private fun imported(): Set<String> = list.allItems.map { it.match }.filter { tag in it }.toSet()
 
-    private fun openImport(content: String, fromList: Boolean = true, action: (ActivityScenario<AdBlockActivity>) -> Unit) {
+    private fun openImport(content: String, action: (ActivityScenario<AdBlockActivity>) -> Unit) {
         val file = File(context.cacheDir, "$tag.txt").apply { writeText(content) }
         try {
-            val screen = Intent(context, AdBlockActivity::class.java)
-            if (fromList) screen.action = AdBlockActivity.ACTION_OPEN_BLACK
+            val screen = Intent(context, AdBlockActivity::class.java).setAction(AdBlockActivity.ACTION_OPEN_BLACK)
             ActivityScenario.launch<AdBlockActivity>(screen).use { scenario ->
                 scenario.onActivity { it.requestImport(Uri.fromFile(file)) }
                 await(scenario, "取り込みの画面が出ません", shown = true)
