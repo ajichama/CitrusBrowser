@@ -58,7 +58,7 @@ body:
         - Android 12 / 12L
         - Android 11
         - Android 10
-        - Android 9 以前
+        - Android 9 以前（1.1.4 まで）
     validations:
       required: true
   - type: input
