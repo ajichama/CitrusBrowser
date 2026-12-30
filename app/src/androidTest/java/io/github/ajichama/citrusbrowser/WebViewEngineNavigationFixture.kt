@@ -380,9 +380,16 @@ internal class WebViewEngineNavigationFixture(
     }
 
     fun await(label: String, timeout: Long = 10_000, predicate: () -> Boolean) {
-        val end = SystemClock.elapsedRealtime() + timeout
+        var end = SystemClock.elapsedRealtime() + timeout
+        var isExtended = false
         do {
-            if (predicate()) return
+            // ページが替わる最中に WebView へ聞いた値は、返事が来ないことがある。待った分を1度だけ足して、聞き直す。
+            try {
+                if (predicate()) return
+            } catch (error: TimeoutException) {
+                if (!isExtended) end = SystemClock.elapsedRealtime() + timeout
+                isExtended = true
+            }
             Thread.sleep(50)
         } while (SystemClock.elapsedRealtime() < end)
         throw AssertionError("待機期限を超えました: $label")

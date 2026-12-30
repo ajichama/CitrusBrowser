@@ -100,7 +100,8 @@ class ResourceBlockTest {
                 fixture.await("リソース割り込みの一覧") {
                     screen = fixture.ui { ActivityLifecycleMonitorRegistry.getInstance()
                         .getActivitiesInStage(Stage.RESUMED).firstOrNull { it.javaClass.simpleName == "ResourceBlockListActivity" } }
-                    screen != null
+                    // 前面に出る途中で閉じると、ブラウザの画面が操作を受け取れるままで、戻ったことを見分けられない。
+                    screen != null && fixture.ui { screen!!.hasWindowFocus() } && !fixture.onActivity { it.hasWindowFocus() }
                 }
                 save(listOf(NormalChecker(EmptyImageData(), ".png", false)))
                 fixture.ui { screen!!.finish() }
