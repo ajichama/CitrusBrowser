@@ -146,8 +146,8 @@ class UserScriptOpeningTest {
             val runAt = if (timing == "end") "" else "// @run-at document-$timing\n"
             UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n$runAt// ==/UserScript==\nwindow.__runs=(window.__runs||'')+'[$timing]';")
         } + UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n// @run-at document-start\n// @unwrap\n// ==/UserScript==\n" +
-            // 囲まずに実行するスクリプトの宣言は、ページ全体で使える。
-            "let citrusUnwrapped='ok';") +
+            // 囲まずに実行するスクリプトの宣言は、ページ全体で使える。始まりのものは、終わりのスクリプトより前に動く。
+            "let citrusUnwrapped=/end|idle/.test(window.__runs||'')?'after':'before';") +
             // 囲まずに実行する終わりのスクリプトも、落ち着いた後のスクリプトより前に動く（#185）。
             UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n// @run-at document-end\n// @unwrap\n// ==/UserScript==\n" +
                 "let citrusUnwrappedEnd=(window.__runs||'').indexOf('[idle]')<0?'before':'after';")
@@ -217,7 +217,9 @@ class UserScriptOpeningTest {
             if (timings.any { runs.split("[$it]").size != 2 }) wrong += "$name: $runs"
             // 終わりのスクリプトで用意したものを、落ち着いた後のスクリプトで使えるよう、この順に動く（#185）。
             else if (runs != timings.joinToString("") { "[$it]" }) wrong += "$name: 順序 $runs"
-            if (value("typeof citrusUnwrapped") != "string") wrong += "$name: @unwrap の宣言が使えない"
+            value("typeof citrusUnwrapped=='string'?citrusUnwrapped:'none'").let {
+                if (it != "before") wrong += "$name: 始まりの @unwrap のスクリプト $it"
+            }
             value("typeof citrusUnwrappedEnd=='string'?citrusUnwrappedEnd:'none'").let {
                 if (it != "before") wrong += "$name: 終わりの @unwrap のスクリプト $it"
             }
