@@ -61,6 +61,9 @@ class PrivateModeStateTest {
                 fixture.reapplyPreferences()
                 visit("settings", second)
                 visit("newtab", fixture.newTab())
+                // 端末のダークテーマの切り替えなどで、画面が作り直されたとき。
+                fixture.recreate()
+                visit("recreated", second)
                 assertEquals("プライベートモードの表示", true, fixture.onActivity { it.isPrivateMode })
                 fixture.onActivity { it.isPrivateMode = false }
                 visit("off", first)
@@ -73,7 +76,7 @@ class PrivateModeStateTest {
             val normal = "Cookie=true 保存領域=true"
             val private = "Cookie=false 保存領域=false"
             assertEquals(
-                listOf("before $normal", "on $private", "switched $private", "settings $private", "newtab $private", "off $normal"),
+                listOf("before $normal", "on $private", "switched $private", "settings $private", "newtab $private", "recreated $private", "off $normal"),
                 seen,
             )
         }

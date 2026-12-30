@@ -356,6 +356,11 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         binding.webGestureOverlayView.setWebFrame(binding.appbar)
         keepTopToolbarsBelowCutout()
 
+        // 端末のダークテーマの切り替えなどで画面が作り直されても、操作で切り替えたプライベートモードを続ける。
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_PRIVATE_MODE)) {
+            privateModeSetting.restore(savedInstanceState.getBoolean(STATE_PRIVATE_MODE_SETTING))
+            isPrivateMode = savedInstanceState.getBoolean(STATE_PRIVATE_MODE)
+        }
         onPreferenceReset()
 
         // タブを開くとページの読み込みが始まるので、その前にプロキシを当て始める（#81）。
@@ -568,6 +573,10 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
     override fun onSaveInstanceState(bundle: Bundle) {
         super.onSaveInstanceState(bundle)
+        privateModeSetting.appliedSetting?.let {
+            bundle.putBoolean(STATE_PRIVATE_MODE, isPrivateMode)
+            bundle.putBoolean(STATE_PRIVATE_MODE_SETTING, it)
+        }
         saveWebState()
     }
 
@@ -1868,6 +1877,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         private const val TAG = "BrowserActivity"
         private const val TAB_TYPE = "tabType"
         private const val EXTRA_DATA_TARGET = "BrowserActivity.target"
+        private const val STATE_PRIVATE_MODE = "BrowserActivity.privateMode"
+        private const val STATE_PRIVATE_MODE_SETTING = "BrowserActivity.privateModeSetting"
         const val EXTRA_WINDOW_MODE = "window_mode"
         const val EXTRA_SHOULD_OPEN_IN_NEW_TAB = "shouldOpenInNewTab"
 

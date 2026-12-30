@@ -28,6 +28,14 @@ class SwitchableSetting<T : Any> {
         if (seen != null && setting != seen) changed = true
     }
 
+    /** 最後に当てた設定の値。画面を作り直すときに保存し、[restore] に渡す。まだ当てていない変更があれば null。 */
+    val appliedSetting: T? get() = seen.takeUnless { changed }
+
+    /** 作り直した画面で、前の画面が当てた設定の値を引き継ぐ。 */
+    fun restore(appliedSetting: T?) {
+        seen = appliedSetting
+    }
+
     /** 今の設定の値 [setting] と、画面の今の状態 [current] から、当てる値を返す。初めてのときは設定の値を返す。 */
     fun resolve(setting: T, current: T): T {
         val apply = changed || setting != seen

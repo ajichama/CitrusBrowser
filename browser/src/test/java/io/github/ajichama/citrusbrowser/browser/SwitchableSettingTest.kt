@@ -51,6 +51,17 @@ class SwitchableSettingTest {
     }
 
     @Test
+    fun keepsTheStateAfterTheScreenIsRecreated() {
+        val before = SwitchableSetting<Boolean>().apply { resolve(false, false) }
+        val after = SwitchableSetting<Boolean>().apply { restore(before.appliedSetting) }
+        assertEquals("操作で切り替えた状態を続ける", true, after.resolve(setting = false, current = true))
+        val changed = SwitchableSetting<Boolean>().apply { restore(before.appliedSetting) }
+        assertEquals("設定の値を変えていれば、それを当てる", true, changed.resolve(setting = true, current = false))
+        before.onSaved(true)
+        assertEquals("まだ当てていない変更があれば、次は設定の値を当てる", null, before.appliedSetting)
+    }
+
+    @Test
     fun savingTheSameValueIsNotAChange() {
         setting.resolve(setting = true, current = true)
         setting.onSaved(true)
