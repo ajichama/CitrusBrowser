@@ -251,6 +251,7 @@
     <string name="resblock_edit">Edit</string>
     <string name="resblock_confirm_delete">Delete this item?</string>
     <string name="resblock_res_type">Alternative type</string>
+    <string name="resblock_url_help">Applies to URLs that contain this text. * matches any text (e.g. example.com/*.png).</string>
 
     <string name="go_forward">Go forward</string>
     <string name="go_back">Go back</string>

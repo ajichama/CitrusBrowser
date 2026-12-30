@@ -249,6 +249,7 @@
     <string name="resblock_edit">編集</string>
     <string name="resblock_confirm_delete">このアイテムを削除しますか？</string>
     <string name="resblock_res_type">代替タイプ</string>
+    <string name="resblock_url_help">この文字列を含む URL に効きます。* は任意の文字列に一致します（例: example.com/*.png）。</string>
 
     <string name="go_forward">進む</string>
     <string name="go_back">戻る</string>

@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 51 | 30% |
+| 設定の項目（値を持つもの） | 171 | 52 | 30% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
 | 画面 | 46 | 14 | 30% |
@@ -76,7 +76,7 @@
 | ブラウザ設定 › UserScript設定 | UserScriptを有効にする | 設定 | `userjs_enable` | `BackForwardStateTest`、`PortableImportTest`、`UserScriptOpeningTest` |
 | ブラウザ設定 | 広告ブロック設定 | 入口 | `ad_block_settings` | — |
 | ブラウザ設定 | リソース割り込み設定 | 入口 | `resblock_settings` | — |
-| ブラウザ設定 › リソース割り込み設定 | リソース割り込みを有効にする | 設定 | `resblock_enable` | — |
+| ブラウザ設定 › リソース割り込み設定 | リソース割り込みを有効にする | 設定 | `resblock_enable` | `ResourceBlockTest` |
 | ブラウザ設定 | ホームページ | 設定 | `home_page` | — |
 | ブラウザ設定 | ダウンロード時の挙動 | 設定 | `download_action` | — |
 | ブラウザ設定 | ダウンロード先 | 入口 | `download_folder` | `PortableImportTest` |

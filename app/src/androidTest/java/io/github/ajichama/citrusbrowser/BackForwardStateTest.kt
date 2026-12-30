@@ -120,6 +120,22 @@ class BackForwardStateTest {
         assertEquals("転送で開いたページで、始まりのユーザースクリプトが実行されていません", emptyList<String>(), missed)
     }
 
+    /** 広告ブロックの一覧が更新されて、画像などのメモリのキャッシュを消しても（#70）、保持していたページは残る。 */
+    @Test(timeout = 60_000)
+    fun adBlockListUpdateKeepsThePreviousPage() = withFastBack(false, 5) {
+        withPages { fixture, server, id ->
+            open(fixture, server, id, "/a", "A")
+            fixture.eval(id, "window.__kept='yes';1")
+            tapLink(fixture, id)
+            awaitPage(fixture, server, id, "/b", "B")
+            fixture.onActivity { it.onAdBlockListUpdate() }
+            Thread.sleep(500)
+            goBack(fixture, server, id)
+            assertEquals("戻った後に、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+            assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        }
+    }
+
     /** 次のページの応答を待っている間に戻っても、保持していたページが読み込み中のままにならない。 */
     @Test(timeout = 60_000)
     fun goingBackWhileTheNextPageIsPendingShowsTheKeptPage() = withFastBack(false, 5) {
