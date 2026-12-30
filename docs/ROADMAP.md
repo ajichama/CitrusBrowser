@@ -1,6 +1,6 @@
 # ロードマップ（要望の候補）
 
-更新日: 2026-12-30（版ごとの計画を見直し、すべての Issue を Milestone に入れた）。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
+更新日: 2026-12-30（版ごとの計画を見直し、すべての Issue を Milestone に入れた。同じ日に、1.2.2 以降の割り当てと 1.3.0 の作業を見直した）。2026-11-26 に進める順番を見直し。2026-11-20 に一次資料で再精査。現代のブラウザ（Firefox・Vivaldi・Brave・Chrome 等）との比較調査を元にした、今後の機能の候補です。需要と実装量を見て、着手するかを決めます。
 
 各候補は GitHub の Issue に登録しました（2026-11-20）。表の番号の右の # が Issue の番号です。議論や優先度の変更は Issue で行います。
 
@@ -15,6 +15,7 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 - **版の範囲は GitHub の Milestone で決めます。** 開いている Issue は、まとめの [#30](https://github.com/ajichama/CitrusBrowser/issues/30) を除いて、どれか1つの Milestone に入れます。範囲を確定するのは次の版だけで、その先は目安です。版を公開するたびに見直します。
 - 範囲を決めた後に届いた報告は、安全性・データの消失・その版の変更による退行を除いて、後の版で扱います。
 - まとめの Issue は、着手する版で子の Issue に分けます。
+- パッチの版の不具合は、試作して大きな作り替えが要ると分かったら、マイナーの版へ移します。
 - 報告者の返事を待つ Issue は、返事がないまま2週間たったら閉じます（情報が届いたら開き直します）。
 - 作業の重さは、小＝1つの画面や数個のファイル、中＝複数の画面やモジュールにまたがるか実機での確認が要る、大＝保存の形式やアプリ全体に及ぶ、です。
 
@@ -23,25 +24,32 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 | 版 | テーマ | 内容 |
 |---|---|---|
 | [1.2.1](https://github.com/ajichama/CitrusBrowser/milestone/8) | 不具合 | [#209](https://github.com/ajichama/CitrusBrowser/issues/209) 検索エンジンの URL の変更が反映されない・[#117](https://github.com/ajichama/CitrusBrowser/issues/117) 引っ張って更新と縦のスワイプ・[#68](https://github.com/ajichama/CitrusBrowser/issues/68) 暗いテーマのプライベートタブのアイコン・[#185](https://github.com/ajichama/CitrusBrowser/issues/185) ユーザースクリプトの順番・[#70](https://github.com/ajichama/CitrusBrowser/issues/70) リソース割り込み・[#115](https://github.com/ajichama/CitrusBrowser/issues/115) 黒い背景に黒い文字・[#225](https://github.com/ajichama/CitrusBrowser/pull/225) プライベートモードの状態と、設定から戻った後の前のページ |
-| [1.2.2](https://github.com/ajichama/CitrusBrowser/milestone/9) | 不具合 | [#195](https://github.com/ajichama/CitrusBrowser/issues/195) ツールバーが隠れないサイトがある・[#184](https://github.com/ajichama/CitrusBrowser/issues/184) Service Worker の通信に広告ブロックが働かない・[#220](https://github.com/ajichama/CitrusBrowser/issues/220) 1画面に収まるページの引っ張って更新・[#226](https://github.com/ajichama/CitrusBrowser/issues/226) ファストバックがオンのときのメモリ |
+| [1.2.2](https://github.com/ajichama/CitrusBrowser/milestone/9) | 不具合 | [#226](https://github.com/ajichama/CitrusBrowser/issues/226) ファストバックがオンのときのメモリ・[#220](https://github.com/ajichama/CitrusBrowser/issues/220) 1画面に収まるページの引っ張って更新・[#195](https://github.com/ajichama/CitrusBrowser/issues/195) ツールバーが隠れないサイトがある・[#184](https://github.com/ajichama/CitrusBrowser/issues/184) Service Worker の通信に広告ブロックが働かない（この順） |
 | [1.2.3](https://github.com/ajichama/CitrusBrowser/milestone/10) | 速さ | [#24](https://github.com/ajichama/CitrusBrowser/issues/24) 計測の仕組み・[#126](https://github.com/ajichama/CitrusBrowser/issues/126) ユーザースクリプトの重さ・[#127](https://github.com/ajichama/CitrusBrowser/issues/127) 大きな通販のサイトの重さ |
-| [1.3.0](https://github.com/ajichama/CitrusBrowser/milestone/7) | 近代化とデザインの第1段、新しい機能 | 下の「1.3.0 の作業」 |
-| [1.4.0](https://github.com/ajichama/CitrusBrowser/milestone/11) | 操作と設定 | [#66](https://github.com/ajichama/CitrusBrowser/issues/66)・[#45](https://github.com/ajichama/CitrusBrowser/issues/45)・[#48](https://github.com/ajichama/CitrusBrowser/issues/48)・[#49](https://github.com/ajichama/CitrusBrowser/issues/49)・[#67](https://github.com/ajichama/CitrusBrowser/issues/67)・[#78](https://github.com/ajichama/CitrusBrowser/issues/78)・[#72](https://github.com/ajichama/CitrusBrowser/issues/72)、設定の画面のデザイン、近代化の続き（`legacy`） |
-| [1.5.0](https://github.com/ajichama/CitrusBrowser/milestone/12) | タブとブックマーク | [#65](https://github.com/ajichama/CitrusBrowser/issues/65)・[#47](https://github.com/ajichama/CitrusBrowser/issues/47)・[#51](https://github.com/ajichama/CitrusBrowser/issues/51)・[#50](https://github.com/ajichama/CitrusBrowser/issues/50)・[#80](https://github.com/ajichama/CitrusBrowser/issues/80)・[#41](https://github.com/ajichama/CitrusBrowser/issues/41)・[#57](https://github.com/ajichama/CitrusBrowser/issues/57)・[#74](https://github.com/ajichama/CitrusBrowser/issues/74)、タブの一覧のデザイン、近代化の続き（`browser`・`app`） |
+| [1.3.0](https://github.com/ajichama/CitrusBrowser/milestone/7) | 土台の作り直しとデザインの第1段、新しい機能 | 下の「1.3.0 の作業」 |
+| [1.4.0](https://github.com/ajichama/CitrusBrowser/milestone/11) | 操作と設定 | [#66](https://github.com/ajichama/CitrusBrowser/issues/66)・[#45](https://github.com/ajichama/CitrusBrowser/issues/45)・[#48](https://github.com/ajichama/CitrusBrowser/issues/48)・[#49](https://github.com/ajichama/CitrusBrowser/issues/49)・[#67](https://github.com/ajichama/CitrusBrowser/issues/67)・[#78](https://github.com/ajichama/CitrusBrowser/issues/78)・[#72](https://github.com/ajichama/CitrusBrowser/issues/72)・[#2](https://github.com/ajichama/CitrusBrowser/issues/2) ピクチャーインピクチャー・[#52](https://github.com/ajichama/CitrusBrowser/issues/52) フローティングツールバーの見た目、設定の画面のデザイン（[#211](https://github.com/ajichama/CitrusBrowser/issues/211) の第2段）、近代化の続き（`legacy`） |
+| [1.5.0](https://github.com/ajichama/CitrusBrowser/milestone/12) | タブとブックマーク | タブの保存の形式（下の「1.5.0 の最初の作業」）・[#65](https://github.com/ajichama/CitrusBrowser/issues/65)・[#47](https://github.com/ajichama/CitrusBrowser/issues/47)・[#51](https://github.com/ajichama/CitrusBrowser/issues/51)・[#50](https://github.com/ajichama/CitrusBrowser/issues/50)・[#80](https://github.com/ajichama/CitrusBrowser/issues/80)・[#41](https://github.com/ajichama/CitrusBrowser/issues/41)・[#57](https://github.com/ajichama/CitrusBrowser/issues/57)・[#74](https://github.com/ajichama/CitrusBrowser/issues/74)、タブの一覧のデザイン（[#211](https://github.com/ajichama/CitrusBrowser/issues/211) の第3段）、近代化の続き（`browser`・`app`） |
 | [2.0.0](https://github.com/ajichama/CitrusBrowser/milestone/13) | 大きな変更 | [#29](https://github.com/ajichama/CitrusBrowser/issues/29) デザインの統一の完了・[#28](https://github.com/ajichama/CitrusBrowser/issues/28) 近代化の完了・[#6](https://github.com/ajichama/CitrusBrowser/issues/6) タブグループ・[#5](https://github.com/ajichama/CitrusBrowser/issues/5) Cookie の分離・[#56](https://github.com/ajichama/CitrusBrowser/issues/56) サイトの情報 |
 | [候補](https://github.com/ajichama/CitrusBrowser/milestone/14) | 版は未定 | [#1](https://github.com/ajichama/CitrusBrowser/issues/1)・[#4](https://github.com/ajichama/CitrusBrowser/issues/4)・[#9](https://github.com/ajichama/CitrusBrowser/issues/9)・[#79](https://github.com/ajichama/CitrusBrowser/issues/79)・[#109](https://github.com/ajichama/CitrusBrowser/issues/109)・[#119](https://github.com/ajichama/CitrusBrowser/issues/119)・[#128](https://github.com/ajichama/CitrusBrowser/issues/128)・[#129](https://github.com/ajichama/CitrusBrowser/issues/129)・[#147](https://github.com/ajichama/CitrusBrowser/issues/147)・[#148](https://github.com/ajichama/CitrusBrowser/issues/148)・[#149](https://github.com/ajichama/CitrusBrowser/issues/149)・[#168](https://github.com/ajichama/CitrusBrowser/issues/168)・[#169](https://github.com/ajichama/CitrusBrowser/issues/169)・[#176](https://github.com/ajichama/CitrusBrowser/issues/176)・[#177](https://github.com/ajichama/CitrusBrowser/issues/177) |
 
-- 1.2.3 の [#126](https://github.com/ajichama/CitrusBrowser/issues/126)・[#127](https://github.com/ajichama/CitrusBrowser/issues/127) は再現していません。計測しても再現しなければ候補へ移し、1.3.0 を先に進めます。
+- 1.2.2 の [#195](https://github.com/ajichama/CitrusBrowser/issues/195)・[#184](https://github.com/ajichama/CitrusBrowser/issues/184) は、先に試作します。大きな作り替えが要ると分かったら 1.3.0 以降へ移し、ほかの修正を先に出します。
+- 1.2.3 は、直すものが見つかったときだけ出します。[#126](https://github.com/ajichama/CitrusBrowser/issues/126)・[#127](https://github.com/ajichama/CitrusBrowser/issues/127) は再現していません。計測しても再現しなければ候補へ移し、1.3.0 を先に進めます。計測の仕組みは、1.3.0 の作り直しの前後の比較にも使います。
 - PDF の表示（[#168](https://github.com/ajichama/CitrusBrowser/issues/168)）は、`androidx.pdf` の安定版が出たら版を決めます（2026-12-30 の時点で 1.0.0-beta01）。
 
 ### 1.3.0 の作業
 
-1. **デザインの方針**: 今の画面と変更の案を並べて決める。
+1. **不具合がくり返す3か所の作り直し**: 条件を足して直すことを重ねず、状態の持ち方から改めます。
+   - タブとページの状態: タブを切り替えて戻った後に「戻る」を押すと、前のページを読み込み直す。切り替えのたびにページを画面から外す作りを改めて直す。裏のタブのメモリと、動画・音・文字の入力への影響を先に測る。ほかの変更と混ぜず、最初に入れる。
+   - 設定の画面から戻ったときの当て直し
+   - テーマの色の決め方（下のデザインの前に行う）
 2. **近代化の第2弾**（[#210](https://github.com/ajichama/CitrusBrowser/issues/210)）: ブックマーク → 履歴 → 検索の順に legacy-kapt を外す。今の動きを守るテストを先に置く。
-3. **デザインの第1段**: [#211](https://github.com/ajichama/CitrusBrowser/issues/211) ダイアログ・スイッチ・ボタンを Material 3 にそろえる・[#212](https://github.com/ajichama/CitrusBrowser/issues/212) 端末の壁紙の色（既定はオフ）・[#52](https://github.com/ajichama/CitrusBrowser/issues/52) フローティングツールバーの見た目・[#46](https://github.com/ajichama/CitrusBrowser/issues/46) 並べ替えの最中の表示・[#110](https://github.com/ajichama/CitrusBrowser/issues/110) ピン留めのアイコン
-4. **機能**: [#2](https://github.com/ajichama/CitrusBrowser/issues/2) ピクチャーインピクチャー・[#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート・[#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（できるかを先に確かめる）・[#194](https://github.com/ajichama/CitrusBrowser/issues/194) 画面の点灯の切り替え・[#213](https://github.com/ajichama/CitrusBrowser/issues/213) 報告に使う情報のコピー・[#214](https://github.com/ajichama/CitrusBrowser/issues/214) 検索の結果を開く位置・[#215](https://github.com/ajichama/CitrusBrowser/issues/215) まとめて開くボタン
-5. **タブとページの状態の管理**: タブを切り替えて戻った後に「戻る」を押すと、前のページを読み込み直す。切り替えのたびにページを画面から外す作りを改めて直す。裏のタブのメモリと、動画・音・文字の入力への影響を先に測る。
-6. **確認と公開**: 実機での確認、Google Play での配信、GitHub での公開
+3. **デザインの第1段**: 今の画面と変更の案を並べて方針を決めてから進める。[#211](https://github.com/ajichama/CitrusBrowser/issues/211) ダイアログ・スイッチ・ボタンを Material 3 にそろえる（1.3.0 は共通のダイアログと主画面。設定の画面は 1.4.0、タブの一覧は 1.5.0）・[#212](https://github.com/ajichama/CitrusBrowser/issues/212) 端末の壁紙の色（既定はオフ）・[#46](https://github.com/ajichama/CitrusBrowser/issues/46) 並べ替えの最中の表示・[#110](https://github.com/ajichama/CitrusBrowser/issues/110) ピン留めのアイコン
+4. **機能**: [#3](https://github.com/ajichama/CitrusBrowser/issues/3) タブのミュート・[#7](https://github.com/ajichama/CitrusBrowser/issues/7) GPC（できるかを先に確かめる）・[#194](https://github.com/ajichama/CitrusBrowser/issues/194) 画面の点灯の切り替え・[#213](https://github.com/ajichama/CitrusBrowser/issues/213) 報告に使う情報のコピー・[#214](https://github.com/ajichama/CitrusBrowser/issues/214) 検索の結果を開く位置・[#215](https://github.com/ajichama/CitrusBrowser/issues/215) まとめて開くボタン
+5. **確認と公開**: 実機での確認、Google Play での配信、GitHub での公開
+
+### 1.5.0 の最初の作業
+
+タブの保存の形式を、2.0.0 のタブグループ（[#6](https://github.com/ajichama/CitrusBrowser/issues/6)）と Cookie の分離（[#5](https://github.com/ajichama/CitrusBrowser/issues/5)）まで見込んで決めます。タブの一覧を作り直した後に、もう一度作り直すことを防ぐためです。
 
 ### コードの近代化
 
@@ -49,6 +57,7 @@ Yuzu Browser の後継として「自分好みに組み替えられるブラウ�
 
 - Data Binding をやめて legacy-kapt を外すことを先に進めます。依存される側から `bookmark` → `history` → `search` → `legacy` → `browser` → `app` の順です。
 - Java から Kotlin への書き換えは一括で行わず、触った箇所の周りから進めます。
+- 2.0.0 での完了（[#28](https://github.com/ajichama/CitrusBrowser/issues/28)）は、legacy-kapt をすべて外し、非推奨になった仕組みの利用を解消するまでとします。残りの Java は触ったときに移し、2.0.0 の条件にはしません。
 - 移す前に、今の動きを守るテストを置きます。
 
 ### 対応する Android の下限
