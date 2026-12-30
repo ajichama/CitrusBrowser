@@ -143,7 +143,7 @@
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest`、`TabSwitchesAfterRestartTest` |
 | ページ設定 | ファストバック | 設定 | `fast_back` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
-| ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | `WebToolbarScrollTest` |
+| ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | `PullToRefreshSwipeTest`、`WebToolbarScrollTest` |
 | ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest`、`UserScriptOpeningTest` |
 | ページ設定 | ナイトモード設定 | 設定 | `night_mode` | — |
 | ページ設定 | 最小フォントサイズ | 設定 | `minimum_font` | — |
