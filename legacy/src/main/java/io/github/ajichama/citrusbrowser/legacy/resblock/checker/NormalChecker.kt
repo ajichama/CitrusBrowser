@@ -67,7 +67,7 @@ class NormalChecker : ResourceChecker {
     override fun setEnable(enable: Boolean) {}
 
     override fun check(url: Uri): Int {
-        if (!url.toString().contains(this.url!!))
+        if (!ResourceUrlPattern.matches(this.url ?: return ResourceChecker.SHOULD_CONTINUE, url.toString()))
             return ResourceChecker.SHOULD_CONTINUE
         return if (isWhite)
             ResourceChecker.SHOULD_BREAK

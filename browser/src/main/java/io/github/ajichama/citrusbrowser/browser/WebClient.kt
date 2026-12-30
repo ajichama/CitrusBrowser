@@ -183,7 +183,7 @@ class WebClient(
                 AdBlockController.release()
                 null
             }
-            blockingPages.invalidate()
+            onBlockingRulesChanged()
         }
 
     /** 前回の [onPreferenceReset] で当てた、タブごとに変えられる設定の全体の値（#59）。null はまだ一度も当てていないこと。 */
@@ -196,7 +196,17 @@ class WebClient(
 
     fun updateAdBlockList() {
         adBlockController?.update()
+        onBlockingRulesChanged()
+    }
+
+    /**
+     * 広告ブロックやリソース割り込みの内容が変わったことがあるときに呼ぶ。
+     * 一度表示した画像などは、WebView がメモリから出し、通信の割り込みに問い合わせない。次に開くページから新しい内容が効くように、
+     * メモリの分だけを消す。ディスクの分は、割り込みの後に使われるので残す（#70）。
+     */
+    private fun onBlockingRulesChanged() {
         blockingPages.invalidate()
+        controller.tabManager.loadedData.forEach { it.mWebView.webView.clearCache(false) }
     }
 
     fun destroy() {
@@ -235,7 +245,7 @@ class WebClient(
             AdBlockController.release()
             null
         }
-        blockingPages.invalidate()
+        onBlockingRulesChanged()
         if (AppPrefs.mining_protect.get()) {
             if (miningProtector == null) {
                 miningProtector = MiningProtector()
