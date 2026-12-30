@@ -81,7 +81,7 @@
 | ブラウザ設定 | ダウンロード時の挙動 | 設定 | `download_action` | — |
 | ブラウザ設定 | ダウンロード先 | 入口 | `download_folder` | `PortableImportTest` |
 | ブラウザ設定 | 検索設定 | 入口 | `ps_search` | — |
-| ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest`、`SelectionWebSearchTest` |
+| ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest`、`SelectionWebSearchTest`、`SearchFromSearchBoxTest` |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索バーに切り替えアイコンを表示 | 設定 | `search_url_show_icon` | — |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジンの切り替えを保存する | 設定 | `search_url_save_switching` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | `SearchFromSearchBoxTest` |
@@ -320,7 +320,7 @@
 | 10021 | タブの複製 | `REPLICATE_TAB` | — |
 | 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `SearchFromSearchBoxTest`、`ShowSearchBoxActionTest` |
 | 35001 | 検索バーへ貼り付け | `PASTE_SEARCHBOX` | `PasteSearchBoxActionTest` |
-| 35002 | クリップボードのテキストを開く | `PASTE_GO` | `PasteGoSingleActionTest` |
+| 35002 | クリップボードのテキストを開く | `PASTE_GO` | `PasteGoSingleActionTest`、`SearchFromSearchBoxTest` |
 | 35010 | ブックマーク | `SHOW_BOOKMARK` | `BackKeyTest` |
 | 35011 | 履歴 | `SHOW_HISTORY` | — |
 | 35012 | ダウンロード一覧 | `SHOW_DOWNLOADS` | — |
@@ -418,7 +418,7 @@
 | リソース割り込みの管理 | `ResourceBlockListActivity` | — |
 | RestartActivity | `RestartActivity` | — |
 | SearchActivity | `SearchActivity` | `SearchFromSearchBoxTest` |
-| 検索エンジン設定 | `SearchUrlListActivity` | — |
+| 検索エンジン設定 | `SearchUrlListActivity` | `SearchFromSearchBoxTest` |
 | CitrusBrowserで開く | `ShareActivity` | — |
 | SoftButtonActionActivity | `SoftButtonActionActivity` | — |
 | スピードダイアル設定 | `SpeedDialSettingActivity` | — |

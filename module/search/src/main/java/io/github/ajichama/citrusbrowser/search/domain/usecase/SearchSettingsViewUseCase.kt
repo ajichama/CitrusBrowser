@@ -86,6 +86,9 @@ internal class SearchSettingsViewUseCase(
 
     fun commitIfNeed(): Boolean = !modified || commit()
 
+    /** 保存されている一覧。別の画面の取り込みが先に終わっていれば、その内容になる。 */
+    fun saved(): SearchSettings = repository.load()
+
     fun commit(): Boolean {
         // 保存失敗時は編集状態を残し、再開時に古いディスク値で編集中の一覧を置き換えない。
         // 別画面の取り込みが先に完了していた場合も、古い編集内容を自動で上書きしない。

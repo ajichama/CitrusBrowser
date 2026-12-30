@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import io.github.ajichama.citrusbrowser.search.domain.usecase.SearchSettingsViewUseCase
 import io.github.ajichama.citrusbrowser.search.model.provider.SearchUrl
+import io.github.ajichama.citrusbrowser.search.repository.SelectedSearchUrl
 import io.github.ajichama.citrusbrowser.ui.widget.recycler.RecyclerMenu
 
 internal class SearchSettingsViewModel(
@@ -90,7 +91,7 @@ internal class SearchSettingsViewModel(
     }
 
     fun onPause() {
-        useCase.commitIfNeed()
+        if (useCase.commitIfNeed()) SelectedSearchUrl.apply(getApplication(), useCase.saved())
     }
 
     fun onResume() {
