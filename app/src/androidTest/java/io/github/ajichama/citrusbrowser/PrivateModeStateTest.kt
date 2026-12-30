@@ -15,7 +15,12 @@ import android.webkit.CookieManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ajichama.citrusbrowser.adblock.filter.fastmatch.FastMatcherFactory
 import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
+import io.github.ajichama.citrusbrowser.legacy.pattern.action.WebSettingPatternAction
+import io.github.ajichama.citrusbrowser.legacy.pattern.url.PatternUrlChecker
+import io.github.ajichama.citrusbrowser.legacy.pattern.url.PatternUrlManager
 import io.github.ajichama.citrusbrowser.search.presentation.search.SearchActivity
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import io.github.ajichama.citrusbrowser.webview.PrivateBrowsing
@@ -80,6 +85,55 @@ class PrivateModeStateTest {
                 seen,
             )
         }
+    }
+
+    /** サイトごとの設定で Cookie を許すサイトを裏のタブで開いても、表のタブの扱いは変わらない。 */
+    @Test(timeout = 90_000)
+    fun siteSettingOfBackgroundTabDoesNotAffectVisibleTab() = Server().use { server ->
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val cookies = CookieManager.getInstance()
+        val seen = ArrayList<String>()
+        fun edit(block: (PatternUrlManager) -> Unit) = PatternUrlManager(app).let { block(it); it.save(app) }
+        withEngineNavigationFixture { fixture ->
+            val saved = listOf(AppPrefs.accept_cookie, AppPrefs.accept_cookie_private, AppPrefs.accept_third_cookie, AppPrefs.private_mode).map { it to it.get() }
+            fun visit(step: String, id: Long) {
+                fixture.onActivity { it.loadUrl(fixture.tab(id), server.url(step), false) }
+                fixture.await("$step の表示") { fixture.eval(id, "document.title") == "\"$step\"" }
+                seen += "$step=${server.cookies[step]}"
+            }
+            // Cookie と、ほかのサイトの Cookie を許す。
+            val action = WebSettingPatternAction(null, 0, 0, 0, WebSettingPatternAction.ENABLE, WebSettingPatternAction.ENABLE, -1, -1)
+            val rule = PatternUrlChecker(action, FastMatcherFactory(), "[^http://127\\.0\\.0\\.1:\\d+/allowed.*]")
+            try {
+                edit { it.list.add(rule) }
+                AppPrefs.accept_cookie.set(true); AppPrefs.accept_cookie_private.set(false); AppPrefs.accept_third_cookie.set(true); AppPrefs.private_mode.set(false)
+                fixture.reapplyPreferences()
+                cookies.setCookie(server.url(""), "$NAME=1")
+                val back = fixture.newTab()
+                val front = fixture.newTab()
+                fixture.onActivity { it.setCurrentTab(it.indexOf(front)); it.isPrivateMode = true }
+                visit("front1", front)
+                visit("allowed", back)
+                visit("front2", front)
+                // 表のタブでは、サイトごとの設定が効き、別のサイトへ移ると元に戻る。許可は要求の後で変わるので、2回目の要求で見る。
+                repeat(2) { visit("allowed-front$it", front) }
+                repeat(2) { visit("left$it", front) }
+                // 設定が効いている間にプライベートモードにしても、別のサイトへ移った後は、プライベートモードの扱いに従う。
+                fixture.onActivity { it.isPrivateMode = false }
+                visit("allowed-normal", front)
+                fixture.onActivity { it.isPrivateMode = true }
+                visit("left-private", front)
+                assertEquals("ほかのサイトの Cookie", false, fixture.ui { cookies.acceptThirdPartyCookies(fixture.tab(front).mWebView.webView) })
+            } finally {
+                edit { m -> m.list.removeAll { it.patternUrl == rule.patternUrl } }
+                saved.forEach { (pref, value) -> pref.set(value) }
+                fixture.onActivity { it.isPrivateMode = AppPrefs.private_mode.get() }
+                fixture.reapplyPreferences()
+                cookies.setCookie(server.url(""), "$NAME=; Max-Age=0")
+            }
+        }
+        val expected = listOf("front1=false", "front2=false", "allowed-front1=true", "left1=false")
+        assertEquals(expected, seen.filter { it.substringBefore('=') in expected.map { step -> step.substringBefore('=') } })
     }
 
     /** 検索の画面を実際の操作で開き、検索した語を履歴に残すかの指定が、正しく渡っているかを見る。 */

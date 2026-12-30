@@ -80,6 +80,19 @@ class PrivateTabTracesTest {
                 assertEquals("プライベートタブから、スピードダイヤルのアイコンを取りに行きました", 0, server.touchIconRequests())
                 assertNull("プライベートタブで開いたサイトのファビコンが保存されました", favicons[server.pageUrl])
 
+                // プライベートモードにした通常のタブでも、同じ扱いにする。
+                fixture.onActivity {
+                    it.setCurrentTab(it.indexOf(normalTab))
+                    it.isPrivateMode = true
+                    it.loadUrl(fixture.tab(normalTab), server.pageUrl, false)
+                }
+                fixture.await("プライベートモードでの読み込み", timeout = 30_000) { fixture.ui { fixture.tab(normalTab).run { url == server.pageUrl && !isInPageLoad } } }
+                fixture.ui { receiveIcon(fixture.tab(normalTab), icon) }
+                SystemClock.sleep(ICON_WAIT_MS)
+                fixture.onActivity { it.isPrivateMode = false }
+                assertEquals("プライベートモードで、スピードダイヤルのアイコンを取りに行きました", 0, server.touchIconRequests())
+                assertNull("プライベートモードで開いたサイトのファビコンが保存されました", favicons[server.pageUrl])
+
                 // 通常のタブでは、アイコンを取りに行き、ファビコンを保存する（テストの前提が成り立つことの確認）。
                 fixture.onActivity {
                     it.setCurrentTab(it.indexOf(normalTab))
@@ -167,6 +180,12 @@ class PrivateTabTracesTest {
                     assertNull("「ブロック」を選んだのに、ページに許可を返しました", result)
                 }
                 assertNull("プライベートタブで選んだ結果が保存されました", runBlocking { database.webPermissionsDao().get(privateHost) })
+                // プライベートモードにした通常のタブでも、同じ扱いにする。
+                fixture.onActivity { it.isPrivateMode = true }
+                val (modeShown, _) = request(normalTab, privateHost)
+                fixture.onActivity { it.isPrivateMode = false }
+                assertTrue("プライベートモードで、許可を求める画面が出ません", modeShown)
+                assertNull("プライベートモードで選んだ結果が保存されました", runBlocking { database.webPermissionsDao().get(privateHost) })
             }
         } finally {
             AppPrefs.webRtc.set(savedWebRtc)

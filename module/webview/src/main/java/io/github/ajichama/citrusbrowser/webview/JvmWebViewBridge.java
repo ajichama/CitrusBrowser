@@ -19,7 +19,6 @@ package io.github.ajichama.citrusbrowser.webview;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
-import android.webkit.CookieManager;
 import android.webkit.WebView;
 
 import org.jetbrains.annotations.NotNull;
@@ -98,8 +97,8 @@ public abstract class JvmWebViewBridge extends WebView implements CustomWebView 
     }
 
     @Override
-    public void setAcceptThirdPartyCookies(@NotNull CookieManager manager, boolean accept) {
-        ThirdPartyCookies.applyThirdPartyCookies(this, manager, accept);
+    public void setAcceptThirdPartyCookies(boolean accept) {
+        ThirdPartyCookies.applyThirdPartyCookies(this, PrivateBrowsing.cookieManager(isPrivate()), accept);
     }
 
     @Override

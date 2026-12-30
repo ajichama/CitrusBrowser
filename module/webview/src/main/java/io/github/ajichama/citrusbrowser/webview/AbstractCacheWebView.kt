@@ -24,7 +24,6 @@ import android.os.Message
 import android.print.PrintDocumentAdapter
 import android.view.ContextMenu
 import android.view.View
-import android.webkit.CookieManager
 import android.webkit.DownloadListener
 import android.webkit.ValueCallback
 import android.webkit.WebView
@@ -484,7 +483,7 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         to.setVerticalScrollBarEnabled(verticalScrollBarEnabled)
 
         to.setLayerType(webLayerType, webLayerPaint)
-        to.setAcceptThirdPartyCookies(CookieManager.getInstance(), acceptThirdPartyCookies)
+        to.setAcceptThirdPartyCookies(acceptThirdPartyCookies)
 
         to.setScrollableHeight(scrollableHeight)
 
@@ -537,10 +536,10 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
         }
     }
 
-    override fun setAcceptThirdPartyCookies(manager: CookieManager, accept: Boolean) {
+    override fun setAcceptThirdPartyCookies(accept: Boolean) {
         acceptThirdPartyCookies = accept
         for (web in tabs) {
-            web.webView.setAcceptThirdPartyCookies(manager, accept)
+            web.webView.setAcceptThirdPartyCookies(accept)
         }
     }
 

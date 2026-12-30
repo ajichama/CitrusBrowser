@@ -19,6 +19,7 @@ package io.github.ajichama.citrusbrowser.legacy.browser
 import android.content.Context
 import android.content.res.Resources
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
+import io.github.ajichama.citrusbrowser.webview.CustomWebView
 
 interface BrowserInfo {
     val resourcesByInfo: Resources
@@ -29,6 +30,12 @@ interface BrowserInfo {
     val isImeShown: Boolean
     val isActivityPaused: Boolean
     val isPrivateMode: Boolean
+
+    /**
+     * [web] を、痕跡を残さない扱いにするか。プライベートモードのときと、プライベートタブのとき。
+     * 保存するか・外部へ渡すかの判断には、片方だけでなくこれを使う。
+     */
+    fun isPrivate(web: CustomWebView?): Boolean = isPrivateMode || web?.isPrivate == true
 
     val isEnableUserScript: Boolean
     val isEnableGesture: Boolean

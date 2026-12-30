@@ -40,5 +40,11 @@ class CookiePolicyTest {
         assertEquals(false, CookiePolicy(false, false, true).acceptsThirdParty(false))
     }
 
+    @Test
+    fun siteSettingWinsForThirdParty() {
+        assertEquals(true, CookiePolicy(false, false, false).acceptsThirdParty(true, true))
+        assertEquals(false, CookiePolicy(true, true, true).acceptsThirdParty(false, false))
+    }
+
     private fun accepts(policy: CookiePolicy) = listOf(policy.accepts(false), policy.accepts(true))
 }

@@ -170,7 +170,7 @@ class ActionExecutor(
                         return true
                     }
                     SingleAction.LPRESS_PATTERN_MATCH -> {
-                        controller.activity.startActivity(Intent(controller.activity, PatternUrlActivity::class.java).apply {
+                        controller.openSettings(Intent(controller.activity, PatternUrlActivity::class.java).apply {
                             putExtra(Intent.EXTRA_TEXT, url)
                         })
                         return true
@@ -249,14 +249,14 @@ class ActionExecutor(
                         return true
                     }
                     SingleAction.LPRESS_IMAGE_RES_BLOCK -> {
-                        controller.activity.startActivity(Intent(controller.activity, ResourceBlockListActivity::class.java).apply {
+                        controller.openSettings(Intent(controller.activity, ResourceBlockListActivity::class.java).apply {
                             setAction(Constants.intent.ACTION_BLOCK_IMAGE)
                             putExtra(Intent.EXTRA_TEXT, url)
                         })
                         return true
                     }
                     SingleAction.LPRESS_PATTERN_MATCH -> {
-                        controller.activity.startActivity(Intent(controller.activity, PatternUrlActivity::class.java).apply {
+                        controller.openSettings(Intent(controller.activity, PatternUrlActivity::class.java).apply {
                             putExtra(Intent.EXTRA_TEXT, url)
                         })
                         return true
@@ -392,14 +392,14 @@ class ActionExecutor(
                         return true
                     }
                     SingleAction.LPRESS_IMAGE_RES_BLOCK -> {
-                        controller.activity.startActivity(Intent(controller.activity, ResourceBlockListActivity::class.java).apply {
+                        controller.openSettings(Intent(controller.activity, ResourceBlockListActivity::class.java).apply {
                             setAction(Constants.intent.ACTION_BLOCK_IMAGE)
                             putExtra(Intent.EXTRA_TEXT, url)
                         })
                         return true
                     }
                     SingleAction.LPRESS_PATTERN_MATCH -> {
-                        controller.activity.startActivity(Intent(controller.activity, PatternUrlActivity::class.java).apply {
+                        controller.openSettings(Intent(controller.activity, PatternUrlActivity::class.java).apply {
                             putExtra(Intent.EXTRA_TEXT, url)
                         })
                         return true
@@ -865,7 +865,7 @@ class ActionExecutor(
             }
             SingleAction.SHOW_SETTINGS -> {
                 val intent = Intent(controller.applicationContextInfo, MainSettingsActivity::class.java)
-                controller.startActivity(intent, BrowserController.REQUEST_SETTING)
+                controller.openSettings(intent)
             }
             SingleAction.OPEN_SPEED_DIAL -> controller.loadUrl(controller.getTab(actionTarget), "citrus:speeddial")
             SingleAction.ADD_BOOKMARK -> controller.addBookmark(controller.getTab(actionTarget))
@@ -882,7 +882,7 @@ class ActionExecutor(
                 val tab = controller.getTab(actionTarget)
                 val intent = Intent(controller.activity, PatternUrlActivity::class.java)
                 intent.putExtra(Intent.EXTRA_TEXT, tab.url)
-                startActivity(intent)
+                controller.openSettings(intent)
             }
             SingleAction.ADD_TO_HOME -> {
                 val tab = controller.getTab(actionTarget)
@@ -1199,7 +1199,7 @@ class ActionExecutor(
 
     private fun openAdBlockList(action: String) {
         val intent = Intent(controller.activity, AdBlockActivity::class.java).setAction(action)
-        controller.startActivity(intent, BrowserController.REQUEST_SETTING)
+        controller.openSettings(intent)
     }
 
     private fun createShortCut(tab: MainTabData, iconUrl: String) = ui {

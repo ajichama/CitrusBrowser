@@ -8,10 +8,10 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 57 | 33% |
+| 設定の項目（値を持つもの） | 171 | 58 | 34% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
-| 画面 | 46 | 14 | 30% |
+| 画面 | 46 | 15 | 33% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -152,7 +152,7 @@
 | ページ設定 | ブラウザの背景を白にする | 設定 | `white_background` | `PageBackgroundContrastTest` |
 | プライバシー設定 | プライベートモード | 設定 | `private_mode` | `PrivateModeStateTest` |
 | プライバシー設定 | Cookieの許可 | 設定 | `accept_cookie` | `PrivateModeStateTest` |
-| プライバシー設定 | サードパーティCookieの許可 | 設定 | `accept_third_cookie` | — |
+| プライバシー設定 | サードパーティCookieの許可 | 設定 | `accept_third_cookie` | `PrivateModeStateTest` |
 | プライバシー設定 | プライベートモードでCookieを許可する | 設定 | `accept_cookie_private` | `PrivateModeStateTest` |
 | プライバシー設定 | データベースを有効にする | 設定 | `web_db` | — |
 | プライバシー設定 | DOMストレージを有効にする | 設定 | `web_dom_db` | `PrivateModeStateTest` |
@@ -415,7 +415,7 @@
 | QrScanActivity | `QrScanActivity` | — |
 | ReaderActivity | `ReaderActivity` | — |
 | あとで読む | `ReadItLaterActivity` | — |
-| リソース割り込みの管理 | `ResourceBlockListActivity` | — |
+| リソース割り込みの管理 | `ResourceBlockListActivity` | `ResourceBlockTest` |
 | RestartActivity | `RestartActivity` | — |
 | SearchActivity | `SearchActivity` | `PrivateModeStateTest`、`SearchFromSearchBoxTest` |
 | 検索エンジン設定 | `SearchUrlListActivity` | `SearchFromSearchBoxTest` |

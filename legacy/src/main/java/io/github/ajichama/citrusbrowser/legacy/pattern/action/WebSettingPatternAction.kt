@@ -18,14 +18,12 @@ package io.github.ajichama.citrusbrowser.legacy.pattern.action
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.webkit.CookieManager
 import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
 import io.github.ajichama.citrusbrowser.core.utility.utils.PageColorMode
 import io.github.ajichama.citrusbrowser.legacy.R
 import io.github.ajichama.citrusbrowser.legacy.pattern.PatternAction
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
-import io.github.ajichama.citrusbrowser.webview.applyThirdPartyCookies
 import java.io.IOException
 
 class WebSettingPatternAction : PatternAction {
@@ -171,13 +169,13 @@ class WebSettingPatternAction : PatternAction {
         }
 
         when (cookie) {
-            ENABLE -> tab.cookieMode = MainTabData.COOKIE_ENABLE
-            DISABLE -> tab.cookieMode = MainTabData.COOKIE_DISABLE
+            ENABLE -> tab.setSiteCookie(true)
+            DISABLE -> tab.setSiteCookie(false)
         }
 
         when (thirdCookie) {
-            ENABLE -> tab.mWebView.webView.applyThirdPartyCookies(CookieManager.getInstance(), true)
-            DISABLE -> tab.mWebView.webView.applyThirdPartyCookies(CookieManager.getInstance(), false)
+            ENABLE -> tab.setSiteThirdPartyCookie(true)
+            DISABLE -> tab.setSiteThirdPartyCookie(false)
         }
 
         if (renderingMode >= 0) {

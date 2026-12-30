@@ -25,8 +25,8 @@ data class CookiePolicy(
      */
     fun accepts(private: Boolean, site: Boolean? = null): Boolean = site ?: (accept && (!private || acceptInPrivate))
 
-    /** ほかのサイトの Cookie も許すか。 */
-    fun acceptsThirdParty(private: Boolean): Boolean = accepts(private) && acceptThirdParty
+    /** ほかのサイトの Cookie も許すか。[private] と [site] の意味は [accepts] と同じ。 */
+    fun acceptsThirdParty(private: Boolean, site: Boolean? = null): Boolean = site ?: (accepts(private) && acceptThirdParty)
 
     companion object {
         /** 今の設定の値。 */

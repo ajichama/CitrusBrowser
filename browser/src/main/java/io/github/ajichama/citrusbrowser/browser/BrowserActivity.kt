@@ -994,7 +994,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             it.scrollableChangeListener = scrollableChangeListener
             userActionManager.setGestureDetector(it)
         }
-        webClient.applyCookiePermission(newTab)
+        webClient.applyCookiePermission()
 
         if (oldTab == null || oldTab.mWebView.isScrollable != newTab.mWebView.isScrollable) {
             adjustBrowserPadding(newTab)
@@ -1031,7 +1031,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             // プライベートモードで閉じたタブは、ファイルに残さない。
             val stateUrl = oldData.url.orEmpty()
             // プライベートモード・プライベートタブで閉じたタブは、ファイルに残さない。
-            val persist = !isPrivateMode && !oldWeb.isPrivate && stateUrl.isNotEmpty()
+            val persist = !isPrivate(oldWeb) && stateUrl.isNotEmpty()
             closedTabs.push(ClosedTabs.Entry(outState, stateUrl, oldData.title.orEmpty(), oldData.tabType, persist))
         }
 
@@ -1243,7 +1243,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             putExtra(SearchActivity.EXTRA_APP_DATA, data)
             putExtra(SearchActivity.EXTRA_OPEN_NEW_TAB, openTabType)
             putExtra(SearchActivity.EXTRA_START_QR_SCAN, startQrScan)
-            putExtra(SearchActivity.EXTRA_SAVE_QUERY, !isPrivateMode && tabManagerIn.currentTabData?.mWebView?.isPrivate != true)
+            putExtra(SearchActivity.EXTRA_SAVE_QUERY, !isPrivate(tabManagerIn.currentTabData?.mWebView))
         }
 
         startActivity(intent, BrowserController.REQUEST_SEARCHBOX)
@@ -1672,10 +1672,10 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
     /** プライベートモードか。設定の値と、操作での切り替えの両方で変わるので、判断にはいつもこの値を使う。 */
     override var isPrivateMode: Boolean = false
-        set(isPrivate) {
-            if (isPrivate == field) return
+        set(value) {
+            if (value == field) return
 
-            field = isPrivate
+            field = value
             webClient.applyPrivateMode()
             toolbar.notifyChangeWebState()
         }
