@@ -96,6 +96,27 @@ class BackForwardStateTest {
         assertEquals("戻ったときに、同じページへユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
     }
 
+    /**
+     * 次のページの DOMContentLoaded の通知が、戻った後に届いても、戻った先のページで重ねて実行しない。
+     * 小さなページでは、読み込みの終わりより後に通知が届くので、すぐに戻ると起きる（#185）。届く時機は選べないので、通知の受け口を直接呼ぶ。
+     */
+    @Test(timeout = 60_000)
+    fun lateNoticeOfTheNextPageDoesNotRunScriptsAgain() = withUserScripts(false) { fixture, server, id ->
+        open(fixture, server, id, "/a", "A")
+        val runs = awaitUserScripts(fixture, id)
+        tapLink(fixture, id)
+        awaitPage(fixture, server, id, "/b", "B")
+        awaitUserScripts(fixture, id)
+        goBack(fixture, server, id)
+        fixture.ui {
+            val page = fixture.tab(id).mWebView.webView
+            page.javaClass.getMethod("onDomContentLoaded").invoke(page)
+        }
+        Thread.sleep(500)
+        assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        assertEquals("遅れて届いた通知で、ユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
+    }
+
     /** 始まりが通知される前に読み込みが済む小さなページでも、読み込みの途中のページでも、3つの時点のスクリプトを1回ずつ実行する。 */
     @Test(timeout = 60_000)
     fun userScriptsRunAtEveryTimingOnSmallAndSlowPages() = withUserScripts(fastBack = false) { fixture, server, id ->
@@ -118,6 +139,22 @@ class BackForwardStateTest {
             if (runs.contains("document-start")) null else "${count}回目 $runs"
         }
         assertEquals("転送で開いたページで、始まりのユーザースクリプトが実行されていません", emptyList<String>(), missed)
+    }
+
+    /** 広告ブロックの一覧が更新されて、画像などのメモリのキャッシュを消しても（#70）、保持していたページは残る。 */
+    @Test(timeout = 60_000)
+    fun adBlockListUpdateKeepsThePreviousPage() = withFastBack(false, 5) {
+        withPages { fixture, server, id ->
+            open(fixture, server, id, "/a", "A")
+            fixture.eval(id, "window.__kept='yes';1")
+            tapLink(fixture, id)
+            awaitPage(fixture, server, id, "/b", "B")
+            fixture.onActivity { it.onAdBlockListUpdate() }
+            Thread.sleep(500)
+            goBack(fixture, server, id)
+            assertEquals("戻った後に、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+            assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        }
     }
 
     /** 設定の画面から戻った後も、保持していたページは残る。同じ値の書き込みでも、WebView が捨てる設定がある（Cookie の許可）。 */

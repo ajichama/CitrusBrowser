@@ -239,5 +239,11 @@ interface CustomWebView {
      */
     fun decideStartScripts(url: String): String
 
+    /**
+     * 終わりのユーザースクリプトを、今のページでまだ実行していないかを、[decideStartScripts] と同じくページの中で判断させる（#185）。
+     * [url] は、読み込みの終わりが知らされたページ。ページ自身からの通知（DOMContentLoaded）なら null。
+     */
+    fun decideEndScripts(url: String?): String
+
     data class WebViewTheme(val progressColor: Int, val backGroundColor: Int)
 }

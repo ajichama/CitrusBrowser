@@ -17,6 +17,7 @@
 package io.github.ajichama.citrusbrowser.webview
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
@@ -176,6 +177,9 @@ open class CustomWebViewClient : WebViewClient() {
     open fun onPageCommitVisible(web: CustomWebView, url: String) {}
 
     override fun onPageCommitVisible(view: WebView?, url: String?) {
+        // 新しいタブの表示は、開く瞬間のちらつきを防ぐために背景を透明にしてある。ページが見えたら WebView の初期値の白に戻す。
+        // 透明のままでは、背景を指定しないページで後ろの色が透け、文字と同じ色になることがある（#115）。暗い配色のページは WebView が暗く塗る。
+        if (url != "about:blank") view?.setBackgroundColor(Color.WHITE)
         if (view is CustomWebView && url != null) {
             onPageCommitVisible(view as CustomWebView, url)
         }

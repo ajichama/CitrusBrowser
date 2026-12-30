@@ -71,6 +71,22 @@ internal class WebViewCallback(
         const val START_SCRIPTS_NEEDED = "(!window.$INTERFACE_KEY || window.$INTERFACE_KEY.startScriptsNeeded === true)"
 
         /**
+         * 終わりのユーザースクリプトを実行するかを決めて窓口に残し、実行済みの印も付ける（#185）。
+         * 小さなページでは、DOMContentLoaded の通知より先に読み込みの終わりが届くので、どちらから呼んでも1回だけにする。
+         * 読み込みの終わりは、続けて開いた次のページに届くことがあるので（新しいタブの空のページあてのものなど）、[url] のページかを
+         * 確かめる。DOMContentLoaded はページ自身が知らせるので、[url] を渡さない。組み立ての途中のページでは、その通知を待つ。
+         */
+        fun createEndScriptsDecision(url: String?): String {
+            val check = if (url != null) createPageCheck(url) else "var port = window.$INTERFACE_KEY, isPage = true;"
+            return "(function() {$check if (!port) return;" +
+                "port.endScriptsNeeded = isPage && !port.endScriptsRun && document.readyState !== 'loading';" +
+                "if (port.endScriptsNeeded) port.endScriptsRun = true}())"
+        }
+
+        /** [createEndScriptsDecision] の結果。窓口がなければ DOMContentLoaded も知らされないので、実行する。 */
+        const val END_SCRIPTS_NEEDED = "(!window.$INTERFACE_KEY || window.$INTERFACE_KEY.endScriptsNeeded === true)"
+
+        /**
          * 続けて次のページが開くと、差し込みは次のページに届く（新しいタブの空のページあてのものなど）ので、[url] のページかを
          * 確かめる。ページは読み込みの間に自分のアドレスを書き換えられるので、ページを開いたときのアドレスでも比べる。
          */

@@ -1,0 +1,146 @@
+/*
+ * Copyright (C) 2026 CitrusBrowser contributors
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software distributed
+ * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+ * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License.
+ */
+
+package io.github.ajichama.citrusbrowser
+
+import android.graphics.Bitmap
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlock
+import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlockManager
+import io.github.ajichama.citrusbrowser.legacy.resblock.ResourceBlockManager
+import io.github.ajichama.citrusbrowser.legacy.resblock.checker.NormalChecker
+import io.github.ajichama.citrusbrowser.legacy.resblock.data.EmptyImageData
+import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.concurrent.Executors
+
+/**
+ * リソース割り込みの一覧や広告ブロックを変えると、キャッシュを消さなくても、次に開いたページの画像から効くことを、
+ * ページの画像の大きさで確かめる（#70）。
+ */
+@RunWith(AndroidJUnit4::class)
+class ResourceBlockTest {
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+
+    @Test(timeout = 90_000)
+    fun ruleChangesApplyWithoutClearingCache() = Server().use { server ->
+        val savedEnabled = AppPrefs.resblock_enable.get()
+        val savedRules = ArrayList(ResourceBlockManager(app).list)
+        val wrong = ArrayList<String>()
+        withEngineNavigationFixture { fixture ->
+            fun setRule(pattern: String?) {
+                ResourceBlockManager(app).apply {
+                    list.clear()
+                    if (pattern != null) add(NormalChecker(EmptyImageData(), pattern, false))
+                    save(app)
+                }
+                // 設定の画面から戻ったときと同じ処理。
+                fixture.reapplyPreferences()
+            }
+            try {
+                AppPrefs.resblock_enable.set(true)
+                val id = fixture.newTab()
+                for (pattern in listOf(".png", "*.png", "127.0.0.1*/images/*.png?w=")) for (reload in listOf(true, false)) {
+                    fun open(step: String, png: Int) {
+                        val actual = imageSizes(fixture, id, server, reload && step != "前")
+                        if (actual != "\"$png $SIZE\"") wrong += "$pattern ${if (reload) "再読み込み" else "開き直し"} $step: $actual"
+                    }
+                    setRule(null)
+                    open("前", SIZE)
+                    setRule(pattern)
+                    open("書いた後", 1)
+                    setRule(null)
+                    open("消した後", SIZE)
+                }
+            } finally {
+                ResourceBlockManager(app).apply { list.clear(); list.addAll(savedRules); save(app) }
+                AppPrefs.resblock_enable.set(savedEnabled)
+                fixture.reapplyPreferences()
+            }
+        }
+        assertEquals("一覧の変更が効いていない画像があります", emptyList<String>(), wrong)
+    }
+
+    @Test(timeout = 60_000)
+    fun adBlockSwitchAppliesWithoutClearingCache() = Server().use { server ->
+        val denied = AdBlockManager.getProvider(app, AdBlockManager.TYPE_DENY_TABLE)
+        val rule = "/images/ad.png"
+        fun removeRule() = denied.allItems.filter { it.match == rule }.forEach { denied.delete(it.id) }
+        val sizes = ArrayList<String>()
+        withEngineNavigationFixture { fixture ->
+            val saved = fixture.onActivity { it.isEnableAdBlock }
+            try {
+                val id = fixture.newTab()
+                fixture.onActivity { it.isEnableAdBlock = false }
+                denied.update(AdBlock(rule))
+                sizes += "切 " + imageSizes(fixture, id, server, false)
+                fixture.onActivity { it.isEnableAdBlock = true }
+                sizes += "入 " + imageSizes(fixture, id, server, false)
+                removeRule()
+                fixture.onActivity { it.onAdBlockListUpdate() }
+                sizes += "消した後 " + imageSizes(fixture, id, server, false)
+                denied.update(AdBlock(rule))
+                fixture.onActivity { it.onAdBlockListUpdate() }
+                sizes += "足した後 " + imageSizes(fixture, id, server, false)
+            } finally {
+                removeRule()
+                fixture.onActivity { it.isEnableAdBlock = saved; it.onAdBlockListUpdate() }
+            }
+        }
+        assertEquals("切 \"$SIZE $SIZE\", 入 \"0 $SIZE\", 消した後 \"$SIZE $SIZE\", 足した後 \"0 $SIZE\"", sizes.joinToString())
+    }
+
+    /** ページを開き（または読み込み直し）、2つの画像の幅を返す。止められた画像は 0、空の画像は 1。 */
+    private fun imageSizes(fixture: WebViewEngineNavigationFixture, id: Long, server: Server, reload: Boolean): String {
+        fixture.eval(id, "window.__old=1")
+        fixture.onActivity {
+            if (reload) fixture.tab(id).mWebView.reload() else it.loadUrl(fixture.tab(id), server.url, false)
+        }
+        fixture.await("ページの表示") { fixture.eval(id, "!window.__old && document.readyState=='complete' && !!document.images[1]") == "true" }
+        return fixture.eval(id, "document.images[0].naturalWidth+' '+document.images[1].naturalWidth")
+    }
+
+    /** 長くキャッシュしてよい画像を2つ持つページを返す。 */
+    private class Server : AutoCloseable {
+        private val server = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
+        private val workers = Executors.newCachedThreadPool()
+        private val image = ByteArrayOutputStream().also {
+            Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val url = "http://127.0.0.1:${server.localPort}/page"
+
+        init {
+            workers.execute { while (!server.isClosed) runCatching { server.accept() }.onSuccess { workers.execute { runCatching { serve(it) } } } }
+        }
+
+        private fun serve(socket: java.net.Socket) = socket.use {
+            val path = it.getInputStream().bufferedReader().readLine().split(' ')[1]
+            val (type, body) = if (path.startsWith("/images/")) "image/png\r\nCache-Control: max-age=3600" to image
+            else "text/html" to "<img src='/images/ad.png?w=100'><img src='/images/photo.jpg'>".toByteArray()
+            it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray() + body)
+        }
+
+        override fun close() {
+            server.close()
+            workers.shutdownNow()
+        }
+    }
+
+    private companion object {
+        const val SIZE = 40
+    }
+}
