@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 52 | 30% |
+| 設定の項目（値を持つもの） | 171 | 53 | 31% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
 | 画面 | 46 | 14 | 30% |
@@ -149,7 +149,7 @@
 | ページ設定 | 最小フォントサイズ | 設定 | `minimum_font` | — |
 | ページ設定 | テキストサイズ | 設定 | `text_size` | `PerTabSettingsAfterPreferencesTest` |
 | ページ設定 | レイアウトアルゴリズム | 設定 | `layout_algorithm` | — |
-| ページ設定 | ブラウザの背景を白にする | 設定 | `white_background` | — |
+| ページ設定 | ブラウザの背景を白にする | 設定 | `white_background` | `PageBackgroundContrastTest` |
 | プライバシー設定 | プライベートモード | 設定 | `private_mode` | — |
 | プライバシー設定 | Cookieの許可 | 設定 | `accept_cookie` | — |
 | プライバシー設定 | サードパーティCookieの許可 | 設定 | `accept_third_cookie` | — |
@@ -187,9 +187,9 @@
 | テーマ管理 | テーマを削除 | 入口 | `delete_theme` | — |
 | テーマ管理 | ナビゲーションバーの色 | 設定 | `navigation_bar_color_type` | — |
 | 表示設定 | すぐに設定を反映する | 入口 | `restart` | — |
-| 表示設定 | テーマ設定 | 設定 | `theme_setting` | `PortableImportTest` |
+| 表示設定 | テーマ設定 | 設定 | `theme_setting` | `PageBackgroundContrastTest`、`PortableImportTest` |
 | 表示設定 | テーマ管理 | 入口 | `theme_management` | — |
-| 表示設定 | Webテーマ | 設定 | `web_theme` | `BrowserTabSmokeTest`、`MaterialThemeCompatibilityTest`、`PageColorWebViewTest`、`PortableImportTest` |
+| 表示設定 | Webテーマ | 設定 | `web_theme` | `BrowserTabSmokeTest`、`MaterialThemeCompatibilityTest`、`PageBackgroundContrastTest`、`PageColorWebViewTest`、`PortableImportTest` |
 | 表示設定 | ツールバー設定 | 入口 | `ps_toolbar` | — |
 | 表示設定 › ツールバー設定 | ツールバーをスナップ | 設定 | `snap_toolbar` | — |
 | 表示設定 › ツールバー設定 | 読み込み時にツールバーを表示 | 設定 | `toolbar_auto_open` | — |

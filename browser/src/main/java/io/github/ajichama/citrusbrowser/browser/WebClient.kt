@@ -700,7 +700,9 @@ class WebClient(
             val data = controller.getTabOrNull(web) ?: return
             // DOMContentLoaded の橋渡しが間に合わなかったページでも要素フィルタを適用する。
             applyCosmeticFiltering(web, url)
-            applyUserScript(web, url, UserScript.RunAt.IDLE)
+            // 小さなページでは DOMContentLoaded の通知がまだ届いていないので、終わりのスクリプトを先に実行する（#185）。
+            applyEndUserScript(web, url, finishedUrl = url)
+            applyIdleUserScript(web, url)
             onPageShown(data, web, url)
 
             // プライベートタブでは、スピードダイヤルのアイコンを取りに行かない（通常のタブの Cookie を使い、痕跡も残るため）。
@@ -761,7 +763,7 @@ class WebClient(
             }
             applyCosmeticFiltering(web, url)
 
-            applyUserScript(web, url, UserScript.RunAt.END)
+            applyEndUserScript(web, url)
         }
 
         private fun applyCosmeticFiltering(web: CustomWebView, url: String) {
@@ -1444,6 +1446,22 @@ class WebClient(
             return
         }
         applyUserScript(web, url, UserScript.RunAt.START, condition = web.decideStartScripts(url))
+    }
+
+    /** 終わりのユーザースクリプトを、1つのページで1回だけ実行する。DOMContentLoaded と読み込みの終わりの、先に届いたほうで動く。 */
+    private fun applyEndUserScript(web: CustomWebView, url: String, finishedUrl: String? = null) {
+        if (userScriptList.isNullOrEmpty()) return
+        applyUserScript(web, url, UserScript.RunAt.END, condition = web.decideEndScripts(finishedUrl))
+    }
+
+    private fun applyIdleUserScript(web: CustomWebView, url: String) {
+        if (userScriptList?.any { it.runAt == UserScript.RunAt.END && it.isUnwrap } != true) {
+            applyUserScript(web, url, UserScript.RunAt.IDLE)
+            return
+        }
+        // 囲まない終わりのスクリプトは、条件の返事を待ってから実行する。返事は頼んだ順に届くので、その後に実行する。
+        val page = web.webView
+        page.evaluateJavascript("0") { if (web.webView === page) applyUserScript(web, url, UserScript.RunAt.IDLE) }
     }
 
     /** [condition] は、ページの中で確かめる実行の条件（JavaScript の式）。null なら必ず実行する。 */
