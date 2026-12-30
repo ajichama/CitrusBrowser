@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 50 | 29% |
+| 設定の項目（値を持つもの） | 171 | 51 | 30% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
 | 画面 | 46 | 14 | 30% |
@@ -196,11 +196,11 @@
 | 表示設定 › ツールバー設定 | 長押し時のアイコンを表示 | 設定 | `toolbar_small_icon` | — |
 | 表示設定 › ツールバー設定 | 下部バーのアルファ値 | 設定 | `overlay_bottom_alpha` | — |
 | 表示設定 › ツールバー設定 | タブバー | 入口 | `ps_toolbar_tab` | — |
-| 表示設定 › ツールバー設定 › タブバー | 位置 (縦画面) | 設定 | `toolbar_location_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置 (横画面) | 設定 | `toolbar_location_l_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
-| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
-| 表示設定 › ツールバー設定 › タブバー | 表示設定 | 設定 | `toolbar_visibility_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置 (縦画面) | 設定 | `toolbar_location_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PrivateTabMarkTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PrivateTabMarkTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置 (横画面) | 設定 | `toolbar_location_l_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PrivateTabMarkTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
+| 表示設定 › ツールバー設定 › タブバー | 位置決定の優先度 (横画面) | 設定 | `toolbar_location_l_priority_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PrivateTabMarkTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
+| 表示設定 › ツールバー設定 › タブバー | 表示設定 | 設定 | `toolbar_visibility_tab` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`PrivateTabMarkTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
 | 表示設定 › ツールバー設定 › タブバー | バーサイズ | 設定 | `toolbar_size_tab` | — |
 | 表示設定 › ツールバー設定 › タブバー | タブの種類 | 設定 | `tab_type` | — |
 | 表示設定 › ツールバー設定 › タブバー | タブの表示幅 | 設定 | `tab_size_x` | — |
@@ -216,7 +216,7 @@
 | 表示設定 › ツールバー設定 › URLバー | バーサイズ | 設定 | `toolbar_size_url` | — |
 | 表示設定 › ツールバー設定 › URLバー | テキストサイズ | 設定 | `toolbar_text_size_url` | — |
 | 表示設定 › ツールバー設定 › URLバー | URLボックスを表示 | 設定 | `toolbar_url_box` | `UrlBoxSettingTest` |
-| 表示設定 › ツールバー設定 › URLバー | 常にURLを表示する | 設定 | `toolbar_always_show_url` | — |
+| 表示設定 › ツールバー設定 › URLバー | 常にURLを表示する | 設定 | `toolbar_always_show_url` | `PrivateTabMarkTest` |
 | 表示設定 › ツールバー設定 | プログレスバー | 入口 | `ps_toolbar_progress` | — |
 | 表示設定 › ツールバー設定 › プログレスバー | 位置 (縦画面) | 設定 | `toolbar_location_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |
 | 表示設定 › ツールバー設定 › プログレスバー | 位置決定の優先度 (縦画面) | 設定 | `toolbar_location_priority_progress` | `FullscreenBarsTest`、`FullscreenCutoutInsetsTest`、`ToolbarLayoutMatrixTest`、`WebToolbarScrollTest` |

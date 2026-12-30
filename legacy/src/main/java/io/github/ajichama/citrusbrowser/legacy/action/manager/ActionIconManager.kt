@@ -130,7 +130,7 @@ class ActionIconManager(val info: BrowserInfo) {
             SingleAction.OPEN_URL -> return info.resourcesByInfo.getDrawable(R.drawable.ic_book_white_24dp, info.themeByInfo)
             SingleAction.TRANSLATE_PAGE -> return info.resourcesByInfo.getDrawable(R.drawable.ic_g_translate_white_24px, info.themeByInfo)
             SingleAction.NEW_TAB -> return info.resourcesByInfo.getDrawable(R.drawable.ic_add_box_white_24dp, info.themeByInfo)
-            SingleAction.NEW_PRIVATE_TAB -> return info.resourcesByInfo.getDrawable(R.drawable.ic_add_box_white_24dp, info.themeByInfo)
+            SingleAction.NEW_PRIVATE_TAB -> return info.resourcesByInfo.getDrawable(R.drawable.ic_new_private_tab_white_24dp, info.themeByInfo)
             SingleAction.TOGGLE_DESKTOP_SITE -> return info.resourcesByInfo.getDrawable(R.drawable.ic_group_white_24dp, info.themeByInfo)
             SingleAction.PAGE_TOOLS -> return info.resourcesByInfo.getDrawable(R.drawable.ic_more_vert_white_24dp, info.themeByInfo)
             SingleAction.QR_SCAN -> return info.resourcesByInfo.getDrawable(R.drawable.ic_qr_code_scanner_white_24dp, info.themeByInfo)

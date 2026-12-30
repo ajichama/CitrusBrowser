@@ -31,6 +31,7 @@ import androidx.core.content.res.ResourcesCompat;
 import io.github.ajichama.citrusbrowser.favicon.FaviconManager;
 import io.github.ajichama.citrusbrowser.legacy.R;
 import io.github.ajichama.citrusbrowser.legacy.pattern.action.WebSettingResetAction;
+import io.github.ajichama.citrusbrowser.legacy.tab.PrivateTabMark;
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs;
 import io.github.ajichama.citrusbrowser.ui.theme.ThemeData;
 import io.github.ajichama.citrusbrowser.webview.CustomWebView;
@@ -193,7 +194,7 @@ public class MainTabData extends TabData {
 
     private void setText(String text) {
         // プライベートタブは、タブの名前の前に印を付けて見分けられるようにする（#15）。
-        titleTextView.setText(mWebView != null && mWebView.isPrivate() ? "🕶 " + text : text);
+        titleTextView.setText(mWebView != null && mWebView.isPrivate() && text != null ? PrivateTabMark.prepend(context, text) : text);
     }
 
     private void setIcon(Drawable drawable) {

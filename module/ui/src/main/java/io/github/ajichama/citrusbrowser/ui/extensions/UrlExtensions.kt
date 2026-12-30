@@ -50,5 +50,6 @@ fun CharSequence.ellipsizeUrl(p: TextPaint, avail: Float): CharSequence {
 
     val fit = p.breakText(this, 0, len, true, avail, null)
 
-    return toString().substring(0, fit)
+    // 文字だけにすると、文字に付いた飾り（プライベートタブの印など）が落ちる。
+    return subSequence(0, fit)
 }
