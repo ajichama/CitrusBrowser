@@ -231,6 +231,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
     private val fullscreenSetting by lazy { switchableSettings.add(AppPrefs.fullscreen) }
     private val quickControlSetting by lazy { switchableSettings.add(AppPrefs.qc_enable) }
     private val orientationSetting by lazy { switchableSettings.add(AppPrefs.oritentation) }
+    private val privateModeSetting by lazy { switchableSettings.add(AppPrefs.private_mode) }
     private val multiFingerSetting by lazy { switchableSettings.add(AppPrefs.multi_finger_gesture) }
     private val webGestureSetting by lazy { switchableSettings.add(AppPrefs.gesture_enable_web) }
     private var videoLoadingProgressView: View? = null
@@ -913,6 +914,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
 
         menuWindow = MenuWindow(this, MenuActionManager.getInstance(applicationContext).browser_activity.list, actionController, iconManager)
 
+        // 履歴・Cookie・保存領域の扱いが変わるので、先に決める。
+        isPrivateMode = privateModeSetting.resolve(AppPrefs.private_mode.get(), isPrivateMode)
         webClient.onPreferenceReset()
         // 操作で切り替えた項目は、設定の画面から戻っても続ける（#107・#164）。設定の値を変えたときだけ、それを当てる。
         isEnableQuickControl = quickControlSetting.resolve(AppPrefs.qc_enable.get(), isEnableQuickControl)
@@ -982,7 +985,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             it.scrollableChangeListener = scrollableChangeListener
             userActionManager.setGestureDetector(it)
         }
-        CookieManager.getInstance().setAcceptCookie(newTab.isEnableCookie)
+        webClient.applyCookiePermission(newTab)
 
         if (oldTab == null || oldTab.mWebView.isScrollable != newTab.mWebView.isScrollable) {
             adjustBrowserPadding(newTab)
@@ -1231,6 +1234,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             putExtra(SearchActivity.EXTRA_APP_DATA, data)
             putExtra(SearchActivity.EXTRA_OPEN_NEW_TAB, openTabType)
             putExtra(SearchActivity.EXTRA_START_QR_SCAN, startQrScan)
+            putExtra(SearchActivity.EXTRA_SAVE_QUERY, !isPrivateMode && tabManagerIn.currentTabData?.mWebView?.isPrivate != true)
         }
 
         startActivity(intent, BrowserController.REQUEST_SEARCHBOX)
@@ -1401,18 +1405,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         web.webView.isFocusable = true
         web.webView.setBackgroundColor(0)
         webClient.initWebSetting(web)
-        val enableCookie = if (AppPrefs.private_mode.get())
-            AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
-        else
-            AppPrefs.accept_cookie.get()
-        if (web.isPrivate) {
-            // プライベートタブは、通常のタブと別の Cookie の保存先（プロファイル）を使う。
-            val cookies = PrivateBrowsing.cookieManager() ?: CookieManager.getInstance()
-            cookies.setAcceptCookie(AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get())
-            web.setAcceptThirdPartyCookies(cookies, AppPrefs.accept_cookie.get() && AppPrefs.accept_third_cookie.get())
-        } else {
-            web.setAcceptThirdPartyCookies(CookieManager.getInstance(), enableCookie && AppPrefs.accept_third_cookie.get())
-        }
+        webClient.initCookies(web)
         return web
     }
 
@@ -1667,35 +1660,17 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
             uiController.updateConfigureIfNeed()
         }
 
+    /** プライベートモードか。設定の値と、操作での切り替えの両方で変わるので、判断にはいつもこの値を使う。 */
     override var isPrivateMode: Boolean = false
         set(isPrivate) {
             if (isPrivate == field) return
 
             field = isPrivate
-            val noPrivate = !isPrivate
-            val enableCookie = if (isPrivate)
-                AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
-            else
-                AppPrefs.accept_cookie.get()
-
-            webClient.isEnableHistory = noPrivate && AppPrefs.save_history.get()
-            CookieManager.getInstance().setAcceptCookie(enableCookie)
-
-            tabManagerIn.loadedData.forEach {
-                val settings = it.mWebView.webSettings
-
-                it.mWebView.setAcceptThirdPartyCookies(
-                    CookieManager.getInstance(), enableCookie && AppPrefs.accept_third_cookie.get())
-
-                settings.databaseEnabled = noPrivate && AppPrefs.web_db.get()
-                settings.domStorageEnabled = noPrivate && AppPrefs.web_dom_db.get()
-                settings.geolocationEnabled = noPrivate && AppPrefs.web_geolocation.get()
-                settings.appCacheEnabled = noPrivate && AppPrefs.web_app_cache.get()
-                settings.setAppCachePath(appCacheFilePath)
-            }
-
+            webClient.applyPrivateMode()
             toolbar.notifyChangeWebState()
         }
+
+    override fun applyCookies() = webClient.applyCookies()
 
     override val isEnableFastPageScroller: Boolean
         get() = webViewPageFastScroller != null

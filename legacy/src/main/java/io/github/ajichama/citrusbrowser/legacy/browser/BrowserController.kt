@@ -112,6 +112,8 @@ interface BrowserController : BrowserInfo {
     fun applyRenderingMode(tab: MainTabData, mode: Int)
     var isFullscreenMode: Boolean
     override var isPrivateMode: Boolean
+    /** Cookie の設定を変えたときに、開いているタブへ当て直す。 */
+    fun applyCookies()
     val isEnableFastPageScroller: Boolean
     fun showFastPageScroller(target: Int)
     fun closeFastPageScroller()

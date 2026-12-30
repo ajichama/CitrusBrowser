@@ -35,6 +35,7 @@ import io.github.ajichama.citrusbrowser.legacy.tab.PrivateTabMark;
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs;
 import io.github.ajichama.citrusbrowser.ui.theme.ThemeData;
 import io.github.ajichama.citrusbrowser.webview.CustomWebView;
+import io.github.ajichama.citrusbrowser.legacy.webkit.CookiePolicy;
 
 public class MainTabData extends TabData {
     public MainTabData(CustomWebView web, View view) {
@@ -249,12 +250,14 @@ public class MainTabData extends TabData {
         return mTabView;
     }
 
-    public boolean isEnableCookie() {
-        if (cookieMode == COOKIE_UNDEFINED) {
-            return !AppPrefs.private_mode.get() && AppPrefs.accept_cookie.get();
-        } else {
-            return cookieMode == COOKIE_ENABLE;
-        }
+    /**
+     * このタブで Cookie を許すか。サイトごとの設定があれば、それに従う。
+     *
+     * @param privateMode ブラウザがプライベートモードか
+     */
+    public boolean isEnableCookie(boolean privateMode) {
+        Boolean site = cookieMode == COOKIE_UNDEFINED ? null : cookieMode == COOKIE_ENABLE;
+        return CookiePolicy.current().accepts(privateMode || mWebView.isPrivate(), site);
     }
 
     public int getCookieMode() {

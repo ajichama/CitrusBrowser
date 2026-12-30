@@ -99,7 +99,7 @@ public abstract class JvmWebViewBridge extends WebView implements CustomWebView 
 
     @Override
     public void setAcceptThirdPartyCookies(@NotNull CookieManager manager, boolean accept) {
-        manager.setAcceptThirdPartyCookies(this, accept);
+        ThirdPartyCookies.applyThirdPartyCookies(this, manager, accept);
     }
 
     @Override

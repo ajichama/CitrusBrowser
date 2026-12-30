@@ -107,6 +107,9 @@ import io.github.ajichama.citrusbrowser.webview.CustomWebViewClient
 import io.github.ajichama.citrusbrowser.webview.WebViewRenderingManager
 import io.github.ajichama.citrusbrowser.webview.utility.WebViewUtility
 import io.github.ajichama.citrusbrowser.webview.utility.getUserAgent
+import io.github.ajichama.citrusbrowser.legacy.webkit.CookiePolicy
+import io.github.ajichama.citrusbrowser.webview.CitrusWebSettings
+import io.github.ajichama.citrusbrowser.webview.PrivateBrowsing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -220,7 +223,7 @@ class WebClient(
             AppPrefs.night_mode_color.get(),
             AppPrefs.night_mode_bright.get())
 
-        isEnableHistory = !AppPrefs.private_mode.get() && AppPrefs.save_history.get()
+        applyHistorySetting()
 
         resourceCheckerList = if (AppPrefs.resblock_enable.get()) {
             ResourceBlockManager(activity.applicationContext).list
@@ -273,21 +276,60 @@ class WebClient(
             controller.toolbarManager.notifyChangeWebState(it)
         }
 
-        val cookie = if (AppPrefs.private_mode.get())
-            AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
-        else
-            AppPrefs.accept_cookie.get()
-
-        val cookieManager = CookieManager.getInstance()
-        cookieManager.setAcceptCookie(cookie)
-
-        val thirdCookie = cookie && AppPrefs.accept_third_cookie.get()
-        controller.tabManager.loadedData.forEach {
-            it.mWebView.setAcceptThirdPartyCookies(cookieManager, thirdCookie)
-        }
+        applyCookies()
 
         reloadUserScript()
     }
+
+    /** プライベートモードを切り替えた後に、履歴・保存領域・Cookie の扱いを当て直す。 */
+    fun applyPrivateMode() {
+        applyHistorySetting()
+        controller.tabManager.loadedData.forEach { applyStorageSettings(it.mWebView.webSettings) }
+        applyCookies()
+    }
+
+    private fun applyHistorySetting() {
+        isEnableHistory = !controller.isPrivateMode && AppPrefs.save_history.get()
+    }
+
+    /** ページが端末に保存する領域などを使えるようにするか。プライベートモードでは使わせない。 */
+    private fun applyStorageSettings(setting: CitrusWebSettings) {
+        val allowed = !controller.isPrivateMode
+        setting.databaseEnabled = allowed && AppPrefs.web_db.get()
+        setting.domStorageEnabled = allowed && AppPrefs.web_dom_db.get()
+        setting.geolocationEnabled = allowed && AppPrefs.web_geolocation.get()
+        setting.appCacheEnabled = allowed && AppPrefs.web_app_cache.get()
+        setting.setAppCachePath(activity.appCacheFilePath)
+    }
+
+    /** Cookie の許可を、開いているすべてのタブへ当て直す。 */
+    fun applyCookies() {
+        controller.tabManager.loadedData.forEach { applyThirdPartyCookies(it.mWebView) }
+        val current = controller.tabManager.currentTabData
+        // 表示中のタブがプライベートタブでも、裏の通常のタブの許可を合わせる。
+        if (current == null || current.mWebView.isPrivate) {
+            CookieManager.getInstance().setAcceptCookie(CookiePolicy.current().accepts(controller.isPrivateMode))
+        }
+        current?.let(::applyCookiePermission)
+    }
+
+    /** 許可は Cookie の保存先ごとに1つなので、表示するタブ・ページを読み込むタブに合わせる。 */
+    fun applyCookiePermission(tab: MainTabData) {
+        cookieManagerOf(tab.mWebView).setAcceptCookie(tab.isEnableCookie(controller.isPrivateMode))
+    }
+
+    /** 作ったばかりのタブに Cookie の許可を当てる。 */
+    fun initCookies(web: CustomWebView) {
+        if (web.isPrivate) cookieManagerOf(web).setAcceptCookie(CookiePolicy.current().accepts(true))
+        applyThirdPartyCookies(web)
+    }
+
+    private fun applyThirdPartyCookies(web: CustomWebView) =
+        web.setAcceptThirdPartyCookies(cookieManagerOf(web), CookiePolicy.current().acceptsThirdParty(controller.isPrivateMode || web.isPrivate))
+
+    /** プライベートタブは、通常のタブと別の Cookie の保存先（プロファイル）を使う。 */
+    private fun cookieManagerOf(web: CustomWebView): CookieManager =
+        (if (web.isPrivate) PrivateBrowsing.cookieManager() else null) ?: CookieManager.getInstance()
 
     /** ユーザースクリプトの一覧を読み直す。操作で切り替えた有効・無効は続ける（#164）。 */
     fun reloadUserScript() {
@@ -384,17 +426,11 @@ class WebClient(
         setting.layoutAlgorithm = WebSettings.LayoutAlgorithm.valueOf(AppPrefs.layout_algorithm.get())
         if (setting.loadsImagesAutomatically != tabSettings.loadImages) setting.loadsImagesAutomatically = tabSettings.loadImages
 
-        val noPrivate = !AppPrefs.private_mode.get()
-        setting.databaseEnabled = noPrivate && AppPrefs.web_db.get()
-        setting.domStorageEnabled = noPrivate && AppPrefs.web_dom_db.get()
-        setting.geolocationEnabled = noPrivate && AppPrefs.web_geolocation.get()
-        setting.appCacheEnabled = noPrivate && AppPrefs.web_app_cache.get()
+        applyStorageSettings(setting)
         // ページの配色は、書き込んだときにだけ WebView へ反映される（読み出しは包みの側の値）ので、常に書き込む。
         setting.webTheme = tabSettings.webTheme
 
         setting.safeBrowsingEnabled = AppPrefs.safe_browsing.get()
-
-        setting.setAppCachePath(activity.appCacheFilePath)
 
         var webViewTheme: CustomWebView.WebViewTheme? = null
         val theme = ThemeData.getInstance()
@@ -550,7 +586,7 @@ class WebClient(
             // Android 12 以降は、検証済みのドメイン（App Links）だけが既定のアプリになる。11 以前は対象外にする。
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !AppPrefs.open_app_links.get()) return false
             // プライベートモードとプライベートタブでは、閲覧先を外部のアプリへ渡さない。
-            if (web.isPrivate || controller.isPrivateMode || AppPrefs.private_mode.get()) return false
+            if (web.isPrivate || controller.isPrivateMode) return false
             val scheme = uri.scheme?.lowercase(Locale.ENGLISH)
             if (scheme != "http" && scheme != "https") return false
             val url = uri.toString()
@@ -950,6 +986,7 @@ class WebClient(
 
             /* change web settings */
             item.action.run(activity, tab, url)
+            applyCookiePermission(tab)
             changeSetting = true
         }
 
@@ -958,6 +995,7 @@ class WebClient(
         /* reset to normal */
         if (normalSettings && tab.resetAction != null) {
             tab.resetAction.reset(tab)
+            applyCookiePermission(tab)
             tab.resetAction = null
             controller.notifyChangeWebState()
         }

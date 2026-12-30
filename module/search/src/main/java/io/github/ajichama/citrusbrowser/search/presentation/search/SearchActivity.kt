@@ -176,6 +176,7 @@ class SearchActivity : ThemeActivity(), SearchButton.Callback, SearchSuggestAdap
 
         appData = intent.getBundleExtra(EXTRA_APP_DATA)
         openNewTab = intent.getIntExtra(EXTRA_OPEN_NEW_TAB, 0)
+        viewModel.savesQuery = intent.getBooleanExtra(EXTRA_SAVE_QUERY, viewModel.savesQuery)
 
         recyclerView.layoutManager = LinearLayoutManager(this).apply {
             if (bottomBoxMode) reverseLayout = true
@@ -322,6 +323,7 @@ class SearchActivity : ThemeActivity(), SearchButton.Callback, SearchSuggestAdap
         const val EXTRA_OPEN_NEW_TAB = "io.github.ajichama.citrusbrowser.legacy.search.SearchActivity.extra.openNewTab"
         const val EXTRA_REVERSE = "io.github.ajichama.citrusbrowser.legacy.search.SearchActivity.extra.reverse"
         /** true なら、開いてすぐ QR コードの読み取りを始める（#18）。 */
+        const val EXTRA_SAVE_QUERY = "io.github.ajichama.citrusbrowser.legacy.search.SearchActivity.extra.savequery"
         const val EXTRA_START_QR_SCAN = "io.github.ajichama.citrusbrowser.legacy.search.SearchActivity.extra.startQrScan"
 
         const val SEARCH_MODE_AUTO = SearchViewModel.SEARCH_MODE_AUTO

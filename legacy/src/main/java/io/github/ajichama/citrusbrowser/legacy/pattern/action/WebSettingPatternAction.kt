@@ -25,6 +25,7 @@ import io.github.ajichama.citrusbrowser.core.utility.utils.PageColorMode
 import io.github.ajichama.citrusbrowser.legacy.R
 import io.github.ajichama.citrusbrowser.legacy.pattern.PatternAction
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
+import io.github.ajichama.citrusbrowser.webview.applyThirdPartyCookies
 import java.io.IOException
 
 class WebSettingPatternAction : PatternAction {
@@ -173,11 +174,10 @@ class WebSettingPatternAction : PatternAction {
             ENABLE -> tab.cookieMode = MainTabData.COOKIE_ENABLE
             DISABLE -> tab.cookieMode = MainTabData.COOKIE_DISABLE
         }
-        CookieManager.getInstance().setAcceptCookie(tab.isEnableCookie)
 
         when (thirdCookie) {
-            ENABLE -> CookieManager.getInstance().setAcceptThirdPartyCookies(tab.mWebView.webView, true)
-            DISABLE -> CookieManager.getInstance().setAcceptThirdPartyCookies(tab.mWebView.webView, false)
+            ENABLE -> tab.mWebView.webView.applyThirdPartyCookies(CookieManager.getInstance(), true)
+            DISABLE -> tab.mWebView.webView.applyThirdPartyCookies(CookieManager.getInstance(), false)
         }
 
         if (renderingMode >= 0) {

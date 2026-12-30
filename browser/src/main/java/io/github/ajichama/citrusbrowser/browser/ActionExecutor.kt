@@ -564,7 +564,7 @@ class ActionExecutor(
                 val cookie = !AppPrefs.accept_cookie.get()
                 AppPrefs.accept_cookie.set(cookie)
                 AppPrefs.commit(controller.applicationContextInfo, AppPrefs.accept_cookie)
-                CookieManager.getInstance().setAcceptCookie(cookie)
+                controller.applyCookies()
                 Toast.makeText(controller.applicationContextInfo, if (cookie) R.string.toggle_enable else R.string.toggle_disable, Toast.LENGTH_SHORT).show()
             }
             SingleAction.TOGGLE_USERJS -> {

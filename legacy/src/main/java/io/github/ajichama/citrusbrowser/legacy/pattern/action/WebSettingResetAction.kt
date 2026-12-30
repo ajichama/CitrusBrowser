@@ -18,6 +18,7 @@ package io.github.ajichama.citrusbrowser.legacy.pattern.action
 
 import android.webkit.CookieManager
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
+import io.github.ajichama.citrusbrowser.webview.applyThirdPartyCookies
 
 class WebSettingResetAction(tabData: MainTabData) {
     private val userAgent: String?
@@ -64,10 +65,7 @@ class WebSettingResetAction(tabData: MainTabData) {
         tab.isNavLock = navLockEnable
         settings.loadsImagesAutomatically = loadImage
         tab.cookieMode = MainTabData.COOKIE_UNDEFINED
-        CookieManager.getInstance().run {
-            setAcceptCookie(tab.isEnableCookie)
-            setAcceptThirdPartyCookies(tab.mWebView.webView, thirdCookie)
-        }
+        tab.mWebView.webView.applyThirdPartyCookies(CookieManager.getInstance(), thirdCookie)
         tab.renderingMode = renderingMode
         settings.webTheme = webTheme
     }
