@@ -12,8 +12,16 @@
 package io.github.ajichama.citrusbrowser
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -23,6 +31,9 @@ import io.github.ajichama.citrusbrowser.legacy.action.SingleAction
 import io.github.ajichama.citrusbrowser.search.model.provider.SearchSettings
 import io.github.ajichama.citrusbrowser.search.model.provider.SearchUrl
 import io.github.ajichama.citrusbrowser.search.presentation.search.SearchActivity
+import io.github.ajichama.citrusbrowser.search.presentation.settings.SearchUrlListActivity
+import io.github.ajichama.citrusbrowser.search.presentation.settings.SearchUrlListFragment
+import io.github.ajichama.citrusbrowser.search.repository.SearchDefaults
 import io.github.ajichama.citrusbrowser.search.repository.SearchUrlManager
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import org.junit.Assert.assertEquals
@@ -45,6 +56,8 @@ import io.github.ajichama.citrusbrowser.search.R as SearchR
  * 端末の中のサーバーを検索エンジンにした試験用の項目を2つ置き、2つ目を選んだ状態で、
  * - 語句を入れて決定すると、選んだ検索エンジンの URL へ語句付きで移り、サーバーが語句をそのまま受け取ってページが表示される。
  * - URL を入れて決定すると、検索エンジンを通さずにその URL を開く。
+ * - 検索エンジンの設定の画面で、使っている検索エンジンの URL を書き換える・消すと、「貼り付けて移動」の検索も
+ *   すぐに変わる。前の版で古い URL のまま残っていた設定も、起動のときに直る（#209）。
  * のそれぞれを、サーバーが受けた要求とページの中身で見る。検索エンジンの一覧のファイルは最後に元へ戻し、
  * 設定は保存せずにこのプロセスの中の値だけを変える（候補の取得と検索・閲覧の記録を止める）。
  */
@@ -101,6 +114,110 @@ class SearchFromSearchBoxTest {
                 backupFile.delete()
             }
         }
+    }
+
+    @Test(timeout = 120_000)
+    fun editedUrlOfTheSelectedEngineIsUsedByPasteAndGo() = withPasteSearch { context, fixture, server, id ->
+        pasteAndGo(context, fixture, id, "before")
+        server.await(fixture, "書き換える前の検索") { it.path == "/b/find" && it.params["k"] == "before" }
+
+        onEngineList(fixture) { screen, list ->
+            fixture.ui { list.requireView().findViewById<RecyclerView>(SearchR.id.recyclerView).findViewHolderForAdapterPosition(1)!!.itemView.performClick() }
+            var dialog: AlertDialog? = null
+            fixture.await("編集のダイアログ") {
+                dialog = fixture.ui { (list.childFragmentManager.findFragmentByTag("edit") as? DialogFragment)?.dialog as? AlertDialog }
+                dialog?.isShowing == true
+            }
+            fixture.ui {
+                dialog!!.findViewById<EditText>(SearchR.id.urlEditText)!!.setText("${server.origin}/b/edited?k=%s")
+                dialog!!.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+                screen.finish()
+            }
+        }
+        pasteAndGo(context, fixture, id, "after")
+        val searched = server.await(fixture, "書き換えた後の検索") { it.params["k"] == "after" }
+        assertEquals("書き換える前の URL で検索しています", "/b/edited", searched.path)
+    }
+
+    @Test(timeout = 120_000)
+    fun deletedEngineIsNoLongerUsedByPasteAndGo() = withPasteSearch { context, fixture, server, id ->
+        onEngineList(fixture) { screen, list ->
+            fixture.ui {
+                list.onDelete(1)
+                screen.finish()
+            }
+        }
+        pasteAndGo(context, fixture, id, "deleted")
+        val searched = server.await(fixture, "消した後の検索") { "deleted" in it.params.values }
+        assertEquals("消した検索エンジンで検索しています", "/a/search", searched.path)
+    }
+
+    @Test(timeout = 120_000)
+    fun staleUrlLeftByOlderVersionsIsCorrectedAtLaunch() = withPasteSearch { context, fixture, server, id ->
+        AppPrefs.search_url.set("${server.origin}/stale?k=%s")
+        AppPrefs.commit(context, AppPrefs.search_url)
+        // 起動のときと、設定を取り込んだ後に通る処理。
+        SearchDefaults.migrateLegacyDefaults(context, Moshi.Builder().build())
+        pasteAndGo(context, fixture, id, "launched")
+        val searched = server.await(fixture, "起動した後の検索") { it.params["k"] == "launched" }
+        assertEquals("古い URL で検索しています", "/b/find", searched.path)
+    }
+
+    /** 試験用の検索エンジンを2つ置き、2つ目（B）を使っている状態で試す。一覧のファイルと、いま使う URL は最後に元へ戻す。 */
+    private fun withPasteSearch(block: (Context, WebViewEngineNavigationFixture, SearchServer, Long) -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val searchFile = File(context.filesDir, "searchUrl.json")
+        val savedSearch = searchFile.takeIf { it.exists() }?.readBytes()
+        val savedUrl = AppPrefs.search_url.get()
+        val savedHistory = AppPrefs.save_history.get()
+        SearchServer().use { server ->
+            try {
+                val engines = listOf(
+                    SearchUrl(1, "試験の検索A", "${server.origin}/a/search?q=%s", 0xff2196f3.toInt(), false),
+                    SearchUrl(2, "試験の検索B", "${server.origin}/b/find?k=%s", 0xff4caf50.toInt(), false),
+                )
+                assertTrue("試験用の検索エンジンを保存できません",
+                    SearchUrlManager(context, Moshi.Builder().build()).save(SearchSettings(2, 2, engines)))
+                AppPrefs.search_url.set(engines[1].url)
+                AppPrefs.commit(context, AppPrefs.search_url)
+                AppPrefs.save_history.set(false)
+                withEngineNavigationFixture { fixture ->
+                    fixture.reapplyPreferences()
+                    val id = fixture.newTab()
+                    fixture.load(id, fixture.server.page("paste_search"))
+                    try {
+                        block(context, fixture, server, id)
+                    } finally {
+                        // 一覧の編集に合わせて、いま使う URL も保存される。土台は始めた時点の設定のままかを確かめるので、先に戻す。
+                        AppPrefs.search_url.set(engines[1].url)
+                        AppPrefs.commit(context, AppPrefs.search_url)
+                    }
+                }
+            } finally {
+                AppPrefs.save_history.set(savedHistory)
+                AppPrefs.search_url.set(savedUrl)
+                AppPrefs.commit(context, AppPrefs.search_url)
+                if (savedSearch != null) searchFile.writeBytes(savedSearch) else searchFile.delete()
+                File(context.filesDir, "searchUrl.json.bak").delete()
+            }
+        }
+    }
+
+    /** 検索エンジンの一覧を編集する画面を開いて操作し、閉じてブラウザの画面へ戻るまで待つ。 */
+    private fun onEngineList(fixture: WebViewEngineNavigationFixture, action: (SearchUrlListActivity, SearchUrlListFragment) -> Unit) {
+        fixture.onActivity { it.startActivity(Intent(it, SearchUrlListActivity::class.java)) }
+        val screen = awaitResumed(fixture, SearchUrlListActivity::class.java)
+        val list = fixture.ui { screen.supportFragmentManager.fragments.filterIsInstance<SearchUrlListFragment>().single() }
+        fixture.await("検索エンジンの一覧の表示") {
+            fixture.ui { list.requireView().findViewById<RecyclerView>(SearchR.id.recyclerView).findViewHolderForAdapterPosition(1) != null }
+        }
+        action(screen, list)
+        fixture.await("ブラウザの画面へ戻る") { fixture.onActivity { it.hasWindowFocus() } }
+    }
+
+    private fun pasteAndGo(context: Context, fixture: WebViewEngineNavigationFixture, id: Long, text: String) {
+        fixture.ui { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("試験", text)) }
+        fixture.run(id, SingleAction.makeInstance(SingleAction.PASTE_GO))
     }
 
     /** 操作「検索ボックスを表示」（URL 欄を押したときの既定の操作）で検索の画面を開き、入力して決定（キーボードの「移動」）する。 */

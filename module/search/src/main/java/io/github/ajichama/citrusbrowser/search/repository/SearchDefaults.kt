@@ -19,6 +19,8 @@ object SearchDefaults {
     /** 通常起動とインポート反映後で共用する。全prefsの再読込や初期値の再作成は行わない。 */
     @JvmStatic
     fun migrateLegacyDefaults(context: Context, moshi: Moshi) {
-        SearchUrlManager(context, moshi).load()
+        val settings = SearchUrlManager(context, moshi).load()
+        // 前の版で一覧だけを書き換えて、古いまま残った URL も直す（#209）。
+        SelectedSearchUrl.apply(context, settings)
     }
 }
