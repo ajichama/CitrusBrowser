@@ -1399,7 +1399,8 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         web.view.id = View.generateViewId()
         web.webView.isFocusableInTouchMode = true
         web.webView.isFocusable = true
-        web.webView.setBackgroundColor(0)
+        // ページが見えたら白に戻す（CustomWebViewClient.onPageCommitVisible）。
+        web.webView.setBackgroundColor(Color.TRANSPARENT)
         webClient.initWebSetting(web)
         val enableCookie = if (AppPrefs.private_mode.get())
             AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
