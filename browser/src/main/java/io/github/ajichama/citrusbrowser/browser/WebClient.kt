@@ -1489,62 +1489,61 @@ class WebClient(
      * 含むので（#180）、そのときはページに付けた印を見て決める。
      */
     private fun applyStartUserScript(web: CustomWebView, url: String, mayBeKept: Boolean) {
+        scriptSteps.put(web.webView, PageSteps())?.close()
         if (userScriptList.isNullOrEmpty()) return
         if (!mayBeKept) {
             applyUserScript(web, url, UserScript.RunAt.START)
             web.markStartScriptsRun(url)
             return
         }
-        applyUserScript(web, url, UserScript.RunAt.START, condition = web.decideStartScripts(url))
+        applyUserScript(web, url, UserScript.RunAt.START) { web.decideStartScripts(url) }
     }
 
     /** 終わりのユーザースクリプトを、1つのページで1回だけ実行する。DOMContentLoaded と読み込みの終わりの、先に届いたほうで動く。 */
-    private fun applyEndUserScript(web: CustomWebView, url: String, finishedUrl: String? = null) {
+    private fun applyEndUserScript(web: CustomWebView, url: String, finishedUrl: String? = null) =
+        applyUserScript(web, url, UserScript.RunAt.END) { web.decideEndScripts(finishedUrl) }
+
+    private fun applyIdleUserScript(web: CustomWebView, url: String) = applyUserScript(web, url, UserScript.RunAt.IDLE)
+
+    /** ページごとの、ユーザースクリプトの実行の順番。 */
+    private val scriptSteps = WeakHashMap<WebView, PageSteps>()
+
+    /**
+     * [runAt] のスクリプトを、前の時点のスクリプトが済んでから実行する。
+     * [decide] は、実行するかをページの中で決めさせ、その結果を表す JavaScript の式を返す。null なら必ず実行する。
+     */
+    private fun applyUserScript(web: CustomWebView, url: String, runAt: UserScript.RunAt, decide: (() -> String)? = null) {
         if (userScriptList.isNullOrEmpty()) return
-        applyUserScript(web, url, UserScript.RunAt.END, condition = web.decideEndScripts(finishedUrl))
-    }
-
-    private fun applyIdleUserScript(web: CustomWebView, url: String) {
-        if (userScriptList?.any { it.runAt == UserScript.RunAt.END && it.isUnwrap } != true) {
-            applyUserScript(web, url, UserScript.RunAt.IDLE)
-            return
-        }
-        // 囲まない終わりのスクリプトは、条件の返事を待ってから実行する。返事は頼んだ順に届くので、その後に実行する。
         val page = web.webView
-        page.evaluateJavascript("0") { if (web.webView === page) applyUserScript(web, url, UserScript.RunAt.IDLE) }
-    }
-
-    /** [condition] は、ページの中で確かめる実行の条件（JavaScript の式）。null なら必ず実行する。 */
-    private fun applyUserScript(web: CustomWebView, url: String, runAt: UserScript.RunAt, condition: String? = null) {
-        userScriptList?.let {
-            SCRIPT_LOOP@ for (script in it) {
-                if (runAt != script.runAt)
-                    continue
-
-                for (pattern in script.exclude) {
-                    if (pattern.matcher(url).find())
-                        continue@SCRIPT_LOOP
-                }
-
-                for (pattern in script.include) {
-                    if (pattern.matcher(url).find()) {
-                        when {
-                            condition == null -> web.evaluateJavascript(script.runnable, null)
-                            !script.isUnwrap -> web.evaluateJavascript("if ($condition) ${script.runnable}", null)
-                            // 囲まないスクリプトは、前に実行した let などが残っていると、条件を見る前に重ねた宣言のエラーになり、
-                            // ページにも通知される。そのため、条件を先に聞き、成り立つときだけ実行する。
-                            else -> {
-                                val page = web.webView
-                                page.evaluateJavascript("!!($condition)") { if (it == "true") page.evaluateJavascript(script.runnable, null) }
-                            }
-                        }
-
-                        continue@SCRIPT_LOOP
+        val steps = scriptSteps.getOrPut(page) { PageSteps() }
+        steps.add { done ->
+            var remaining = 1
+            fun finish() { if (--remaining == 0) done() }
+            // 待つ間に、ファストバックで別のページの表示へ替わっていれば、実行しない。
+            val isShown = web.webView === page
+            val condition = if (isShown) decide?.invoke() else null
+            for (script in userScriptList.orEmpty()) when {
+                !isShown || script.runAt != runAt || !script.matches(url) -> {}
+                condition == null -> web.evaluateJavascript(script.runnable, null)
+                !script.isUnwrap -> web.evaluateJavascript("if ($condition) ${script.runnable}", null)
+                // 囲まないスクリプトは、前に実行した let などが残っていると、条件を見る前に重ねた宣言のエラーになり、
+                // ページにも通知される。そのため、条件を先に聞き、成り立つときだけ実行する。
+                else -> {
+                    remaining++
+                    page.evaluateJavascript("!!($condition)") {
+                        if (it == "true" && steps.isOpen) page.evaluateJavascript(script.runnable, null)
+                        finish()
                     }
                 }
             }
+            finish()
+            // ページが替わる最中に聞くと、返事が来ないことがある。続く時点のスクリプトまで止めないよう、待つのを打ち切る。
+            if (remaining > 0) page.postDelayed({ done() }, SCRIPT_REPLY_LIMIT_MS)
         }
     }
+
+    private fun UserScript.matches(url: String) =
+        exclude.none { it.matcher(url).find() } && include.any { it.matcher(url).find() }
 
     private fun subscribeAdBlockFilter(uri: Uri): Boolean {
         val url = uri.getQueryParameter("location") ?: return false
@@ -1727,6 +1726,9 @@ class WebClient(
 /** 同じタブで同じ書き換えを繰り返さない時間。 */
 private const val REWRITE_REPEAT_WINDOW_MS = 5_000L
 private const val GESTURE_REDIRECT_WINDOW_MS = 10_000L
+
+/** 囲まないユーザースクリプトの条件の返事を待つ上限。 */
+private const val SCRIPT_REPLY_LIMIT_MS = 1_000L
 
 /** 画面を開くだけで、タブにページを読み込まない citrus: の項目（#76）。 */
 private val SCREEN_ONLY_ACTIONS = setOf(
