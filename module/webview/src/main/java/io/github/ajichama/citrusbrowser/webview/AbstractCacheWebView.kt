@@ -617,6 +617,8 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
 
     override fun decideStartScripts(url: String): String = currentPage.webView.decideStartScripts(url)
 
+    override fun decideEndScripts(url: String?): String = currentPage.webView.decideEndScripts(url)
+
     companion object {
         private val mutableEmptyMap = ArrayMap<String, String>()
 
