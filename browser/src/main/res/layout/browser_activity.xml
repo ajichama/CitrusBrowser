@@ -91,7 +91,7 @@
                         android:layout_height="match_parent"
                         android:orientation="vertical">
 
-                        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                        <io.github.ajichama.citrusbrowser.browser.view.PullToRefreshLayout
                             android:id="@+id/pullToRefresh"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -101,7 +101,7 @@
                                 android:id="@+id/webFrameLayout"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent" />
-                        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                        </io.github.ajichama.citrusbrowser.browser.view.PullToRefreshLayout>
 
                         <io.github.ajichama.citrusbrowser.ui.widget.PaddingFrameLayout
                             android:id="@+id/toolbarPadding"
