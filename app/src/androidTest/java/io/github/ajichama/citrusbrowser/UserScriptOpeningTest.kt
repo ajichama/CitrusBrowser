@@ -17,7 +17,7 @@ import java.net.ServerSocket
 import kotlin.concurrent.thread
 
 /**
- * ページの開き方によらず、始まり・終わり・落ち着いた後のユーザースクリプトが1回ずつ実行されることを確かめる（#180）。
+ * ページの開き方によらず、始まり・終わり・落ち着いた後のユーザースクリプトが、この順に1回ずつ実行されることを確かめる（#180・#185）。
  * どの開き方も、ファストバックが切・入（件数の上限あり・無制限）で確かめる。1つの開き方で失敗しても続け、失敗をまとめて出す。
  * 戻る・進むで保持していたページを表示したときは、重ねて実行しない。反転表示の指定も、同じ開き方で確かめる。
  */
@@ -147,7 +147,10 @@ class UserScriptOpeningTest {
             UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n$runAt// ==/UserScript==\nwindow.__runs=(window.__runs||'')+'[$timing]';")
         } + UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n// @run-at document-start\n// @unwrap\n// ==/UserScript==\n" +
             // 囲まずに実行するスクリプトの宣言は、ページ全体で使える。
-            "let citrusUnwrapped='ok';")
+            "let citrusUnwrapped='ok';") +
+            // 囲まずに実行する終わりのスクリプトも、落ち着いた後のスクリプトより前に動く（#185）。
+            UserScript("// ==UserScript==\n// @name citrus-test\n// @include http://127.0.0.1*\n// @run-at document-end\n// @unwrap\n// ==/UserScript==\n" +
+                "let citrusUnwrappedEnd=(window.__runs||'').indexOf('[idle]')<0?'before':'after';")
         fun save() = AppPrefs.commit(app, AppPrefs.userjs_enable, AppPrefs.fast_back, AppPrefs.fast_back_cache_size, AppPrefs.rendering)
         try {
             scripts.forEach { database.add(it) }
@@ -205,8 +208,12 @@ class UserScriptOpeningTest {
             Thread.sleep(150)
             val runs = value("window.__runs")
             if (timings.any { runs.split("[$it]").size != 2 }) wrong += "$name: $runs"
-            else if (!runs.startsWith("[start]")) wrong += "$name: 順序 $runs"
+            // 終わりのスクリプトで用意したものを、落ち着いた後のスクリプトで使えるよう、この順に動く（#185）。
+            else if (runs != timings.joinToString("") { "[$it]" }) wrong += "$name: 順序 $runs"
             if (value("typeof citrusUnwrapped") != "string") wrong += "$name: @unwrap の宣言が使えない"
+            value("typeof citrusUnwrappedEnd=='string'?citrusUnwrappedEnd:'none'").let {
+                if (it != "before") wrong += "$name: 終わりの @unwrap のスクリプト $it"
+            }
             // 重ねて実行しないために途中で止めたことを、ページのエラーとして知らせない。
             value("window.__errors").let { if (it.isNotEmpty()) wrong += "$name: ページにエラーの通知 $it" }
             // ページ自身のエラーは、今までどおり届く。

@@ -347,6 +347,11 @@ internal class NormalWebView private constructor(
         return WebViewCallback.START_SCRIPTS_NEEDED
     }
 
+    override fun decideEndScripts(url: String?): String {
+        evaluateJavascript(WebViewCallback.createEndScriptsDecision(url), null)
+        return WebViewCallback.END_SCRIPTS_NEEDED
+    }
+
     override fun onDomContentLoaded() {
         customWebViewClient?.onDomContentLoaded(this)
     }

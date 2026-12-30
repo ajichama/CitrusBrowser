@@ -96,6 +96,27 @@ class BackForwardStateTest {
         assertEquals("戻ったときに、同じページへユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
     }
 
+    /**
+     * 次のページの DOMContentLoaded の通知が、戻った後に届いても、戻った先のページで重ねて実行しない。
+     * 小さなページでは、読み込みの終わりより後に通知が届くので、すぐに戻ると起きる（#185）。届く時機は選べないので、通知の受け口を直接呼ぶ。
+     */
+    @Test(timeout = 60_000)
+    fun lateNoticeOfTheNextPageDoesNotRunScriptsAgain() = withUserScripts(false) { fixture, server, id ->
+        open(fixture, server, id, "/a", "A")
+        val runs = awaitUserScripts(fixture, id)
+        tapLink(fixture, id)
+        awaitPage(fixture, server, id, "/b", "B")
+        awaitUserScripts(fixture, id)
+        goBack(fixture, server, id)
+        fixture.ui {
+            val page = fixture.tab(id).mWebView.webView
+            page.javaClass.getMethod("onDomContentLoaded").invoke(page)
+        }
+        Thread.sleep(500)
+        assertEquals("戻ったときに、ページを読み込み直しています", 1, server.hits("/a"))
+        assertEquals("遅れて届いた通知で、ユーザースクリプトを重ねて実行しています", runs, userScriptRuns(fixture, id))
+    }
+
     /** 始まりが通知される前に読み込みが済む小さなページでも、読み込みの途中のページでも、3つの時点のスクリプトを1回ずつ実行する。 */
     @Test(timeout = 60_000)
     fun userScriptsRunAtEveryTimingOnSmallAndSlowPages() = withUserScripts(fastBack = false) { fixture, server, id ->
