@@ -32,6 +32,7 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 import io.github.ajichama.citrusbrowser.legacy.R;
+import io.github.ajichama.citrusbrowser.legacy.tab.PrivateTabMark;
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabIndexData;
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.TabManager;
 
@@ -75,7 +76,8 @@ public abstract class TabListRecyclerBaseAdapter extends RecyclerView.Adapter<Ta
             }
             // プライベートタブは、タブ名・アドレス欄と同じ印を一覧の札にも付ける（#15）。
             String title = indexData.getTitle();
-            holder.title.setText(indexData.isPrivateTab() && !TextUtils.isEmpty(title) ?"🕶 " + title : title);
+            holder.title.setText(indexData.isPrivateTab() && !TextUtils.isEmpty(title)
+                    ? PrivateTabMark.prepend(holder.title.getContext(), title) : title);
             if (indexData.isPinning()) {
                 holder.closeButton.setImageDrawable(pinIcon);
                 holder.closeButton.setEnabled(false);

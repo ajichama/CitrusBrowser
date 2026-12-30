@@ -25,6 +25,7 @@ import io.github.ajichama.citrusbrowser.legacy.action.manager.ActionController
 import io.github.ajichama.citrusbrowser.legacy.action.manager.ActionIconManager
 import io.github.ajichama.citrusbrowser.legacy.action.manager.SoftButtonActionArrayManager
 import io.github.ajichama.citrusbrowser.legacy.action.manager.SoftButtonActionManager
+import io.github.ajichama.citrusbrowser.legacy.tab.PrivateTabMark
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 import io.github.ajichama.citrusbrowser.legacy.toolbar.ButtonToolbarController
 import io.github.ajichama.citrusbrowser.legacy.utils.view.swipebutton.SwipeTextButton
@@ -93,19 +94,19 @@ abstract class UrlBarBase(context: Context, controller: ActionController, iconMa
 
     fun changeTitle(data: MainTabData) {
         // プライベートタブは、アドレス欄の先頭に印を付けて見分けられるようにする（#15）。
-        val mark = if (data.mWebView.isPrivate) "🕶 " else ""
+        fun marked(text: String): CharSequence = if (data.mWebView.isPrivate) PrivateTabMark.prepend(context, text) else text
         //need post Runnable?
         post {
             if (!AppPrefs.toolbar_always_show_url.get() && data.title != null && !data.isInPageLoad) {
                 centerUrlButton.run {
                     setTypeUrl(false)
-                    text = mark + data.title
+                    text = marked(data.title.orEmpty())
                     gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
                 }
             } else {
                 centerUrlButton.run {
                     setTypeUrl(true)
-                    text = mark + data.url.decodePunyCodeUrl().orEmpty()
+                    text = marked(data.url.decodePunyCodeUrl().orEmpty())
                     gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 }
             }
