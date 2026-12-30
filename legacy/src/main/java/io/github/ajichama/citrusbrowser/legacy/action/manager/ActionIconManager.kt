@@ -99,7 +99,7 @@ class ActionIconManager(val info: BrowserInfo) {
             }
             SingleAction.TOGGLE_COOKIE -> {
                 val tab = info.currentTabData ?: return null
-                return if (tab.isEnableCookie)
+                return if (tab.isEnableCookie(info.isPrivateMode))
                     info.resourcesByInfo.getDrawable(R.drawable.ic_cookie_24dp, info.themeByInfo)
                 else
                     info.resourcesByInfo.getDrawable(R.drawable.ic_cookie_disable_24dp, info.themeByInfo)

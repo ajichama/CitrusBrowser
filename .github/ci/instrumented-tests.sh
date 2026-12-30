@@ -48,7 +48,7 @@ TEST_GROUPS=(
   "広告ブロックの除外ページとフィルタの読み直しと設定の画面と一覧のボタン:AllowedPageElementHideTest,AdBlockFilterReloadTest,AdBlockReloadOrderTest,AdBlockScreenTest,ListFabOverlapTest"
   # 共有の DB の部品を最初に作る操作を確かめるので、ほかのテストが先に作らないよう単独で動かす。
   "除外ページの追加でのメモリ:AdBlockListDialogLeakTest"
-  "プライベートタブの痕跡:PrivateTabTracesTest"
+  "プライベートタブの痕跡とプライベートモード:PrivateTabTracesTest,PrivateModeStateTest"
   # 起動して最初のページを確かめるので、ほかのテストが先にプロキシを当てないよう単独で動かす。
   "プロキシ:ProxyTest"
   "他のアプリで開く:OpenWithOtherAppTest"

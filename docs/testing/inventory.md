@@ -8,10 +8,10 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 53 | 31% |
+| 設定の項目（値を持つもの） | 171 | 58 | 34% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
-| 画面 | 46 | 14 | 30% |
+| 画面 | 46 | 15 | 33% |
 | メニューの項目 | 61 | 0 | 0% |
 
 全件をまとめて確かめるテストは、上の数に入れていない: 操作の名前・番号・アイコンの対応（`ActionArraysConsistencyTest`、全操作）、設定の全画面が落ちずに開くこと（`SettingsScreensSmokeTest`）。
@@ -84,7 +84,7 @@
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest`、`SearchFromSearchBoxTest`、`SelectionWebSearchTest` |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索バーに切り替えアイコンを表示 | 設定 | `search_url_show_icon` | — |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジンの切り替えを保存する | 設定 | `search_url_save_switching` | — |
-| ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | `SearchFromSearchBoxTest` |
+| ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストのタイプ | 設定 | `search_suggest` | `PrivateModeStateTest`、`SearchFromSearchBoxTest` |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 検索サジェストエンジン | 設定 | `search_suggest_engine` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | 履歴を表示 | 設定 | `search_suggest_histories` | — |
 | ブラウザ設定 › 検索設定 › 検索サジェスト | ブックマークを表示 | 設定 | `search_suggest_bookmarks` | — |
@@ -150,12 +150,12 @@
 | ページ設定 | テキストサイズ | 設定 | `text_size` | `PerTabSettingsAfterPreferencesTest` |
 | ページ設定 | レイアウトアルゴリズム | 設定 | `layout_algorithm` | — |
 | ページ設定 | ブラウザの背景を白にする | 設定 | `white_background` | `PageBackgroundContrastTest` |
-| プライバシー設定 | プライベートモード | 設定 | `private_mode` | — |
-| プライバシー設定 | Cookieの許可 | 設定 | `accept_cookie` | — |
-| プライバシー設定 | サードパーティCookieの許可 | 設定 | `accept_third_cookie` | — |
-| プライバシー設定 | プライベートモードでCookieを許可する | 設定 | `accept_cookie_private` | — |
+| プライバシー設定 | プライベートモード | 設定 | `private_mode` | `PrivateModeStateTest` |
+| プライバシー設定 | Cookieの許可 | 設定 | `accept_cookie` | `PrivateModeStateTest` |
+| プライバシー設定 | サードパーティCookieの許可 | 設定 | `accept_third_cookie` | `PrivateModeStateTest` |
+| プライバシー設定 | プライベートモードでCookieを許可する | 設定 | `accept_cookie_private` | `PrivateModeStateTest` |
 | プライバシー設定 | データベースを有効にする | 設定 | `web_db` | — |
-| プライバシー設定 | DOMストレージを有効にする | 設定 | `web_dom_db` | — |
+| プライバシー設定 | DOMストレージを有効にする | 設定 | `web_dom_db` | `PrivateModeStateTest` |
 | プライバシー設定 | 位置情報を有効にする | 設定 | `web_geolocation` | — |
 | プライバシー設定 | アプリケーションキャッシュを有効にする | 設定 | `web_app_cache` | — |
 | プライバシー設定 | セーフブラウジングを有効にする | 設定 | `safe_browsing` | — |
@@ -318,7 +318,7 @@
 | 10016 | 右のタブをすべて閉じる | `CLOSE_ALL_RIGHT` | — |
 | 10020 | タブの復元 | `RESTORE_TAB` | `BrowserTabSmokeTest`、`BrowsingRecordsTest`、`QuickControlDefaultsTest` |
 | 10021 | タブの複製 | `REPLICATE_TAB` | — |
-| 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `SearchFromSearchBoxTest`、`ShowSearchBoxActionTest` |
+| 35000 | 検索バーの表示 | `SHOW_SEARCHBOX` | `PrivateModeStateTest`、`SearchFromSearchBoxTest`、`ShowSearchBoxActionTest` |
 | 35001 | 検索バーへ貼り付け | `PASTE_SEARCHBOX` | `PasteSearchBoxActionTest` |
 | 35002 | クリップボードのテキストを開く | `PASTE_GO` | `PasteGoSingleActionTest`、`SearchFromSearchBoxTest` |
 | 35010 | ブックマーク | `SHOW_BOOKMARK` | `BackKeyTest` |
@@ -415,9 +415,9 @@
 | QrScanActivity | `QrScanActivity` | — |
 | ReaderActivity | `ReaderActivity` | — |
 | あとで読む | `ReadItLaterActivity` | — |
-| リソース割り込みの管理 | `ResourceBlockListActivity` | — |
+| リソース割り込みの管理 | `ResourceBlockListActivity` | `ResourceBlockTest` |
 | RestartActivity | `RestartActivity` | — |
-| SearchActivity | `SearchActivity` | `SearchFromSearchBoxTest` |
+| SearchActivity | `SearchActivity` | `PrivateModeStateTest`、`SearchFromSearchBoxTest` |
 | 検索エンジン設定 | `SearchUrlListActivity` | `SearchFromSearchBoxTest` |
 | CitrusBrowserで開く | `ShareActivity` | — |
 | SoftButtonActionActivity | `SoftButtonActionActivity` | — |

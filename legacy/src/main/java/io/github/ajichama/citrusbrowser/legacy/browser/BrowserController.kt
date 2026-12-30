@@ -78,6 +78,9 @@ interface BrowserController : BrowserInfo {
     fun savePage(tab: MainTabData)
     fun startActivity(intent: Intent)
     fun startActivity(intent: Intent, @RequestCause cause: Int)
+
+    /** 設定を変えられる画面を開く。戻ったときに、変えた設定をブラウザへ読み直す。 */
+    fun openSettings(intent: Intent) = startActivity(intent, REQUEST_SETTING)
     fun showCustomView(view: View, callback: WebChromeClient.CustomViewCallback)
     fun hideCustomView()
     fun getVideoLoadingProgressView(): View?
@@ -112,6 +115,8 @@ interface BrowserController : BrowserInfo {
     fun applyRenderingMode(tab: MainTabData, mode: Int)
     var isFullscreenMode: Boolean
     override var isPrivateMode: Boolean
+    /** Cookie の設定を変えたときに、開いているタブへ当て直す。 */
+    fun applyCookies()
     val isEnableFastPageScroller: Boolean
     fun showFastPageScroller(target: Int)
     fun closeFastPageScroller()

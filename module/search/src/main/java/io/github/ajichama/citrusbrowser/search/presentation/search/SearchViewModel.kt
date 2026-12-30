@@ -60,6 +60,9 @@ internal class SearchViewModel @Inject constructor(
         useCase.suggestType = AppPrefs.searchSuggestType.get()
     }
 
+    /** 検索した語を、検索の履歴に残すか。プライベートモードとプライベートタブでは残さない。 */
+    var savesQuery = !AppPrefs.private_mode.get()
+
     fun setQuery(query: String) {
         this.query = query
         updateSuggest()
@@ -85,7 +88,7 @@ internal class SearchViewModel @Inject constructor(
     fun getFinishResult(mode: Int): FinishResult? {
         if (suggestProviders.size == 0) return null
 
-        if (!AppPrefs.private_mode.get() && mode != SEARCH_MODE_URL) {
+        if (savesQuery && mode != SEARCH_MODE_URL) {
             useCase.saveQuery(query)
         }
         return FinishResult(query, suggestProviders[providerSelection.get()].url)

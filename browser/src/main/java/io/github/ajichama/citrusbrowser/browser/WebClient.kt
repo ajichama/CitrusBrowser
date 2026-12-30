@@ -107,6 +107,9 @@ import io.github.ajichama.citrusbrowser.webview.CustomWebViewClient
 import io.github.ajichama.citrusbrowser.webview.WebViewRenderingManager
 import io.github.ajichama.citrusbrowser.webview.utility.WebViewUtility
 import io.github.ajichama.citrusbrowser.webview.utility.getUserAgent
+import io.github.ajichama.citrusbrowser.legacy.webkit.CookiePolicy
+import io.github.ajichama.citrusbrowser.webview.CitrusWebSettings
+import io.github.ajichama.citrusbrowser.webview.PrivateBrowsing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -230,7 +233,7 @@ class WebClient(
             AppPrefs.night_mode_color.get(),
             AppPrefs.night_mode_bright.get())
 
-        isEnableHistory = !AppPrefs.private_mode.get() && AppPrefs.save_history.get()
+        applyHistorySetting()
 
         resourceCheckerList = if (AppPrefs.resblock_enable.get()) {
             ResourceBlockManager(activity.applicationContext).list
@@ -283,20 +286,64 @@ class WebClient(
             controller.toolbarManager.notifyChangeWebState(it)
         }
 
-        val cookie = if (AppPrefs.private_mode.get())
-            AppPrefs.accept_cookie.get() && AppPrefs.accept_cookie_private.get()
-        else
-            AppPrefs.accept_cookie.get()
-
-        val cookieManager = CookieManager.getInstance()
-        cookieManager.setAcceptCookie(cookie)
-
-        val thirdCookie = cookie && AppPrefs.accept_third_cookie.get()
-        controller.tabManager.loadedData.forEach {
-            it.mWebView.setAcceptThirdPartyCookies(cookieManager, thirdCookie)
-        }
+        applyCookies()
 
         reloadUserScript()
+    }
+
+    /** プライベートモードを切り替えた後に、履歴・保存領域・Cookie の扱いを当て直す。 */
+    fun applyPrivateMode() {
+        applyHistorySetting()
+        controller.tabManager.loadedData.forEach { applyStorageSettings(it.mWebView.webSettings) }
+        applyCookies()
+    }
+
+    private fun applyHistorySetting() {
+        isEnableHistory = !controller.isPrivateMode && AppPrefs.save_history.get()
+    }
+
+    /** ページが端末に保存する領域などを使えるようにするか。プライベートモードでは使わせない。 */
+    private fun applyStorageSettings(setting: CitrusWebSettings) {
+        val allowed = !controller.isPrivateMode
+        setting.databaseEnabled = allowed && AppPrefs.web_db.get()
+        setting.domStorageEnabled = allowed && AppPrefs.web_dom_db.get()
+        setting.geolocationEnabled = allowed && AppPrefs.web_geolocation.get()
+        setting.appCacheEnabled = allowed && AppPrefs.web_app_cache.get()
+        setting.setAppCachePath(activity.appCacheFilePath)
+    }
+
+    /** Cookie の扱いを、開いているすべてのタブへ当て直す。 */
+    fun applyCookies() {
+        controller.tabManager.loadedData.forEach(::applyThirdPartyCookies)
+        applyCookiePermission()
+    }
+
+    /**
+     * Cookie の許可を当てる。許可は保存先（通常のタブ・プライベートタブ）ごとに1つで、タブごとには変えられないので、
+     * 表示中のタブに合わせる。表示中のタブが使わない保存先は、全体の設定に合わせる。
+     * サイトごとの設定が決まる裏のタブに合わせると、表示中のタブの扱いまで変わってしまう。
+     */
+    fun applyCookiePermission() {
+        val current = controller.tabManager.currentTabData
+        fun apply(private: Boolean) {
+            val accept = if (current != null && current.mWebView.isPrivate == private) current.isEnableCookie(controller.isPrivateMode)
+            else CookiePolicy.current().accepts(controller.isPrivateMode || private)
+            PrivateBrowsing.cookieManager(private).setAcceptCookie(accept)
+        }
+        apply(false)
+        if (controller.tabManager.loadedData.any { it.mWebView.isPrivate }) apply(true)
+    }
+
+    private fun applyThirdPartyCookies(tab: MainTabData) =
+        tab.mWebView.setAcceptThirdPartyCookies(tab.isEnableThirdPartyCookie(controller.isPrivateMode))
+
+    /** 作ったばかりのタブの WebView に、全体の設定の Cookie の扱いを当てる。 */
+    fun initCookies(web: CustomWebView) {
+        // 許可は保存先ごとに1つなので、開いているプライベートタブがあれば、そのタブに合わせた値を変えない。
+        if (web.isPrivate && controller.tabManager.loadedData.none { it.mWebView.isPrivate }) {
+            PrivateBrowsing.cookieManager(true).setAcceptCookie(CookiePolicy.current().accepts(true))
+        }
+        web.setAcceptThirdPartyCookies(CookiePolicy.current().acceptsThirdParty(controller.isPrivate(web)))
     }
 
     /** ユーザースクリプトの一覧を読み直す。操作で切り替えた有効・無効は続ける（#164）。 */
@@ -394,17 +441,11 @@ class WebClient(
         setting.layoutAlgorithm = WebSettings.LayoutAlgorithm.valueOf(AppPrefs.layout_algorithm.get())
         if (setting.loadsImagesAutomatically != tabSettings.loadImages) setting.loadsImagesAutomatically = tabSettings.loadImages
 
-        val noPrivate = !AppPrefs.private_mode.get()
-        setting.databaseEnabled = noPrivate && AppPrefs.web_db.get()
-        setting.domStorageEnabled = noPrivate && AppPrefs.web_dom_db.get()
-        setting.geolocationEnabled = noPrivate && AppPrefs.web_geolocation.get()
-        setting.appCacheEnabled = noPrivate && AppPrefs.web_app_cache.get()
+        applyStorageSettings(setting)
         // ページの配色は、書き込んだときにだけ WebView へ反映される（読み出しは包みの側の値）ので、常に書き込む。
         setting.webTheme = tabSettings.webTheme
 
         setting.safeBrowsingEnabled = AppPrefs.safe_browsing.get()
-
-        setting.setAppCachePath(activity.appCacheFilePath)
 
         var webViewTheme: CustomWebView.WebViewTheme? = null
         val theme = ThemeData.getInstance()
@@ -560,7 +601,7 @@ class WebClient(
             // Android 12 以降は、検証済みのドメイン（App Links）だけが既定のアプリになる。11 以前は対象外にする。
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !AppPrefs.open_app_links.get()) return false
             // プライベートモードとプライベートタブでは、閲覧先を外部のアプリへ渡さない。
-            if (web.isPrivate || controller.isPrivateMode || AppPrefs.private_mode.get()) return false
+            if (controller.isPrivate(web)) return false
             val scheme = uri.scheme?.lowercase(Locale.ENGLISH)
             if (scheme != "http" && scheme != "https") return false
             val url = uri.toString()
@@ -705,8 +746,8 @@ class WebClient(
             applyIdleUserScript(web, url)
             onPageShown(data, web, url)
 
-            // プライベートタブでは、スピードダイヤルのアイコンを取りに行かない（通常のタブの Cookie を使い、痕跡も残るため）。
-            if (!web.isPrivate && speedDialManager.isNeedUpdate(data.originalUrl)) {
+            // プライベートモードとプライベートタブでは、スピードダイヤルのアイコンを取りに行かない（通常のタブの Cookie を使い、痕跡も残るため）。
+            if (!controller.isPrivate(web) && speedDialManager.isNeedUpdate(data.originalUrl)) {
                 web.evaluateJavascript(Scripts.GET_ICON_URL) {
                     val iconUrl = if (it.startsWith('"') && it.endsWith('"')) it.substring(1, it.length - 1) else it
 
@@ -816,8 +857,8 @@ class WebClient(
         }
 
         override fun doUpdateVisitedHistory(web: CustomWebView, url: String, isReload: Boolean) {
-            // プライベートタブは履歴に残さない（#15）。
-            if (web.isPrivate) return
+            // プライベートモードとプライベートタブは履歴に残さない（#15）。
+            if (controller.isPrivate(web)) return
             val data = controller.getTabOrNull(web)?.originalUrl ?: return
 
             browserHistoryManager?.add(data)
@@ -965,11 +1006,17 @@ class WebClient(
             changeSetting = true
         }
 
-        if (changeSetting) return
+        if (changeSetting) {
+            applyThirdPartyCookies(tab)
+            applyCookiePermission()
+            return
+        }
 
         /* reset to normal */
         if (normalSettings && tab.resetAction != null) {
             tab.resetAction.reset(tab)
+            applyThirdPartyCookies(tab)
+            applyCookiePermission()
             tab.resetAction = null
             controller.notifyChangeWebState()
         }
@@ -1058,14 +1105,14 @@ class WebClient(
 
             data.onReceivedTitle(title)
 
-            if (!web.isPrivate) browserHistoryManager?.update(data.originalUrl, title)
+            if (!controller.isPrivate(web)) browserHistoryManager?.update(data.originalUrl, title)
         }
 
         override fun onReceivedIcon(web: CustomWebView, icon: Bitmap) {
             val data = controller.getTabOrNull(web) ?: return
 
-            // プライベートタブのファビコンは、タブの表示にだけ使い、保存しない。
-            if (!web.isPrivate) faviconManager.updateAsync(data.originalUrl, icon)
+            // プライベートモードとプライベートタブのファビコンは、タブの表示にだけ使い、保存しない。
+            if (!controller.isPrivate(web)) faviconManager.updateAsync(data.originalUrl, icon)
 
             data.onReceivedIcon(icon)
         }
@@ -1228,7 +1275,7 @@ class WebClient(
 
         override fun onPermissionRequest(web: CustomWebView, request: PermissionRequest) {
             if (AppPrefs.webRtc.get()) {
-                WebRtcPermission.getInstance(webPermissionsDao).requestPermission(request, controller.webRtcRequest, isPrivate = web.isPrivate)
+                WebRtcPermission.getInstance(webPermissionsDao).requestPermission(request, controller.webRtcRequest, isPrivate = controller.isPrivate(web))
             } else {
                 ui { request.deny() }
             }
@@ -1296,7 +1343,7 @@ class WebClient(
                 when (action.lowercase(Locale.ENGLISH)) {
                     "settings", "setting" -> {
                         // ホームの設定リンクから戻った場合も、保存値をブラウザ内へ再読込する。
-                        controller.startActivity(Intent(activity, MainSettingsActivity::class.java), BrowserController.REQUEST_SETTING)
+                        controller.openSettings(Intent(activity, MainSettingsActivity::class.java))
                         return true
                     }
                     "histories", "history" -> {
@@ -1335,9 +1382,12 @@ class WebClient(
                         controller.loadUrl(data, AppPrefs.home_page.get())
                         return true
                     }
-                    "resblock" -> intent = Intent(activity, ResourceBlockListActivity::class.java)
+                    "resblock" -> {
+                        controller.openSettings(Intent(activity, ResourceBlockListActivity::class.java))
+                        return true
+                    }
                     "adblock" -> {
-                        controller.startActivity(Intent(activity, AdBlockActivity::class.java), BrowserController.REQUEST_SETTING)
+                        controller.openSettings(Intent(activity, AdBlockActivity::class.java))
                         return true
                     }
                     "readitlater" -> intent = Intent(activity, ReadItLaterActivity::class.java)

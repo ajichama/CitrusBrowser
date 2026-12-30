@@ -59,6 +59,10 @@ object PrivateBrowsing {
     fun cookieManager(): CookieManager? =
         if (isSupported()) ProfileStore.getInstance().getOrCreateProfile(PROFILE).cookieManager else null
 
+    /** [private] のタブが使う Cookie の管理。プライベートタブは、通常のタブと別の保存先（プロファイル）を使う。 */
+    @JvmStatic
+    fun cookieManager(private: Boolean): CookieManager = (if (private) cookieManager() else null) ?: CookieManager.getInstance()
+
     /** プライベートタブのデータを消す。使っている WebView が残っているときは消せず false を返す。 */
     @JvmStatic
     fun deleteData(): Boolean {

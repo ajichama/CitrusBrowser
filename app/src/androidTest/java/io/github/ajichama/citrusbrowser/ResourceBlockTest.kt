@@ -11,12 +11,16 @@
 
 package io.github.ajichama.citrusbrowser
 
+import android.app.Activity
 import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlock
 import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlockManager
 import io.github.ajichama.citrusbrowser.legacy.resblock.ResourceBlockManager
+import io.github.ajichama.citrusbrowser.legacy.resblock.ResourceChecker
 import io.github.ajichama.citrusbrowser.legacy.resblock.checker.NormalChecker
 import io.github.ajichama.citrusbrowser.legacy.resblock.data.EmptyImageData
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
@@ -73,6 +77,42 @@ class ResourceBlockTest {
             }
         }
         assertEquals("一覧の変更が効いていない画像があります", emptyList<String>(), wrong)
+    }
+
+    /** 設定の画面を通らずに一覧を開いて足した後も、次に開いたページから効く。 */
+    @Test(timeout = 90_000)
+    fun rulesAddedFromTheListOpenedDirectlyApply() = Server().use { server ->
+        val savedEnabled = AppPrefs.resblock_enable.get()
+        val savedRules = ArrayList(ResourceBlockManager(app).list)
+        val sizes = ArrayList<String>()
+        fun save(rules: List<ResourceChecker>) =
+            ResourceBlockManager(app).run { list.clear(); list.addAll(rules); save(app) }
+        withEngineNavigationFixture { fixture ->
+            try {
+                // 画面から戻ると、保存してある設定を読み直すので、保存もしておく。
+                AppPrefs.resblock_enable.set(true); AppPrefs.commit(app, AppPrefs.resblock_enable)
+                save(emptyList()); fixture.reapplyPreferences()
+                val id = fixture.newTab()
+                fixture.onActivity { it.setCurrentTab(it.indexOf(id)) }
+                sizes += "前 " + imageSizes(fixture, id, server, false)
+                fixture.onActivity { it.loadUrl(fixture.tab(id), "citrus:resblock", false) }
+                var screen: Activity? = null
+                fixture.await("リソース割り込みの一覧") {
+                    screen = fixture.ui { ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(Stage.RESUMED).firstOrNull { it.javaClass.simpleName == "ResourceBlockListActivity" } }
+                    // 前面に出る途中で閉じると、ブラウザの画面が操作を受け取れるままで、戻ったことを見分けられない。
+                    screen != null && fixture.ui { screen!!.hasWindowFocus() } && !fixture.onActivity { it.hasWindowFocus() }
+                }
+                save(listOf(NormalChecker(EmptyImageData(), ".png", false)))
+                fixture.ui { screen!!.finish() }
+                fixture.await("ブラウザの画面へ戻る") { fixture.onActivity { it.hasWindowFocus() } }
+                sizes += "足した後 " + imageSizes(fixture, id, server, false)
+            } finally {
+                save(savedRules); AppPrefs.resblock_enable.set(savedEnabled); AppPrefs.commit(app, AppPrefs.resblock_enable)
+                fixture.reapplyPreferences()
+            }
+        }
+        assertEquals("前 \"$SIZE $SIZE\", 足した後 \"1 $SIZE\"", sizes.joinToString())
     }
 
     @Test(timeout = 60_000)

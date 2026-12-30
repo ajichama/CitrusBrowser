@@ -197,8 +197,15 @@ class UserScriptOpeningTest {
             awaitPage(path)
         }
 
-        fun awaitPage(path: String) = fixture.await("$path の表示", timeout = 15_000) {
-            runCatching { value("location.pathname+document.readyState") }.getOrNull() == path + "complete" && fixture.ui { !fixture.tab(id).isInPageLoad }
+        fun awaitPage(path: String) = try {
+            fixture.await("$path の表示", timeout = 15_000) {
+                runCatching { value("location.pathname+document.readyState") }.getOrNull() == path + "complete" && fixture.ui { !fixture.tab(id).isInPageLoad }
+            }
+        } catch (error: AssertionError) {
+            // 移動しなかったのか、移動したのに確かめられなかったのかを、記録から見分ける。
+            val page = runCatching { value("location.pathname+' '+document.readyState") }.getOrElse { "返事なし（${it.javaClass.simpleName}）" }
+            val state = fixture.ui { fixture.tab(id).run { "タブの URL=$url 読み込み中=$isInPageLoad" } }
+            throw AssertionError("${error.message}: ページ=$page $state サーバーへの最後の要求=${server.lastPath}", error)
         }
 
         fun expectOnce(name: String) {
@@ -265,6 +272,9 @@ class UserScriptOpeningTest {
             "/worker.js" to "self.addEventListener('fetch',function(event){event.respondWith(fetch(event.request))});" +
                 "self.addEventListener('activate',function(event){event.waitUntil(clients.claim())});",
         )
+        /** 最後に届いた、ページの要求。 */
+        @Volatile var lastPath = ""
+            private set
         private val listener = thread(isDaemon = true) {
             while (!server.isClosed) {
                 val socket = runCatching { server.accept() }.getOrNull() ?: break
@@ -278,6 +288,7 @@ class UserScriptOpeningTest {
         private fun answer(socket: java.net.Socket) {
             val reader = socket.getInputStream().bufferedReader()
             val path = (reader.readLine() ?: return).split(' ')[1].substringBefore('?')
+            if (path in pages || path == "/redirect") lastPath = path
             var length = 0
             while (true) {
                 val header = reader.readLine()

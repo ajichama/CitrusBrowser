@@ -219,7 +219,7 @@ interface CustomWebView {
 
     fun onPreferenceReset()
 
-    fun setAcceptThirdPartyCookies(manager: CookieManager, accept: Boolean)
+    fun setAcceptThirdPartyCookies(accept: Boolean)
 
     fun setDoubleTapFling(fling: Boolean)
 

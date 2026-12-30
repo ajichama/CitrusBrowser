@@ -35,6 +35,8 @@ import io.github.ajichama.citrusbrowser.legacy.tab.PrivateTabMark;
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs;
 import io.github.ajichama.citrusbrowser.ui.theme.ThemeData;
 import io.github.ajichama.citrusbrowser.webview.CustomWebView;
+import androidx.annotation.Nullable;
+import io.github.ajichama.citrusbrowser.legacy.webkit.CookiePolicy;
 
 public class MainTabData extends TabData {
     public MainTabData(CustomWebView web, View view) {
@@ -217,7 +219,8 @@ public class MainTabData extends TabData {
     private boolean startDocument;
     private boolean iconReceived;
     private int alertMode;
-    private int cookieMode = COOKIE_UNDEFINED;
+    @Nullable private Boolean siteCookie;
+    @Nullable private Boolean siteThirdPartyCookie;
     private int renderingMode = RENDERING_MODE_UNDEFINED;
 
     public WebSettingResetAction getResetAction() {
@@ -249,20 +252,27 @@ public class MainTabData extends TabData {
         return mTabView;
     }
 
-    public boolean isEnableCookie() {
-        if (cookieMode == COOKIE_UNDEFINED) {
-            return !AppPrefs.private_mode.get() && AppPrefs.accept_cookie.get();
-        } else {
-            return cookieMode == COOKIE_ENABLE;
-        }
+    /**
+     * このタブで Cookie を許すか。サイトごとの設定があれば、それに従う。
+     *
+     * @param privateMode ブラウザがプライベートモードか
+     */
+    public boolean isEnableCookie(boolean privateMode) {
+        return CookiePolicy.current().accepts(privateMode || mWebView.isPrivate(), siteCookie);
     }
 
-    public int getCookieMode() {
-        return cookieMode;
+    /** このタブで、ほかのサイトの Cookie も許すか。引数は {@link #isEnableCookie} と同じ。 */
+    public boolean isEnableThirdPartyCookie(boolean privateMode) {
+        return CookiePolicy.current().acceptsThirdParty(privateMode || mWebView.isPrivate(), siteThirdPartyCookie);
     }
 
-    public void setCookieMode(int mode) {
-        cookieMode = mode;
+    /** 今のページのサイトごとの設定で決めた値を覚える。null なら全体の設定に従う。WebView へは WebClient が当てる。 */
+    public void setSiteCookie(@Nullable Boolean allowed) {
+        siteCookie = allowed;
+    }
+
+    public void setSiteThirdPartyCookie(@Nullable Boolean allowed) {
+        siteThirdPartyCookie = allowed;
     }
 
     public boolean isAlertAllowed() {
@@ -288,10 +298,6 @@ public class MainTabData extends TabData {
     public void resetRenderingMode() {
         renderingMode = RENDERING_MODE_UNDEFINED;
     }
-
-    public static final int COOKIE_ENABLE = 1;
-    public static final int COOKIE_DISABLE = 0;
-    public static final int COOKIE_UNDEFINED = -1;
 
     public static final int ALERT_ALLOWED = 0;
     public static final int ALERT_MULTIPULE = 1;

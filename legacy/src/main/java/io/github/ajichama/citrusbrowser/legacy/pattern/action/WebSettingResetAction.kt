@@ -16,7 +16,6 @@
 
 package io.github.ajichama.citrusbrowser.legacy.pattern.action
 
-import android.webkit.CookieManager
 import io.github.ajichama.citrusbrowser.legacy.tab.manager.MainTabData
 
 class WebSettingResetAction(tabData: MainTabData) {
@@ -26,7 +25,6 @@ class WebSettingResetAction(tabData: MainTabData) {
     private val navLockEnable: Boolean
     var loadImage: Boolean
         private set
-    private val thirdCookie: Boolean
     private val renderingMode: Int
     private val webTheme: Int
     var patternAction: WebSettingPatternAction? = null
@@ -37,7 +35,6 @@ class WebSettingResetAction(tabData: MainTabData) {
         javaScriptEnable = settings.javaScriptEnabled
         navLockEnable = tabData.isNavLock
         loadImage = settings.loadsImagesAutomatically
-        thirdCookie = CookieManager.getInstance().acceptThirdPartyCookies(tabData.mWebView.webView)
         renderingMode = tabData.mWebView.renderingMode
         webTheme = settings.webTheme
     }
@@ -63,11 +60,9 @@ class WebSettingResetAction(tabData: MainTabData) {
         settings.javaScriptEnabled = javaScriptEnable
         tab.isNavLock = navLockEnable
         settings.loadsImagesAutomatically = loadImage
-        tab.cookieMode = MainTabData.COOKIE_UNDEFINED
-        CookieManager.getInstance().run {
-            setAcceptCookie(tab.isEnableCookie)
-            setAcceptThirdPartyCookies(tab.mWebView.webView, thirdCookie)
-        }
+        // Cookie は、前の値へ戻すのではなく、今の全体の設定とプライベートモードに従わせる。
+        tab.setSiteCookie(null)
+        tab.setSiteThirdPartyCookie(null)
         tab.renderingMode = renderingMode
         settings.webTheme = webTheme
     }
