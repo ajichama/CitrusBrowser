@@ -144,6 +144,51 @@ class ResourceBlockTest {
         assertEquals("切 \"$SIZE $SIZE\", 入 \"0 $SIZE\", 消した後 \"$SIZE $SIZE\", 足した後 \"0 $SIZE\"", sizes.joinToString())
     }
 
+    /** 空にした画像が、ページの指定で広がって、大きな空間にならない（#237）。広告ブロックで止めた画像も同じ。 */
+    @Test(timeout = 60_000)
+    fun emptiedImagesDoNotLeaveLargeSpace() = Server().use { server ->
+        val savedEnabled = AppPrefs.resblock_enable.get()
+        val savedRules = ArrayList(ResourceBlockManager(app).list)
+        val denied = AdBlockManager.getProvider(app, AdBlockManager.TYPE_DENY_TABLE)
+        val rule = "/images/wide.png"
+        fun removeRule() = denied.allItems.filter { it.match == rule }.forEach { denied.delete(it.id) }
+        val sizes = LinkedHashMap<String, String>()
+        withEngineNavigationFixture { fixture ->
+            val savedAdBlock = fixture.onActivity { it.isEnableAdBlock }
+            fun setRules(rules: List<ResourceChecker>) {
+                ResourceBlockManager(app).apply { list.clear(); list.addAll(rules); save(app) }
+                fixture.reapplyPreferences()
+            }
+            fun measure(id: Long): String {
+                fixture.eval(id, "window.__old=1")
+                fixture.onActivity { it.loadUrl(fixture.tab(id), server.sizesUrl, false) }
+                fixture.await("ページの表示") { fixture.eval(id, "!window.__old && document.readyState=='complete' && !!document.images[3]") == "true" }
+                // 広がりうる向きの長さ。読めなかった画像には ! を付ける。
+                return fixture.eval(id, "[].map.call(document.images,function(i,n){var r=i.getBoundingClientRect();return Math.round(n<3?r.height:r.width)+(i.naturalWidth&&!i.failed?'':'!')}).join(' ')").trim('"')
+            }
+            try {
+                AppPrefs.resblock_enable.set(true)
+                fixture.onActivity { it.isEnableAdBlock = false }
+                val id = fixture.newTab()
+                setRules(emptyList())
+                sizes["元の画像"] = if (measure(id).split(' ').all { it.toInt() >= SIZE }) "見える" else "見えない"
+                setRules(listOf(NormalChecker(EmptyImageData(), rule, false)))
+                sizes["リソース割り込み"] = measure(id)
+                setRules(emptyList())
+                denied.update(AdBlock(rule))
+                fixture.onActivity { it.isEnableAdBlock = true; it.onAdBlockListUpdate() }
+                sizes["広告ブロック"] = measure(id)
+            } finally {
+                removeRule()
+                fixture.onActivity { it.isEnableAdBlock = savedAdBlock; it.onAdBlockListUpdate() }
+                AppPrefs.resblock_enable.set(savedEnabled)
+                setRules(savedRules)
+            }
+        }
+        assertEquals("指定なしの高さ・幅いっぱいの高さ・300×75 と書いて高さは自動の高さ・高さだけ決めた幅",
+            mapOf("元の画像" to "見える", "リソース割り込み" to "0 0 75 1", "広告ブロック" to "0 0 75 1"), sizes.toMap())
+    }
+
     /** ページを開き（または読み込み直し）、2つの画像の幅を返す。止められた画像は 0、空の画像は 1。 */
     private fun imageSizes(fixture: WebViewEngineNavigationFixture, id: Long, server: Server, reload: Boolean): String {
         fixture.eval(id, "window.__old=1")
@@ -162,6 +207,7 @@ class ResourceBlockTest {
             Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
         }.toByteArray()
         val url = "http://127.0.0.1:${server.localPort}/page"
+        val sizesUrl = "http://127.0.0.1:${server.localPort}/sizes"
 
         init {
             workers.execute { while (!server.isClosed) runCatching { server.accept() }.onSuccess { workers.execute { runCatching { serve(it) } } } }
@@ -170,6 +216,8 @@ class ResourceBlockTest {
         private fun serve(socket: java.net.Socket) = socket.use {
             val path = it.getInputStream().bufferedReader().readLine().split(' ')[1]
             val (type, body) = if (path.startsWith("/images/")) "image/png\r\nCache-Control: max-age=3600" to image
+            else if (path == "/sizes") "text/html" to ("<!doctype html>" + listOf("", "style='width:100%'", "width=300 height=75 style='max-width:100%;height:auto'", "style='height:75px'")
+                .joinToString("<br>") { style -> "<img src='/images/wide.png' onerror='this.failed=1' $style>" }).toByteArray()
             else "text/html" to "<img src='/images/ad.png?w=100'><img src='/images/photo.jpg'>".toByteArray()
             it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray() + body)
         }

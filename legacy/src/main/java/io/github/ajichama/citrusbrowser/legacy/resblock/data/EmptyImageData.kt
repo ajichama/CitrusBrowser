@@ -20,10 +20,8 @@ import android.content.Context
 import android.webkit.WebResourceResponse
 import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
-import io.github.ajichama.citrusbrowser.core.utility.log.ErrorReport
-import io.github.ajichama.citrusbrowser.core.utility.utils.IOUtils
+import io.github.ajichama.citrusbrowser.core.utility.utils.BlankImage
 import io.github.ajichama.citrusbrowser.legacy.resblock.ResourceData
-import java.io.ByteArrayInputStream
 import java.io.IOException
 
 class EmptyImageData : ResourceData {
@@ -44,23 +42,12 @@ class EmptyImageData : ResourceData {
     }
 
     override fun getResource(context: Context): WebResourceResponse {
-        if (sData == null)
-            try {
-                sData = IOUtils.readByte(context.resources.assets.open("blank.png"))
-            } catch (e: IOException) {
-                ErrorReport.printAndWriteLog(e)
-            }
-
-        return WebResourceResponse("image/png", null, ByteArrayInputStream(sData))
+        return BlankImage.response()
     }
 
     @Throws(IOException::class)
     override fun write(writer: JsonWriter): Boolean {
         writer.value(EMPTY_IMAGE_DATA)
         return true
-    }
-
-    companion object {
-        private var sData: ByteArray? = null
     }
 }
