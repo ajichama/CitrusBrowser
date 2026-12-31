@@ -694,7 +694,7 @@ class WebClient(
 
             if (AppPrefs.toolbar_auto_open.get()) {
                 controller.expandToolbar()
-                data.mWebView.isNestedScrollingEnabledMethod = false
+                data.mWebView.isToolbarLocked = true
             }
             if (controller.isEnableFindOnPage && controller.isFindOnPageAutoClose) {
                 controller.isEnableFindOnPage = false

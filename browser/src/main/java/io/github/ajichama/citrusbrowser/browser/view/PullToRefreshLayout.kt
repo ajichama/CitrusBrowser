@@ -19,11 +19,15 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 /**
  * ページの「引っ張って更新」。更新は、ページの表示（WebView）が余ったスクロールを渡してくる経路でだけ始める。
  *
- * もとの部品は、指が少し下へ動いただけで指の動きを横取りし、ページへの操作を取り消す。1画面に収まるページでは
- * この経路を通るが、横取りした時点で「一番上にある」という WebView の印も消えるので、更新は始まらない。
- * 縦にはじいて次へ進むページを止めるだけなので、横取りはしない（#117）。
+ * もとの部品は、指が少し下へ動いただけで指の動きを横取りし、ページへの操作を取り消す。縦にはじいて次へ進む
+ * ページを止めてしまうので、横取りはしない（#117）。1画面に収まるページからも、スクロールは渡ってくる（#220）。
  */
 class PullToRefreshLayout(context: Context, attrs: AttributeSet?) : SwipeRefreshLayout(context, attrs) {
+    /** 渡ってきたスクロールを、ツールバーにも伝えるか。1画面に収まるページでは、ツールバーを動かさない。 */
+    var movesToolbar: () -> Boolean = { true }
+
+    override fun startNestedScroll(axes: Int): Boolean = movesToolbar() && super.startNestedScroll(axes)
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         // 押したときの、更新の印の位置を戻す処理だけは通す。
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) super.onInterceptTouchEvent(ev)

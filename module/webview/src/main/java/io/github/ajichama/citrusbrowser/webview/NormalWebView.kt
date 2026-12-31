@@ -105,12 +105,16 @@ internal class NormalWebView private constructor(
     override var isScrollable: Boolean = false
         private set
     override var isToolbarShowing: Boolean = false
+    override var isToolbarLocked: Boolean = false
     override var renderingMode = 0
 
     private var isOverScrolling = false
 
+    /** ページが「引っ張って更新」を止めているか。途中で変わるページがあるので、指を置くたびに読み直す。 */
+    private var isPullBlockedByPage = false
+
     override val canPullToRefresh: Boolean
-        get() = swipeEnable && isOverScrolling
+        get() = swipeEnable && isOverScrolling && !isPullBlockedByPage
 
     override fun copyMyBackForwardList(): CustomWebBackForwardList = CustomWebBackForwardList(copyBackForwardList())
 
@@ -192,7 +196,8 @@ internal class NormalWebView private constructor(
 
     override fun onOverScrolled(scrollX: Int, scrollY: Int, clampedX: Boolean, clampedY: Boolean) {
         super.onOverScrolled(scrollX, scrollY, clampedX, clampedY)
-        isOverScrolling = scrollY <= 0
+        // 指を離した後や、触っていないときにも呼ばれる。次に指を置いたときまで印が残らないようにする。
+        isOverScrolling = isTouching && scrollY <= 0
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -217,6 +222,12 @@ internal class NormalWebView private constructor(
         if (action == MotionEvent.ACTION_DOWN) {
             nestedOffsetY = 0
             isTouching = true
+            isOverScrolling = false
+            if (swipeEnable && width > 0 && height > 0) {
+                evaluateJavascript(PagePullPolicy.script(event.x / width, event.y / height)) {
+                    isPullBlockedByPage = PagePullPolicy.isBlocked(it)
+                }
+            }
         }
         val eventY = event.y.toInt()
         event.offsetLocation(0f, nestedOffsetY.toFloat())
@@ -325,9 +336,7 @@ internal class NormalWebView private constructor(
             scrollableChangeListener?.onScrollableChanged(isScrollable)
         }
 
-        if (isScrollable && !isNestedScrollingEnabled) {
-            isNestedScrollingEnabledMethod = true
-        }
+        if (isScrollable) isToolbarLocked = false
 
         return scrollRange
     }

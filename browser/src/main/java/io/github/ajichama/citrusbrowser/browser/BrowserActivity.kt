@@ -334,6 +334,7 @@ class BrowserActivity : BrowserBaseActivity(), BrowserController, FinishAlertDia
         })
 
         binding.pullToRefresh.apply {
+            movesToolbar = { tabManagerIn.currentTabData?.mWebView?.isToolbarLocked != true }
             setOnChildScrollUpCallback { _, _ ->
                 // クイックコントロールを開いている間は、下へ動かす指を「引っ張って更新」に取らせない。
                 // SwipeRefreshLayout は指が動くたびにここを確かめるので、開いた後の動きから効く。

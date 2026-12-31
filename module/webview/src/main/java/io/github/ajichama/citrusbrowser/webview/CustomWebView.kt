@@ -72,7 +72,8 @@ interface CustomWebView {
 
     var isToolbarShowing: Boolean
 
-    var isNestedScrollingEnabledMethod: Boolean
+    /** ページの上で指を動かしても、ツールバーを動かさないか。スクロールできるページになると外れる。 */
+    var isToolbarLocked: Boolean
 
     var scrollableChangeListener: OnScrollableChangeListener?
 
