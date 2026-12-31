@@ -10,10 +10,12 @@ import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlockManag
 import io.github.ajichama.citrusbrowser.legacy.userjs.UserScript
 import io.github.ajichama.citrusbrowser.legacy.userjs.UserScriptDatabase
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
+import io.github.ajichama.citrusbrowser.ui.settings.PreferenceConstants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.lang.ref.WeakReference
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.ConcurrentHashMap
@@ -172,6 +174,52 @@ class BackForwardStateTest {
         }
     }
 
+    /** 戻ってから別のリンクを開くと、進む側のページは二度と表示しない。その WebView を残さない（#226）。 */
+    @Test(timeout = 60_000)
+    fun discardedForwardPageIsReleasedWithUnlimitedFastBack() = withFastBack(true, 0) { assertDiscardedForwardPageIsReleased() }
+
+    @Test(timeout = 60_000)
+    fun discardedForwardPageIsReleasedWithLimitedFastBack() = withFastBack(true, 5) { assertDiscardedForwardPageIsReleased() }
+
+    private fun assertDiscardedForwardPageIsReleased() = withPages { fixture, server, id ->
+        open(fixture, server, id, "/a", "A")
+        tapLink(fixture, id)
+        awaitPage(fixture, server, id, "/b", "B")
+        val discarded = fixture.ui { WeakReference(fixture.tab(id).mWebView.webView) }
+        goBack(fixture, server, id)
+        tapLink(fixture, id)
+        awaitPage(fixture, server, id, "/b", "B")
+        assertTrue("新しいページが、捨てたはずの WebView に出ています", fixture.ui { fixture.tab(id).mWebView.webView !== discarded.get() })
+        assertEquals("捨てたページの WebView がメモリに残っています", 0, countRetained(listOf(discarded)))
+    }
+
+    /**
+     * リンクの先がダウンロードだったときは、そのために開いたページを片付ける。片付けたページが残すページの数に入ったままだと、
+     * 前のページが早く捨てられ、戻ったときに読み込み直す（#226）。
+     */
+    @Test(timeout = 60_000)
+    fun downloadDoesNotUseUpTheKeptPages() = withFastBack(true, 3) {
+        val saved = AppPrefs.download_action.get()
+        AppPrefs.download_action.set(PreferenceConstants.DOWNLOAD_DO_NOTHING)
+        try {
+            withPages { fixture, server, id ->
+                open(fixture, server, id, "/a", "A")
+                fixture.eval(id, "window.__kept='yes';1")
+                open(fixture, server, id, "/l", "L")
+                tapLink(fixture, id)
+                fixture.await("ダウンロードの要求") { server.hits("/file") > 0 }
+                awaitPage(fixture, server, id, "/l", "L")
+                open(fixture, server, id, "/b", "B")
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                awaitPage(fixture, server, id, "/l", "L")
+                goBack(fixture, server, id)
+                assertEquals("戻った後に、ページの中の値が消えています", "yes", fixture.eval(id, "String(window.__kept)").trim('"'))
+            }
+        } finally {
+            AppPrefs.download_action.set(saved)
+        }
+    }
+
     /** 次のページの応答を待っている間に戻っても、保持していたページが読み込み中のままにならない。 */
     @Test(timeout = 60_000)
     fun goingBackWhileTheNextPageIsPendingShowsTheKeptPage() = withFastBack(false, 5) {
@@ -308,20 +356,6 @@ class BackForwardStateTest {
         }
     }
 
-    /** 設定は保存せず、プロセスの中の値だけを変えて最後に戻す。 */
-    private fun withFastBack(enabled: Boolean, cacheSize: Int, test: () -> Unit) {
-        val savedEnabled = AppPrefs.fast_back.get()
-        val savedSize = AppPrefs.fast_back_cache_size.get()
-        try {
-            AppPrefs.fast_back.set(enabled)
-            AppPrefs.fast_back_cache_size.set(cacheSize)
-            test()
-        } finally {
-            AppPrefs.fast_back.set(savedEnabled)
-            AppPrefs.fast_back_cache_size.set(savedSize)
-        }
-    }
-
     private fun withPages(test: (WebViewEngineNavigationFixture, HtmlServer, Long) -> Unit) = withEngineNavigationFixture { fixture ->
         HtmlServer().use { server ->
             val id = fixture.newTab()
@@ -394,7 +428,7 @@ class BackForwardStateTest {
         private val server = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
         private val counts = ConcurrentHashMap<String, AtomicInteger>()
         private val pages = mapOf("/a" to page("A", "/b"), "/b" to page("B", "/a"), "/h" to page("H", "#sec"),
-            "/s" to page("S", "/slow"), "/slow" to page("SLOW", "/a"))
+            "/s" to page("S", "/slow"), "/slow" to page("SLOW", "/a"), "/l" to page("L", "/file"))
         private val listener = thread(isDaemon = true) {
             while (!server.isClosed) {
                 val socket = runCatching { server.accept() }.getOrNull() ?: break
@@ -410,6 +444,10 @@ class BackForwardStateTest {
                         val status = if (body == null) "404 Not Found" else "200 OK"
                         it.getOutputStream().run {
                             if (path == "/wait") Thread.sleep(5_000)
+                            if (path == "/file") {
+                                write("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=a.bin\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx".toByteArray())
+                                return@use
+                            }
                             if (path == "/go") {
                                 write("HTTP/1.1 302 Found\r\nLocation: /b\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
                                 return@use
