@@ -90,7 +90,7 @@ class WebViewBehavior(context: Context, attrs: AttributeSet) : AppBarLayout.Scro
 
         if (data.isFinished && !data.mWebView.isScrollable && !isImeShown) {
             controller.expandToolbar()
-            data.mWebView.isNestedScrollingEnabledMethod = false
+            data.mWebView.isToolbarLocked = true
             paddingFrame.visibility = View.VISIBLE
             overlayPaddingFrame.forceHide = true
             data.mWebView.computeVerticalScrollRangeMethod()

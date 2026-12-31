@@ -104,6 +104,29 @@ class WebToolbarScrollTest {
         assertTrue("Webバーは、ページの途中では現れない", fixture.urlBar() == null)
     }
 
+    /** 1画面に収まるページの動きは「引っ張って更新」に届くが、ツールバーには伝わらない（#220）。 */
+    @Test
+    fun barsStayOnShortPageWithPullToRefresh() {
+        AppPrefs.pull_to_refresh.set(true)
+        withBars(url = WEB, tab = TOP) { fixture ->
+            val id = fixture.newTab()
+            fixture.load(id, fixture.server.page("webbar_short"))
+            // 読み込みの途中は、隠れたバーが自動では戻らないので、伝わったかどうかがそのまま見える。
+            val loading = fixture.server.page("webbar_short_loading", gated = true)
+            fixture.onActivity { it.loadUrl(fixture.tab(id), loading.url, false) }
+            fixture.await("読み込みの途中で、1画面に収まるページが見える") {
+                fixture.server.requests(loading) == 1 && fixture.eval(id, "!!document.getElementById('fixtureText')") == "true" &&
+                    fixture.onActivity { fixture.tab(id).run { !isFinished && mWebView.swipeEnable && !mWebView.isScrollable } }
+            }
+            swipe(1700, 700)
+            assertTrue("読み込みの途中で上へ動かしても、どちらのバーも隠れない", fixture.urlBar() != null && fixture.tabBar() != null)
+            fixture.server.releaseAndAwait(loading)
+            fixture.awaitPage(id, loading)
+            swipe(1700, 700)
+            assertTrue("読み込みが終わった後も、どちらのバーも隠れない", fixture.urlBar() != null && fixture.tabBar() != null)
+        }
+    }
+
     @Test
     fun webBarIsShownAfterMovingToTabAtTop() = withBars(url = WEB_FIXED, tab = BOTTOM_ALWAYS) { fixture ->
         val top = fixture.newTab()

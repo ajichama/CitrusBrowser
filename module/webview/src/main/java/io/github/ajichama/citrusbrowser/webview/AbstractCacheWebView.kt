@@ -567,10 +567,10 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
             currentPage.webView.isToolbarShowing = value
         }
 
-    override var isNestedScrollingEnabledMethod: Boolean
-        get() = currentPage.webView.isNestedScrollingEnabledMethod
+    override var isToolbarLocked: Boolean
+        get() = currentPage.webView.isToolbarLocked
         set(value) {
-            currentPage.webView.isNestedScrollingEnabledMethod = value
+            currentPage.webView.isToolbarLocked = value
         }
 
     override val verticalScrollRange: Int

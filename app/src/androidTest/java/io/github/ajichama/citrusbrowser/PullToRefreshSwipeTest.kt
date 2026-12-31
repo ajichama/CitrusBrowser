@@ -14,18 +14,24 @@ package io.github.ajichama.citrusbrowser
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * 「引っ張って更新」を使う設定で、縦にはじいて次へ進むページの操作が取り消されないことと、
- * 縦に長いページの一番上で下へ引けば読み込み直すことを、実際に画面を触って確かめる（#117）。
+ * 一番上で下へ引けば読み込み直すことを、実際に画面を触って確かめる（#117・#220）。
+ * 1画面に収まるページでも、縦に長いページと同じように読み込み直す。ページ全体のスクロールを止めているページ
+ * （overflow）と、サイトが止めているページ（overscroll-behavior）では、読み込み直さない。
  *
  * 設定は保存せずにこのプロセスの中の値だけを変え、最後に戻す。
  */
@@ -73,15 +79,96 @@ class PullToRefreshSwipeTest {
         assertEquals("読み込み直すのは1回だけ", 2, fixture.server.requests(page))
     }
 
+    @Test(timeout = 90_000)
+    fun pullingDownReloadsShortPages() = withPages { fixture, open ->
+        val pages = listOf("short_plain" to SHORT_PAGE, "short_inner_top" to SHORT_PAGE + INNER)
+        for ((name, script) in pages) {
+            val (_, page) = open(name, script)
+            drag(700, 1900)
+            fixture.await("$name: ゆっくり下へ引くと、読み込み直す") { fixture.server.requests(page) == 2 }
+        }
+        val (_, page) = open("short_flick", SHORT_PAGE)
+        flick(700, 1900)
+        fixture.await("すばやく下へ引いても、読み込み直す") { fixture.server.requests(page) == 2 }
+        Thread.sleep(500)
+        assertEquals("読み込み直すのは1回だけ", 2, fixture.server.requests(page))
+    }
+
+    /** ページのスクリプトを使わない設定では、ページの指定を読めない。引けば読み込み直す。 */
+    @Test(timeout = 60_000)
+    fun pullingDownReloadsShortPageWithoutJavaScript() = withPage("short_no_script", SHORT_PAGE) { fixture, id, page ->
+        fun useScript(use: Boolean) = fixture.onActivity { fixture.tab(id).mWebView.webSettings.javaScriptEnabled = use }
+        useScript(false)
+        drag(700, 1900)
+        Thread.sleep(1_000)
+        useScript(true)
+        assertEquals("下へ引くと、読み込み直して元の中身に戻る", "true", fixture.eval(id, "!document.getElementById('s')"))
+        assertEquals("読み込み直したページのスクリプトは動いていない", 1, fixture.server.requests(page))
+    }
+
+    @Test(timeout = 150_000)
+    fun pullingDownDoesNotReloadPagesThatStopIt() = withPages { fixture, open ->
+        val pages = listOf(
+            "body_hidden" to SHORT_PAGE + "document.body.style.overflow='hidden';",
+            "html_hidden" to SHORT_PAGE + "document.documentElement.style.overflowY='hidden';",
+            "html_clip" to SHORT_PAGE + "document.documentElement.style.overflow='clip';",
+            "body_contain" to SHORT_PAGE + "document.body.style.overscrollBehaviorY='contain';",
+            "html_none" to SHORT_PAGE + "document.documentElement.style.overscrollBehavior='none';",
+            "tall_hidden" to TALL_PAGE + ";document.body.style.overflow='hidden';",
+            "tall_contain" to TALL_PAGE + ";document.body.style.overscrollBehaviorY='contain';",
+            "inner_contain" to SHORT_PAGE + INNER + "document.getElementById('i').style.overscrollBehavior='contain';",
+            "inner_short_contain" to SHORT_PAGE + "document.getElementById('s').style.cssText+=';overflow-y:auto;overscroll-behavior:contain';",
+            "inner_shadow" to SHORT_PAGE + "document.body.innerHTML='<div id=h style=\"height:100%\"></div>';" +
+                "document.getElementById('h').attachShadow({mode:'open'}).innerHTML='<div style=\"height:100%;overflow-y:auto;overscroll-behavior:contain\">" +
+                "<div style=\"height:6000px;background:#cfc\">x</div></div>';",
+            "inner_middle" to SHORT_PAGE + INNER + "document.getElementById('i').scrollTop=3000;",
+            "touch_action" to SHORT_PAGE + "document.getElementById('s').style.touchAction='none';",
+            "prevented" to SHORT_PAGE + "document.addEventListener('touchmove',function(v){v.preventDefault()},{passive:false});"
+        )
+        val reloaded = pages.filter { (name, script) ->
+            val (_, page) = open(name, script + "1")
+            flick(700, 1900)
+            drag(700, 1900)
+            fixture.server.requests(page) != 1
+        }.map { it.first }
+        assertEquals("読み込み直したページ", emptyList<String>(), reloaded)
+    }
+
+    /** 指定が何もないページでも、少し下へぶれてから上へはじく操作は、読み込み直しにも取り消しにもしない。 */
+    @Test(timeout = 60_000)
+    fun swipeUpWithDownwardDriftDoesNotReloadShortPage() = withPage("short_drift", SHORT_PAGE + COUNT_CANCELLED) { fixture, id, page ->
+        repeat(3) { flick(1700, 1000, drift = 60) }
+        assertEquals("取り消された操作の数", "0", fixture.eval(id, "window.__cancelled"))
+        assertEquals("読み込み直していない", 1, fixture.server.requests(page))
+    }
+
+    /** 変えたページの中身が、画面に出るまで待つ。その前に触ると、どの要素への操作かが正しく決まらないことがある。 */
+    private fun WebViewEngineNavigationFixture.awaitDrawn(id: Long) {
+        val drawn = CountDownLatch(1)
+        onActivity {
+            tab(id).mWebView.webView.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) = drawn.countDown()
+            })
+        }
+        assertTrue("ページの中身が画面に出る", drawn.await(10, TimeUnit.SECONDS))
+        Thread.sleep(400)
+    }
+
     private fun withPage(name: String, script: String, test: (WebViewEngineNavigationFixture, Long, EngineNavigationServer.Page) -> Unit) =
+        withPages { fixture, open -> open(name, script).let { (id, page) -> test(fixture, id, page) } }
+
+    /** 1つの画面の中で、ページごとに新しいタブで開いて確かめる。渡す関数は、名前とスクリプトを受け取ってページを作る。 */
+    private fun withPages(test: (WebViewEngineNavigationFixture, (String, String) -> Pair<Long, EngineNavigationServer.Page>) -> Unit) =
         withEngineNavigationFixture { fixture ->
             fixture.reapplyPreferences()
-            val id = fixture.newTab()
-            val page = fixture.server.page(name)
-            fixture.load(id, page)
-            fixture.eval(id, script)
-            Thread.sleep(400)
-            test(fixture, id, page)
+            test(fixture) { name, script ->
+                val id = fixture.newTab()
+                val page = fixture.server.page(name)
+                fixture.load(id, page)
+                fixture.eval(id, script)
+                fixture.awaitDrawn(id)
+                id to page
+            }
         }
 
     /** 指ですばやくはじく。[drift] があれば、押した直後にその分だけ下へ動いてから上へ動く。 */
@@ -121,6 +208,17 @@ class PullToRefreshSwipeTest {
             "e.addEventListener('touchmove',function(v){m=v.touches[0].clientY},{passive:true});" +
             "e.addEventListener('touchcancel',function(){window.__cancelled++});" +
             "e.addEventListener('touchend',function(){if(y-m>50)window.__count++;else if(m-y>50)window.__count--;e.textContent=window.__count})})()"
+
+        /** 1画面に収まるページ。スクロールについての指定はない。 */
+        const val SHORT_PAGE = "document.head.insertAdjacentHTML('beforeend','<meta name=viewport content=\"width=device-width,initial-scale=1\">');" +
+            "document.documentElement.style.cssText='height:100%;margin:0';document.body.style.cssText='height:100%;margin:0';" +
+            "document.body.innerHTML='<div id=s style=\"height:90%;background:#8cf\">0</div>';"
+
+        /** [SHORT_PAGE] の中に、見出しと、中だけがスクロールする一覧を置く。 */
+        const val INNER = "document.body.innerHTML='<div style=\"height:56px;background:#ccc\">h</div>" +
+            "<div id=i style=\"height:calc(100% - 56px);overflow-y:auto\"><div style=\"height:6000px;background:#cfc\">x</div></div>';"
+
+        const val COUNT_CANCELLED = "window.__cancelled=0;document.addEventListener('touchcancel',function(){window.__cancelled++},{passive:true});"
 
         const val TALL_PAGE = "var d=document.createElement('div');d.style.height='6000px';document.body.appendChild(d);document.body.offsetHeight"
     }
