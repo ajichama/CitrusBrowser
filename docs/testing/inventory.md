@@ -8,7 +8,7 @@
 
 | 種類 | 件数 | テストが触れている | 割合 |
 |---|---|---|---|
-| 設定の項目（値を持つもの） | 171 | 58 | 34% |
+| 設定の項目（値を持つもの） | 171 | 59 | 35% |
 | 設定の入口（別の画面や処理を開く項目） | 71 | 2 | 3% |
 | 操作（ボタン・ジェスチャーなどに割り当てるもの） | 113 | 51 | 45% |
 | 画面 | 46 | 15 | 33% |
@@ -78,7 +78,7 @@
 | ブラウザ設定 | リソース割り込み設定 | 入口 | `resblock_settings` | — |
 | ブラウザ設定 › リソース割り込み設定 | リソース割り込みを有効にする | 設定 | `resblock_enable` | `ResourceBlockTest` |
 | ブラウザ設定 | ホームページ | 設定 | `home_page` | — |
-| ブラウザ設定 | ダウンロード時の挙動 | 設定 | `download_action` | — |
+| ブラウザ設定 | ダウンロード時の挙動 | 設定 | `download_action` | `BackForwardStateTest` |
 | ブラウザ設定 | ダウンロード先 | 入口 | `download_folder` | `PortableImportTest` |
 | ブラウザ設定 | 検索設定 | 入口 | `ps_search` | — |
 | ブラウザ設定 › 検索設定 › 検索エンジン | 検索エンジン設定 | 設定 | `search_url` | `MaterialThemeCompatibilityTest`、`PortableImportTest`、`SearchFromSearchBoxTest`、`SelectionWebSearchTest` |
@@ -141,8 +141,8 @@
 | ページ設定 | ズームボタンの表示 | 設定 | `show_zoom_button` | — |
 | ページ設定 | ページのズーム禁止を無視する | 設定 | `force_enable_zoom` | — |
 | ページ設定 | 画像を読み込まない | 設定 | `block_web_images` | `BrowserTabSmokeTest`、`PerTabSettingsAfterPreferencesTest`、`TabSwitchesAfterRestartTest` |
-| ページ設定 | ファストバック | 設定 | `fast_back` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
-| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `AdBlockOpeningTest`、`BackForwardStateTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバック | 設定 | `fast_back` | `ActivityLeakAfterRecreateTest`、`AdBlockOpeningTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
+| ページ設定 | ファストバックキャッシュサイズ | 設定 | `fast_back_cache_size` | `ActivityLeakAfterRecreateTest`、`AdBlockOpeningTest`、`RestoredTabRequestTest`、`UserScriptOpeningTest` |
 | ページ設定 | 引っ張って更新 | 設定 | `pull_to_refresh` | `PullToRefreshSwipeTest`、`WebToolbarScrollTest` |
 | ページ設定 | レンダリングモード | 設定 | `rendering` | `BrowserTabSmokeTest`、`UserScriptOpeningTest` |
 | ページ設定 | ナイトモード設定 | 設定 | `night_mode` | — |

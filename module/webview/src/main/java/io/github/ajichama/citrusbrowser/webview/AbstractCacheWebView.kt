@@ -67,7 +67,7 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
                 val from = currentPage
                 if (from.url == null || from.url == url) {
                     removeCurrentTab(from)
-                    from.webView.destroy()
+                    discard(listOf(from))
                 }
             }
         }
@@ -82,6 +82,14 @@ internal abstract class AbstractCacheWebView(context: Context) : FrameLayout(con
     internal abstract fun removeCurrentTab(tab: WebViewPage)
     internal abstract fun resetCurrentTab(): WebViewPage
     protected abstract fun createTab(url: String, additionalHttpHeaders: Map<String, String>)
+
+    /**
+     * 一覧から外したページを破棄する。破棄しない WebView は、参照がなくなっても画面ごとメモリに残る（#226）ので、
+     * 一覧から外したページは必ずここへ渡す。画面から外し、[move] などで使い終わってから呼ぶこと。
+     */
+    protected fun discard(pages: List<WebViewPage>) {
+        pages.forEach { it.webView.destroy() }
+    }
 
     /**
      * アプリが処理しなかったリンクの移動を、新しい WebView で開く。元のページの WebView を残し、戻ったときに

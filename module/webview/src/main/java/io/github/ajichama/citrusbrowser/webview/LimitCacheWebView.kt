@@ -114,8 +114,8 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
     }
 
     override fun removeCurrentTab(tab: WebViewPage) {
-        tabIndexList.removeAt(current)
-        moveTo(currentPage, false)
+        takePages { it == current }
+        moveTo(tab, false)
     }
 
     private fun webView2data(web: CustomWebView): WebViewPage? = tabCache[web.identityId]
@@ -126,9 +126,7 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         val currentUrl = from.url
         to.url = url
 
-        for (i in tabIndexList.size - 1 downTo current + 1) {
-            removeWebView(i)
-        }
+        discard(takePages { it > current })
 
         tabIndexList.add(to.page)
         tabCache[to.id] = to
@@ -147,10 +145,16 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         return to
     }
 
-    private fun removeWebView(index: Int) {
-        val now = tabIndexList.removeAt(index)
-        tabCache.remove(now.id)
-        tabSaveData.remove(now.id)
+    /**
+     * 条件に合う位置のページを、一覧・保持しているページ・保存した状態のすべてから外す。WebView を保持していたページを
+     * 返すので、使い終わったら [discard] へ渡す。
+     */
+    private fun takePages(filter: (Int) -> Boolean): List<WebViewPage> {
+        return tabIndexList.indices.filter(filter).asReversed().mapNotNull {
+            val page = tabIndexList.removeAt(it)
+            tabSaveData.remove(page.id)
+            tabCache.remove(page.id)
+        }
     }
 
     private fun getWebView(index: Int): WebViewPage {
@@ -171,12 +175,8 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
     }
 
     @Synchronized override fun clearHistory() {
-        val data = currentPage
-        data.webView.clearHistory()
-        tabIndexList.clear()
-        tabCache.clear()
-        tabIndexList.add(data.page)
-        tabCache[data.id] = data
+        currentPage.webView.clearHistory()
+        discard(takePages { it != current })
         current = 0
     }
 
@@ -205,8 +205,7 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         isFirst = false
 
         val from = currentPage
-        tabCache.clear()
-        tabSaveData.clear()
+        val replaced = takePages { true }
         removeAllViews()
 
         current = inState.getInt(BUNDLE_CURRENT)
@@ -239,6 +238,7 @@ internal class LimitCacheWebView(context: Context, private val moshi: Moshi) : A
         restored.forEach { tabCache[it.id] = it }
 
         move(from, currentPage)
+        discard(replaced)
         return null
     }
 

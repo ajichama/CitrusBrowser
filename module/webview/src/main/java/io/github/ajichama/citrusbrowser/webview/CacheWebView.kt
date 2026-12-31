@@ -115,15 +115,17 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
         addView(web)
     }
 
+    /** 条件に合う位置のページを一覧から外して返す。返したページは、使い終わったら [discard] へ渡す。 */
+    private fun takePages(filter: (Int) -> Boolean): List<WebViewPage> {
+        return mList.indices.filter(filter).asReversed().map { mList.removeAt(it) }
+    }
+
     private fun webView2Data(web: CustomWebView): WebViewPage? = mList.firstOrNull { it.webView == web }
 
     override fun createTab(url: String, additionalHttpHeaders: Map<String, String>) {
         val from = mList[current]
         val to = WebViewPage(NormalWebView(context))
-        for (i in mList.size - 1 downTo current + 1) {
-            mList[i].webView.destroy()
-            mList.removeAt(i)
-        }
+        discard(takePages { it > current })
 
         removeAllViews()
         mList.add(to)
@@ -142,10 +144,8 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
     }
 
     @Synchronized override fun clearHistory() {
-        val data = mList[current]
-        data.webView.clearHistory()
-        mList.clear()
-        mList.add(data)
+        mList[current].webView.clearHistory()
+        discard(takePages { it != current })
         current = 0
     }
 
@@ -166,7 +166,7 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
         isFirst = false
 
         val from = mList[current]
-        mList.clear()
+        val replaced = takePages { true }
         removeAllViews()
 
         val all = inState.getInt("CacheWebView.WEB_ALL_COUNT")
@@ -186,6 +186,7 @@ internal class CacheWebView(context: Context) : AbstractCacheWebView(context), W
             web.webView.restoreState(inState.getBundle("CacheWebView.WEB_NO$i")!!)
         }
         move(from, mList[current])
+        discard(replaced)
         return null
     }
 

@@ -14,7 +14,10 @@ package io.github.ajichama.citrusbrowser
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ajichama.citrusbrowser.browser.BrowserActivity
+import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.lang.ref.WeakReference
@@ -28,15 +31,45 @@ import java.lang.ref.WeakReference
 @RunWith(AndroidJUnit4::class)
 class ActivityLeakAfterRecreateTest {
     @Test(timeout = 180_000)
-    fun previousScreensAreReleasedAfterRecreate() {
+    fun previousScreensAreReleasedAfterRecreate() = assertPreviousScreensAreReleased()
+
+    /** ファストバックが入のときは、タブが複数の WebView を持つ。復元で使わなくなったものも破棄する（#226）。 */
+    @Test(timeout = 180_000)
+    fun previousScreensAreReleasedWithUnlimitedFastBack() = withFastBack(true, 0) { assertPreviousScreensAreReleased(::openFastBackTab) }
+
+    @Test(timeout = 180_000)
+    fun previousScreensAreReleasedWithLimitedFastBack() = withFastBack(true, 5) { assertPreviousScreensAreReleased(::openFastBackTab) }
+
+    /**
+     * 作り直しで戻すタブの種類は、保存した状態で決まる。設定を変えただけでは前からあるタブは変わらないので、
+     * ファストバックのタブを新しく開き、WebView を2つ持たせる。作り直した後も同じ種類かを確かめる処理を返す。
+     */
+    private fun openFastBackTab(fixture: WebViewEngineNavigationFixture): () -> Unit {
+        val id = fixture.newTab()
+        fixture.onActivity { it.setCurrentTab(it.indexOf(id)) }
+        fixture.load(id, fixture.server.page("first"))
+        fixture.load(id, fixture.server.page("second"))
+        return {
+            fixture.ui {
+                val web = fixture.tab(id).mWebView
+                assertNotSame("ファストバックのタブではありません", web.view, web.webView)
+                assertTrue("前のページが残っていません", web.canGoBack())
+            }
+        }
+    }
+
+    private fun assertPreviousScreensAreReleased(prepare: (WebViewEngineNavigationFixture) -> () -> Unit = { {} }) {
         val previous = mutableListOf<WeakReference<BrowserActivity>>()
         withEngineNavigationFixture { fixture ->
+            val verify = prepare(fixture)
+            verify()
             repeat(RECREATE_COUNT) {
                 previous += fixture.onActivity { WeakReference(it) }
                 fixture.recreate()
+                verify()
             }
         }
-        val retained = awaitReleased(previous)
+        val retained = countRetained(previous)
         val usedMb = Runtime.getRuntime().let { (it.totalMemory() - it.freeMemory()) / (1024 * 1024) }
         assertEquals(
             "画面を${RECREATE_COUNT}回作り直した後、前の画面のうち${retained}個がメモリに残っています（使用中の Java のメモリ ${usedMb}MB）",
@@ -44,21 +77,36 @@ class ActivityLeakAfterRecreateTest {
         )
     }
 
-    /** GC を促しながら、前の画面がすべて解放されるまで待つ。残った数を返す。 */
-    private fun awaitReleased(refs: List<WeakReference<BrowserActivity>>): Int {
-        val deadline = SystemClock.elapsedRealtime() + RELEASE_TIMEOUT_MS
-        while (true) {
-            Runtime.getRuntime().gc()
-            System.runFinalization()
-            val retained = refs.count { it.get() != null }
-            if (retained == 0 || SystemClock.elapsedRealtime() > deadline) return retained
-            // 破棄の後片付け（main の後回しの処理・WebView の破棄）が進む時間を与える。
-            SystemClock.sleep(500)
-        }
-    }
-
     private companion object {
         const val RECREATE_COUNT = 3
-        const val RELEASE_TIMEOUT_MS = 15_000L
+    }
+}
+
+private const val RELEASE_TIMEOUT_MS = 15_000L
+
+/** GC を促しながら、参照先がすべて解放されるまで待つ。残った数を返す。 */
+internal fun countRetained(refs: List<WeakReference<*>>): Int {
+    val deadline = SystemClock.elapsedRealtime() + RELEASE_TIMEOUT_MS
+    while (true) {
+        Runtime.getRuntime().gc()
+        System.runFinalization()
+        val retained = refs.count { it.get() != null }
+        if (retained == 0 || SystemClock.elapsedRealtime() > deadline) return retained
+        // 破棄の後片付け（main の後回しの処理・WebView の破棄）が進む時間を与える。
+        SystemClock.sleep(500)
+    }
+}
+
+/** ファストバックの設定を変えて試す。設定は保存せず、プロセスの中の値だけを変えて最後に戻す。 */
+internal fun withFastBack(enabled: Boolean, cacheSize: Int, test: () -> Unit) {
+    val savedEnabled = AppPrefs.fast_back.get()
+    val savedSize = AppPrefs.fast_back_cache_size.get()
+    try {
+        AppPrefs.fast_back.set(enabled)
+        AppPrefs.fast_back_cache_size.set(cacheSize)
+        test()
+    } finally {
+        AppPrefs.fast_back.set(savedEnabled)
+        AppPrefs.fast_back_cache_size.set(savedSize)
     }
 }
