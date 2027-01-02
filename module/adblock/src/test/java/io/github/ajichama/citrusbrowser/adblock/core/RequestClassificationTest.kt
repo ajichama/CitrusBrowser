@@ -14,6 +14,19 @@ class RequestClassificationTest {
     private fun type(path: String = "/resource", headers: Map<String, String> = emptyMap(), main: Boolean = false, scheme: String = "https") =
         RequestClassification.contentType(main, scheme, path, headers)
 
+    @Test fun workerPageComesFromTheRefererOrTheOrigin() {
+        assertEquals("https://a.example/page?x=1", RequestClassification.workerPage(mapOf("referer" to "https://a.example/page?x=1", "Origin" to "https://a.example")))
+        assertEquals("https://a.example", RequestClassification.workerPage(mapOf("Origin" to "https://a.example")))
+        for (headers in listOf(emptyMap(), mapOf("Origin" to "null"), mapOf("Referer" to ""), mapOf("Referer" to "file:///a"))) {
+            assertNull(headers.toString(), RequestClassification.workerPage(headers))
+        }
+    }
+
+    @Test fun navigationIsKnownFromTheHeader() {
+        assertTrue(RequestClassification.isNavigation(mapOf("upgrade-insecure-requests" to "1")))
+        assertFalse(RequestClassification.isNavigation(mapOf("Accept" to "text/html")))
+    }
+
     @Test fun mainFrameIsOnlyDocumentRegardlessOfPathHeadersOrOldPageUrl() {
         assertEquals(ContentRequest.TYPE_DOCUMENT, type("/image.png", mapOf("Sec-Fetch-Dest" to "image"), main = true))
         val url = uri("https://new.example/page.js")

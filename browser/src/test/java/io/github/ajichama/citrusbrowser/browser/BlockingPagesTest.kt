@@ -69,4 +69,59 @@ class BlockingPagesTest {
         assertEquals(true, pages.isEnabled(tab) { pages.invalidate(); true })
         assertEquals(false, pages.isEnabled(tab) { false })
     }
+
+    private val allowed = { url: String -> !url.contains("/excluded") }
+    private fun enabledFor(source: String, closed: Any? = null) = pages.isEnabledFor(source, { it !== closed }, allowed)
+
+    /** 同じサイトを開いているタブに除外ページが1つでもあれば、どのタブの通信か分からないので止めない。 */
+    @Test
+    fun workerIsJudgedByTheOpenPagesOfItsSite() {
+        val other = Any()
+        pages.open(tab, "https://example.com/a")
+        assertTrue(enabledFor("https://example.com/"))
+        pages.open(other, "https://example.com/excluded")
+        assertFalse(enabledFor("https://example.com/"))
+        assertTrue("閉じたページは見ない", enabledFor("https://example.com/", closed = other))
+        pages.open(other, "https://example.net/excluded")
+        assertTrue("ほかのサイトの除外ページは関係ない", enabledFor("https://example.com/"))
+    }
+
+    /** スキームやポートが違えば、別の Service Worker になる。 */
+    @Test
+    fun workerSiteIncludesTheSchemeAndPort() {
+        val other = Any()
+        pages.open(tab, "https://example.com/a")
+        for (url in listOf("http://example.com/excluded", "https://example.com:8443/excluded", "https://www.example.com/excluded")) {
+            pages.open(other, url)
+            assertTrue(url, enabledFor("https://example.com:443/x"))
+        }
+    }
+
+    /** ほかのサイトのページに埋め込まれた枠の Service Worker は、開いているすべてのページで見る。ページがなければ止めない。 */
+    @Test
+    fun workerOfAnEmbeddedSiteIsJudgedByAllOpenPages() {
+        assertFalse(enabledFor("https://frame.example/"))
+        pages.open(tab, "https://example.com/a")
+        assertTrue(enabledFor("https://frame.example/"))
+        pages.open(Any().also { others += it }, "https://example.com/excluded")
+        assertFalse(enabledFor("https://frame.example/"))
+    }
+
+    private val others = mutableListOf<Any>()
+
+    /** 遮断数を0に戻すのは、要求の通知で戻していないページの始まりだけ。 */
+    @Test
+    fun startOfAnUnannouncedPageIsNew() {
+        val url = "https://example.com/"
+        pages.open(tab, url)
+        pages.show(tab, url)
+        assertFalse("要求の通知で始まったページ", pages.start(tab, url))
+        // Service Worker が返したページ。画面への通知は、文書の始まりより後にも先にも届く。
+        assertTrue("再読み込み", pages.start(tab, url))
+        pages.reopen(tab, url)
+        pages.invalidate()
+        assertTrue("もう一度の再読み込み", pages.start(tab, url))
+        assertTrue("別のページ", pages.start(tab, "https://example.com/b"))
+        assertFalse(pages.start(tab, "about:blank"))
+    }
 }

@@ -189,6 +189,36 @@ class ResourceBlockTest {
             mapOf("元の画像" to "見える", "リソース割り込み" to "0 0 75 1", "広告ブロック" to "0 0 75 1"), sizes.toMap())
     }
 
+    /** ページの通信を Service Worker が受け持つサイトの画像にも効く（#184）。 */
+    @Test(timeout = 60_000)
+    fun rulesApplyToRequestsOfServiceWorkers() = Server().use { server ->
+        val savedEnabled = AppPrefs.resblock_enable.get()
+        val savedRules = ArrayList(ResourceBlockManager(app).list)
+        val sizes = ArrayList<String>()
+        withEngineNavigationFixture { fixture ->
+            fun setRules(rules: List<ResourceChecker>) {
+                ResourceBlockManager(app).apply { list.clear(); list.addAll(rules); save(app) }
+                fixture.reapplyPreferences()
+            }
+            try {
+                AppPrefs.resblock_enable.set(true)
+                setRules(emptyList())
+                val id = fixture.newTab()
+                sizes += "前 " + imageSizes(fixture, id, server, false)
+                fixture.eval(id, "navigator.serviceWorker.register('/sw.js');navigator.serviceWorker.ready.then(function(){window.__ready=1})")
+                fixture.await("Service Worker の準備") { fixture.eval(id, "window.__ready") == "1" }
+                sizes += "Service Worker " + imageSizes(fixture, id, server, false)
+                assertEquals("Service Worker が受け持っていない（テストの前提）", "true", fixture.eval(id, "!!navigator.serviceWorker.controller"))
+                setRules(listOf(NormalChecker(EmptyImageData(), ".png", false)))
+                sizes += "足した後 " + imageSizes(fixture, id, server, false)
+            } finally {
+                AppPrefs.resblock_enable.set(savedEnabled)
+                setRules(savedRules)
+            }
+        }
+        assertEquals("前 \"$SIZE $SIZE\", Service Worker \"$SIZE $SIZE\", 足した後 \"1 $SIZE\"", sizes.joinToString())
+    }
+
     /** ページを開き（または読み込み直し）、2つの画像の幅を返す。止められた画像は 0、空の画像は 1。 */
     private fun imageSizes(fixture: WebViewEngineNavigationFixture, id: Long, server: Server, reload: Boolean): String {
         fixture.eval(id, "window.__old=1")
@@ -216,6 +246,7 @@ class ResourceBlockTest {
         private fun serve(socket: java.net.Socket) = socket.use {
             val path = it.getInputStream().bufferedReader().readLine().split(' ')[1]
             val (type, body) = if (path.startsWith("/images/")) "image/png\r\nCache-Control: max-age=3600" to image
+            else if (path == "/sw.js") "text/javascript" to "self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request))});".toByteArray()
             else if (path == "/sizes") "text/html" to ("<!doctype html>" + listOf("", "style='width:100%'", "width=300 height=75 style='max-width:100%;height:auto'", "style='height:75px'")
                 .joinToString("<br>") { style -> "<img src='/images/wide.png' onerror='this.failed=1' $style>" }).toByteArray()
             else "text/html" to "<img src='/images/ad.png?w=100'><img src='/images/photo.jpg'>".toByteArray()

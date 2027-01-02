@@ -91,6 +91,7 @@ import io.github.ajichama.citrusbrowser.legacy.utils.DisplayUtils
 import io.github.ajichama.citrusbrowser.legacy.utils.WebDownloadUtils
 import io.github.ajichama.citrusbrowser.legacy.utils.WebUtils
 import io.github.ajichama.citrusbrowser.legacy.utils.extensions.setClipboardWithToast
+import io.github.ajichama.citrusbrowser.legacy.webkit.ServiceWorkerRequests
 import io.github.ajichama.citrusbrowser.legacy.webkit.TabType
 import io.github.ajichama.citrusbrowser.legacy.webkit.WebUploadHandler
 import io.github.ajichama.citrusbrowser.legacy.webkit.WebViewProxy
@@ -109,6 +110,7 @@ import io.github.ajichama.citrusbrowser.webview.utility.WebViewUtility
 import io.github.ajichama.citrusbrowser.webview.utility.getUserAgent
 import io.github.ajichama.citrusbrowser.legacy.webkit.CookiePolicy
 import io.github.ajichama.citrusbrowser.webview.CitrusWebSettings
+import io.github.ajichama.citrusbrowser.webview.JvmWebViewBridge
 import io.github.ajichama.citrusbrowser.webview.PrivateBrowsing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -213,6 +215,7 @@ class WebClient(
     }
 
     fun destroy() {
+        ServiceWorkerRequests.release(serviceWorkerHandler)
         switchableSettings.close()
         browserHistoryManager?.destroy()
         browserHistoryManager = null
@@ -402,6 +405,7 @@ class WebClient(
      * 値が変わらない項目には書き込まない（書き込んだ瞬間に効く設定があるため。#59）。
      */
     internal fun initWebSetting(web: CustomWebView, tabSettings: TabWebSettings = globalTabSettings()) {
+        ServiceWorkerRequests.install(web.isPrivate)
         web.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY)
         web.setOverScrollModeMethod(View.OVER_SCROLL_IF_CONTENT_SCROLLS)
 
@@ -477,7 +481,7 @@ class WebClient(
             val bridge = ScriptletInjection.createBridge(
                 hidden = { pageUrl ->
                     // 主フレームの始まりで最初に呼ばれる。主文書の要求が通知されないページも、ここで分かる。
-                    blockingPages.show(view, pageUrl)
+                    if (blockingPages.start(view, pageUrl) && isFront(web, view)) SiteData.resetBlocked(web)
                     allowed(adBlockController?.hiddenSelectorsJson(pageUrl))
                 },
                 resolver = { frameUrl -> allowed(adBlockController?.scriptletsJson(frameUrl)) },
@@ -566,6 +570,70 @@ class WebClient(
 
     private fun countBlocked(web: CustomWebView, page: WebView) {
         if (isFront(web, page)) SiteData.countBlocked(web)
+    }
+
+    /**
+     * 広告ブロックとマイニングの防止。止めるなら、代わりに返す応答を返す。ページの通信と Service Worker の通信で同じものを使う。
+     * [pageUri] は通信の元のページ。[blocksAds] は広告ブロックがそのページで働くか（フィルタの読み込みを待つことがある）。
+     */
+    private fun block(request: WebResourceRequest, pageUri: Uri, blocksAds: () -> Boolean, onBlocked: () -> Unit): WebResourceResponse? {
+        val adBlock = adBlockController
+        if (adBlock != null && pageUri.host != null && blocksAds()) {
+            val filter = adBlock.isBlock(request.getContentRequest(pageUri))
+            if (filter != null) {
+                if (request.isForMainFrame) return adBlock.createMainFrameDummy(activity, request.url, filter.pattern)
+                onBlocked()
+                return adBlock.createDummy(request.url, filter, request.getRequestOrigin(pageUri))
+            }
+        }
+        val mining = miningProtector ?: return null
+        if (!mining.isBlock(request.getContentRequest(pageUri))) return null
+        onBlocked()
+        return mining.dummy
+    }
+
+    /** リソース割り込みの一覧に合えば、置き換える中身を返す。 */
+    private fun replaceResource(request: WebResourceRequest): WebResourceResponse? {
+        resourceCheckerList?.forEach {
+            when (it.check(request.url)) {
+                ResourceChecker.SHOULD_RUN -> return it.getResource(activity.applicationContext)
+                ResourceChecker.SHOULD_BREAK -> return null
+                ResourceChecker.SHOULD_CONTINUE -> return@forEach
+                else -> throw RuntimeException("unknown : " + it.check(request.url))
+            }
+        }
+        return null
+    }
+
+    /**
+     * Service Worker の通信にも、ページの通信と同じ規則を当てる（#184）。どのタブの通信かは分からないので、見出しにある元のサイトで決める。
+     * 元のサイトが分からない通信と、ページ本体・枠の読み込み（見分けがつかない）は、広告ブロックでは止めない。
+     */
+    private val serviceWorkerHandler = ServiceWorkerRequests.Handler { request, isPrivate ->
+        val source = request.getServiceWorkerPageUri()
+        val blocked = if (source == null || request.isServiceWorkerNavigation) null else {
+            block(request, source, { isBlockingEnabledFor(source.toString(), isPrivate) }) { countServiceWorkerBlocked(source.toString(), isPrivate) }
+        }
+        blocked ?: replaceResource(request)
+    }
+
+    /** Service Worker が受け持つサイト [source] で、広告ブロックが働くか。 */
+    private fun isBlockingEnabledFor(source: String, isPrivate: Boolean): Boolean {
+        val adBlock = adBlockController ?: return false
+        return blockingPages.isEnabledFor(source, { (it as? JvmWebViewBridge)?.run { !isReleased && this.isPrivate == isPrivate } == true }) {
+            !adBlock.isWhitePage(Uri.parse(it))
+        }
+    }
+
+    /** Service Worker の通信を止めた数は、そのサイトを開いているタブが1つのときだけ、そのタブに足す。 */
+    private fun countServiceWorkerBlocked(source: String, isPrivate: Boolean) = activity.runOnUiThread {
+        controller.tabManager.loadedData.map { it.mWebView }
+            .filter { it.isPrivate == isPrivate && blockingPages.isShowing(it.webView, source) }
+            .singleOrNull()?.let(SiteData::countBlocked)
+    }
+
+    init {
+        ServiceWorkerRequests.handleWith(serviceWorkerHandler)
     }
 
     /** [page] が表のページか。通信のスレッドからも呼ぶ。画面の側でページの一覧を書き換えている間は調べられないことがある。 */
@@ -688,7 +756,7 @@ class WebClient(
                 // 残していたページを表示したとき（#125）。移動先のページの扱いが残らないようにする。
                 restored && blockingPages.url(page) != url -> openBlockingPage(web, page, url)
                 // 要求が通知されずに始まった（Service Worker が返したページの再読み込みなど）。もう数えた遮断数は残す。
-                requestedUrl == null -> blockingPages.open(page, url)
+                requestedUrl == null -> blockingPages.reopen(page, url)
                 else -> blockingPages.show(page, url)
             }
 
@@ -917,39 +985,7 @@ class WebClient(
             // 判定にタブの一覧を使わない。一覧は画面の側で同時に書き換わるので、見つからない間の通信を通してしまう。
             val uri = request.getAdBlockPageUri(Uri.parse(blockingPages.url(page) ?: ""))
 
-            adBlockController?.run {
-                val host = uri.host
-                if (host != null) {
-                    if (isBlockingEnabled(page)) {
-                        val filter = isBlock(request.getContentRequest(uri ?: Uri.parse("")))
-                        if (filter != null) {
-                            if (!request.isForMainFrame) countBlocked(web, page)
-                            return if (request.isForMainFrame) {
-                                createMainFrameDummy(activity, request.url, filter.pattern)
-                            } else {
-                                createDummy(request.url, filter, request.getRequestOrigin(uri))
-                            }
-                        }
-                    }
-                }
-            }
-
-            miningProtector?.run {
-                if (isBlock(request.getContentRequest(uri ?: Uri.parse("")))) {
-                    countBlocked(web, page)
-                    return dummy
-                }
-            }
-
-            resourceCheckerList?.forEach {
-                when (it.check(request.url)) {
-                    ResourceChecker.SHOULD_RUN -> return it.getResource(activity.applicationContext)
-                    ResourceChecker.SHOULD_BREAK -> return null
-                    ResourceChecker.SHOULD_CONTINUE -> return@forEach
-                    else -> throw RuntimeException("unknown : " + it.check(request.url))
-                }
-            }
-            return null
+            return block(request, uri, { isBlockingEnabled(page) }) { countBlocked(web, page) } ?: replaceResource(request)
         }
     }
 

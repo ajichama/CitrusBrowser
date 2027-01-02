@@ -12,6 +12,7 @@ import io.github.ajichama.citrusbrowser.legacy.webkit.TabType
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.net.InetAddress
@@ -97,6 +98,54 @@ class AdBlockOpeningTest {
         s.server.busy = true
         s.open(s.id, "/worker/slow/ad"); s.expectNeverShown(s.id, "Service Worker のページ")
         repeat(2) { count -> s.fixture.recreate(); s.expectNeverShown(s.id, "Service Worker のページの復元$count") }
+    }
+
+    /** ページの通信をすべて Service Worker が受け持つサイトでも、広告の通信を止める（#184）。 */
+    @Test(timeout = 120_000)
+    fun requestsOfServiceWorkers() = check(false) { s ->
+        registerServiceWorker(s, "/all")
+        repeat(2) { count ->
+            val tab = s.fixture.newTab()
+            s.select(tab)
+            s.fixture.onActivity { it.loadUrl(s.fixture.tab(tab), s.url("/all/ad"), false) }
+            s.expectBlockedAndClose(tab, "Service Worker の通信$count")
+        }
+        for (path in listOf("/all/ad", "/all/second/ad", "/all/second/ad")) {
+            s.open(s.id, path); s.expectBlocked(s.id, "Service Worker の通信 $path")
+            val counted = s.blockedCount(s.id)
+            if (counted != 2) wrong += "$path の遮断数が $counted になっている（2つ止めた）"
+        }
+    }
+
+    /** プライベートタブの Service Worker は、通常のタブと別に動く。 */
+    @Test(timeout = 120_000)
+    fun requestsOfPrivateServiceWorkers() = check(false) { s ->
+        val before = s.fixture.ui { s.fixture.ids() }
+        s.fixture.onActivity { it.openInNewPrivateTab(s.url("/all/register")) }
+        val tab = s.fixture.adoptNewTabs(before).single()
+        assertTrue("プライベートタブではありません（テストの前提）", s.fixture.ui { s.fixture.tab(tab).mWebView.isPrivate })
+        s.select(tab)
+        s.awaitServiceWorker(tab)
+        s.open(tab, "/all/ad"); s.expectBlockedAndClose(tab, "プライベートタブの Service Worker の通信")
+    }
+
+    /** どのタブの通信かは分からないので、除外したページを同じサイトで開いている間は止めない。閉じた後は止める。 */
+    @Test(timeout = 120_000)
+    fun requestsOfServiceWorkersOnExcludedPages() = check(false) { s ->
+        registerServiceWorker(s, "/all")
+        excluding(s, "/all/excluded/ad") {
+            repeat(2) { count ->
+                s.open(s.id, "/all/excluded/ad"); s.expectShown(s.id, "除外したページ$count")
+                s.open(s.id, "/all/ad"); s.expectBlocked(s.id, "除外したページの次のページ$count")
+            }
+            val tab = s.fixture.newTab()
+            s.select(tab)
+            s.open(tab, "/all/excluded/ad"); s.expectShown(tab, "別のタブの除外したページ")
+            s.select(s.id)
+            if (!s.loadsAdScript()) wrong += "除外したページを開いている間に、同じサイトの通信を止めている"
+            s.fixture.onActivity { it.removeTab(it.indexOf(tab)) }
+            s.fixture.await("閉じた後に止まる") { !s.loadsAdScript() }
+        }
     }
 
     /** フィルタの読み込み中にページが表示されても、画面の処理を止めず、読み終わったら広告の要素を隠す。 */
@@ -193,9 +242,9 @@ class AdBlockOpeningTest {
         s.expectNeverShown(s.fixture.adoptNewTabs(before).single(), "新しいタブのリンク")
     }
 
-    private fun registerServiceWorker(s: Session) {
-        s.open(s.id, "/worker/register")
-        s.fixture.await("Service Worker の準備") { s.value(s.id, "window.__worker") == "ready" }
+    private fun registerServiceWorker(s: Session, directory: String = "/worker") {
+        s.open(s.id, "$directory/register")
+        s.awaitServiceWorker(s.id)
     }
 
     private fun openServiceWorkerPages(s: Session) {
@@ -258,6 +307,15 @@ class AdBlockOpeningTest {
         private fun awaitLoaded(tab: Long) = fixture.await("ページの表示", timeout = 15_000) {
             runCatching { value(tab, "(location.protocol=='http:')+document.readyState") }.getOrNull() == "truecomplete" &&
                 fixture.ui { !fixture.tab(tab).isInPageLoad }
+        }
+
+        fun awaitServiceWorker(tab: Long) =
+            fixture.await("Service Worker の準備") { runCatching { value(tab, "window.__worker") }.getOrNull() == "ready" }
+
+        /** ページの情報に出す遮断数。 */
+        fun blockedCount(tab: Long): Int = fixture.ui {
+            val data = Class.forName("io.github.ajichama.citrusbrowser.browser.SiteData")
+            data.getMethod("blockedCount", Any::class.java).invoke(data.getField("INSTANCE").get(null), fixture.tab(tab).mWebView) as Int
         }
 
         fun awaitPath(tab: Long, path: String) {
@@ -384,16 +442,20 @@ class AdBlockOpeningTest {
                 path == "/popup" -> page("<button $area onclick=\"window.open('/ad')\">開く</button>")
                 path == "/late" -> page("<button $area onclick=\"var w=window.open('about:blank');setTimeout(function(){w.location.href='/ad'},300)\">開く</button>")
                 path == "/worker/plain" -> page("<div class=citrus-hide>広告</div><p>本文")
-                path == "/worker/register" -> page("<script>navigator.serviceWorker.register('/worker/sw.js').then(function(){return navigator.serviceWorker.ready})" +
+                path.endsWith("/register") -> page("<script>navigator.serviceWorker.register('${path.substringBeforeLast('/')}/sw.js').then(function(){return navigator.serviceWorker.ready})" +
                     ".then(function(){window.__worker='ready'},function(error){window.__worker=String(error)})</script>")
                 // ページ本体だけを Service Worker が返す。
                 path == "/worker/sw.js" -> "self.addEventListener('fetch',function(e){if(e.request.mode==='navigate')e.respondWith(fetch(e.request))});"
+                // ページのすべての通信を Service Worker が受け持つ。
+                path == "/all/sw.js" -> "self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request))});"
                 path == "/citrus-ad.js" -> "window[document.currentScript.src.indexOf('early')>0?'__early':'__late']=1"
                 else -> ""
             }.toByteArray()
             // スクリプトのアドレスはページごとに分ける。同じだと、ほかのページで止めた空の応答を WebView が使い回す。
             // 広告のあるページは、途中まで送って待つ。読み込みの途中で表示が始まる、ふつうの大きさのページにあたる。
-            val second = if (isAd && isSlow) "<img src=/late.png><p>終わり".toByteArray() else if (isAd) "<script src='/citrus-ad.js?late$path'></script><p>終わり".toByteArray() else ByteArray(0)
+            // Service Worker が受け持つページでは、別のサイトへの通信も見る。ページのアドレスはサイトの名前までしか付いてこない。
+            val lateHost = if (path.startsWith("/all/")) "http://localhost:${server.localPort}" else ""
+            val second = if (isAd && isSlow) "<img src=/late.png><p>終わり".toByteArray() else if (isAd) "<script src='$lateHost/citrus-ad.js?late$path'></script><p>終わり".toByteArray() else ByteArray(0)
             val type = if (path.endsWith(".js")) "text/javascript" else "text/html; charset=utf-8"
             val cache = if (path.startsWith("/cached/")) "max-age=600" else "no-store"
             val output = socket.getOutputStream()
