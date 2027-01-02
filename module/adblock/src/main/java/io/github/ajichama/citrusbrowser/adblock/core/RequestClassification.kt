@@ -16,7 +16,7 @@ internal object RequestClassification {
     fun contentType(mainFrame: Boolean, scheme: String?, path: String?, headers: Map<String, String>): Int {
         if (mainFrame) return ContentRequest.TYPE_DOCUMENT
         if (scheme.equals("ws", true) || scheme.equals("wss", true)) return ContentRequest.TYPE_WEB_SOCKET
-        fun header(name: String) = headers.entries.firstOrNull { it.key.equals(name, true) }?.value?.trim()
+        fun header(name: String) = header(headers, name)
         val destination = header("Sec-Fetch-Dest")?.lowercase(Locale.ROOT)
         val explicit = when (destination) {
             "document", "frame", "iframe" -> ContentRequest.TYPE_SUB_DOCUMENT
@@ -60,6 +60,17 @@ internal object RequestClassification {
         }?.distinct().orEmpty()
         return candidates.singleOrNull() ?: ContentRequest.TYPE_OTHER
     }
+
+    /** 要求の見出しから分かる、元のページのアドレスかオリジン。http と https 以外（不明を表す null を含む）なら null。 */
+    fun workerPage(headers: Map<String, String>): String? = listOf("Referer", "Origin").firstNotNullOfOrNull { name ->
+        header(headers, name)?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
+    }
+
+    /** ページか枠の移動。ページの中のスクリプトは、この見出しを付けられない。 */
+    fun isNavigation(headers: Map<String, String>): Boolean = header(headers, "Upgrade-Insecure-Requests") == "1"
+
+    private fun header(headers: Map<String, String>, name: String) =
+        headers.entries.firstOrNull { it.key.equals(name, true) }?.value?.trim()
 
     fun isThirdParty(requestHost: String?, pageHost: String?): Boolean {
         val request = canonicalHost(requestHost) ?: return true

@@ -13,6 +13,7 @@ package io.github.ajichama.citrusbrowser.webview
 import android.content.Context
 import android.content.ContextWrapper
 import android.webkit.CookieManager
+import android.webkit.ServiceWorkerController
 import android.webkit.WebView
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
@@ -62,6 +63,12 @@ object PrivateBrowsing {
     /** [private] のタブが使う Cookie の管理。プライベートタブは、通常のタブと別の保存先（プロファイル）を使う。 */
     @JvmStatic
     fun cookieManager(private: Boolean): CookieManager = (if (private) cookieManager() else null) ?: CookieManager.getInstance()
+
+    /** [private] のタブが使う Service Worker の受け取り口。プロファイルごとに別のものになる。 */
+    @JvmStatic
+    fun serviceWorkerController(private: Boolean): ServiceWorkerController =
+        if (private && isSupported()) ProfileStore.getInstance().getOrCreateProfile(PROFILE).serviceWorkerController
+        else ServiceWorkerController.getInstance()
 
     /** プライベートタブのデータを消す。使っている WebView が残っているときは消せず false を返す。 */
     @JvmStatic

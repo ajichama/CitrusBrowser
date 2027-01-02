@@ -16,9 +16,6 @@
 
 package io.github.ajichama.citrusbrowser.legacy.webkit
 
-import android.webkit.ServiceWorkerClient
-import android.webkit.ServiceWorkerController
-import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import androidx.annotation.MainThread
 import androidx.webkit.ProxyConfig
@@ -34,13 +31,12 @@ import java.util.concurrent.TimeUnit
 /**
  * プロキシの設定を WebView に当てる。
  * 当て終わるのは少し後（非同期）で、その前に始まった要求はプロキシを通らずに直接つながる（#81）。
- * そのため、ページの要求は [blockUntilApplied] で待たせる。
+ * そのため、ページと Service Worker（[ServiceWorkerRequests]）の要求は [blockUntilApplied] で待たせる。
  */
 object WebViewProxy {
     private const val TIMEOUT_SECONDS = 15L
 
     private var current: ProxySetting? = null
-    private var guardsServiceWorker = false
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
     @Volatile
@@ -73,7 +69,6 @@ object WebViewProxy {
             if (next == null) {
                 ProxyController.getInstance().clearProxyOverride(executor) { latch.countDown() }
             } else {
-                guardServiceWorker()
                 ProxyController.getInstance().setProxyOverride(next.toConfig(), executor) { latch.countDown() }
             }
         } catch (e: IllegalArgumentException) {
@@ -94,15 +89,6 @@ object WebViewProxy {
         val latch = applied
         if (latch.count == 0L || latch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) return null
         return WebResourceResponse("text/plain", "UTF-8", 503, "Proxy is not ready", emptyMap(), "Proxy is not ready".byteInputStream())
-    }
-
-    /** Service Worker の要求はページの要求と別の口を通るので、同じように待たせる。 */
-    private fun guardServiceWorker() {
-        if (guardsServiceWorker) return
-        guardsServiceWorker = true
-        ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
-            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = blockUntilApplied()
-        })
     }
 
     private fun ProxySetting.toConfig() = ProxyConfig.Builder().apply {

@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 public abstract class JvmWebViewBridge extends WebView implements CustomWebView {
 
     private final boolean privateTab;
+    private volatile boolean released;
 
     public JvmWebViewBridge(Context context) {
         super(context);
@@ -46,6 +47,17 @@ public abstract class JvmWebViewBridge extends WebView implements CustomWebView 
     @Override
     public boolean isPrivate() {
         return privateTab;
+    }
+
+    /** 破棄したか。画面と別のスレッドからも呼べる。 */
+    public final boolean isReleased() {
+        return released;
+    }
+
+    @Override
+    public void destroy() {
+        released = true;
+        super.destroy();
     }
 
     @Override

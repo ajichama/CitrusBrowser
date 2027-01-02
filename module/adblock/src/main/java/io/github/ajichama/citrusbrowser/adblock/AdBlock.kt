@@ -38,5 +38,11 @@ fun WebResourceRequest.getContentRequest(pageUri: Uri): ContentRequest {
         isThirdParty(effectivePageUri), method ?: "GET")
 }
 
+/** Service Worker の通信の、元のページ。別のサイトへの通信では、サイトの名前（オリジン）までしか分からない。分からなければ null。 */
+fun WebResourceRequest.getServiceWorkerPageUri(): Uri? = RequestClassification.workerPage(requestHeaders)?.let(Uri::parse)
+
+/** Service Worker の通信が、ページ本体か枠のページの読み込みか。Service Worker の通信では isForMainFrame は常に false になる。 */
+val WebResourceRequest.isServiceWorkerNavigation: Boolean get() = RequestClassification.isNavigation(requestHeaders)
+
 /** 差し替えた応答に付ける、要求元のオリジン（Origin ヘッダー、なければページのオリジン）。 */
 fun WebResourceRequest.getRequestOrigin(pageUri: Uri): String? = requestOrigin(requestHeaders, getAdBlockPageUri(pageUri))
