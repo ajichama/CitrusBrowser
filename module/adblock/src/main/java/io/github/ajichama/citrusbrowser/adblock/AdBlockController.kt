@@ -26,6 +26,7 @@ import io.github.ajichama.citrusbrowser.adblock.filter.unified.getFilterDir
 import io.github.ajichama.citrusbrowser.adblock.repository.abp.AbpDao
 import io.github.ajichama.citrusbrowser.adblock.repository.original.AdBlockManager
 import io.github.ajichama.citrusbrowser.core.utility.extensions.getNoCacheResponse
+import io.github.ajichama.citrusbrowser.core.utility.utils.BlankImage
 import io.github.ajichama.citrusbrowser.core.utility.utils.IOUtils
 import io.github.ajichama.citrusbrowser.core.utility.utils.getMimeType
 import io.github.ajichama.citrusbrowser.ui.settings.AppPrefs
@@ -202,7 +203,8 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
 
     private class LoadedFilters(val blocker: Blocker, val cosmetic: CosmeticFiltering?)
 
-    private val dummyImage: ByteArray = IOUtils.readByte(context.resources.assets.open("blank.png"))
+    // フィルタが大きさを名指しして求める画像（1x1.gif など）。ページが大きさを調べることがあるので、形のある画像を返す。
+    private val redirectImage: ByteArray = IOUtils.readByte(context.resources.assets.open("blank.png"))
     private val silentAudio: ByteArray by lazy { IOUtils.readByte(context.resources.assets.open("adblock/noop-0.1s.mp3")) }
     private val dummy = WebResourceResponse("text/plain", "UTF-8", EmptyInputStream())
 
@@ -237,7 +239,7 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         redirectResponse(filter)?.let { return it.allowingOrigin(origin) }
         val mimeType = getMimeType(uri.toString())
         return if (mimeType.startsWith("image/")) {
-            WebResourceResponse("image/png", null, ByteArrayInputStream(dummyImage))
+            BlankImage.response()
         } else {
             dummy
         }
@@ -248,7 +250,7 @@ class AdBlockController(private val context: Context, private val abpDao: AbpDao
         when (filter?.contentType?.and(ContentRequest.REDIRECT_MASK)) {
             ContentRequest.REDIRECT_SCRIPT -> WebResourceResponse("application/javascript", "UTF-8", EmptyInputStream())
             ContentRequest.REDIRECT_STYLE -> WebResourceResponse("text/css", "UTF-8", EmptyInputStream())
-            ContentRequest.REDIRECT_IMAGE -> WebResourceResponse("image/png", null, ByteArrayInputStream(dummyImage))
+            ContentRequest.REDIRECT_IMAGE -> WebResourceResponse("image/png", null, ByteArrayInputStream(redirectImage))
             ContentRequest.REDIRECT_FRAME -> WebResourceResponse("text/html", "UTF-8", EmptyInputStream())
             ContentRequest.REDIRECT_AUDIO -> WebResourceResponse("audio/mpeg", null, ByteArrayInputStream(silentAudio))
             ContentRequest.REDIRECT_SURROGATE -> Surrogates.resource(filter.contentType)?.let { Surrogates.response(context, it) }
